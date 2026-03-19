@@ -1,0 +1,131 @@
+{
+  "roles": [
+    {
+      "id": "kunio",
+      "source_role": "ROLE_KUNIO",
+      "name": "国夫",
+      "player_type": "fighter",
+      "stats": {
+        "max_hp": 1800,
+        "cur_hp": 1800,
+        "punch": 60,
+        "kick": 200,
+        "speed": 150,
+        "throw": 100,
+        "defense": 100
+      },
+      "skills": [
+        "mach_b_attack",
+        "spinhit",
+        "bombkick"
+      ],
+      "total_skill": 3,
+      "action_data": "resources/data/actions/kunio.json",
+      "portrait": "assets/extracted/main/avatar-unknown.png",
+      "default_action": "stance"
+    },
+    {
+      "id": "riki",
+      "source_role": "ROLE_RIKI",
+      "name": "阿力",
+      "player_type": "martial_artist",
+      "stats": {
+        "max_hp": 1900,
+        "cur_hp": 1900,
+        "punch": 240,
+        "kick": 60,
+        "speed": 100,
+        "throw": 100,
+        "defense": 130
+      },
+      "skills": [
+        "mach_a_attack",
+        "spinhit",
+        "tornado_attack"
+      ],
+      "total_skill": 3,
+      "action_data": "resources/data/actions/riki.json",
+      "portrait": "assets/extracted/main/avatar-unknown.png",
+      "default_action": "stance"
+    },
+    {
+      "id": "mike",
+      "source_role": "ROLE_MIKE",
+      "name": "姬山",
+      "player_type": "kung_fu",
+      "stats": {
+        "max_hp": 1800,
+        "cur_hp": 1800,
+        "punch": 60,
+        "kick": 240,
+        "speed": 150,
+        "throw": 110,
+        "defense": 130
+      },
+      "skills": [
+        "mach_b_attack",
+        "bombkick",
+        "jump_spinkick"
+      ],
+      "total_skill": 3,
+      "action_data": "resources/data/actions/mike.json",
+      "portrait": "assets/extracted/main/avatar-unknown.png",
+      "default_action": "stance"
+    },
+    {
+      "id": "ben",
+      "source_role": "ROLE_BEN",
+      "name": "御堂",
+      "player_type": "judo_master",
+      "stats": {
+        "max_hp": 2200,
+        "cur_hp": 2200,
+        "punch": 150,
+        "kick": 150,
+        "speed": 100,
+        "throw": 150,
+        "defense": 200
+      },
+      "skills": [
+        "solid_defense",
+        "bombkick",
+        "spinhit"
+      ],
+      "total_skill": 3,
+      "action_data": "resources/data/actions/ben.json",
+      "portrait": "assets/extracted/main/avatar-unknown.png",
+      "default_action": "stance"
+    },
+    {
+      "id": "toraji",
+      "source_role": "ROLE_TORAJI",
+      "name": "寅",
+      "player_type": "tiger",
+      "stats": {
+        "max_hp": 2000,
+        "cur_hp": 2000,
+        "punch": 180,
+        "kick": 180,
+        "speed": 150,
+        "throw": 150,
+        "defense": 150
+      },
+      "skills": [
+        "mach_a_attack",
+        "mach_b_attack",
+        "mach_stomp",
+        "bombkick",
+        "spinhit",
+        "solid_defense",
+        "jump_spinkick",
+        "tornado_attack",
+        "big_elbow",
+        "guillotine"
+      ],
+      "total_skill": 10,
+      "action_data": "resources/data/actions/toraji.json",
+      "portrait": "assets/extracted/main/avatar-unknown.png",
+      "default_action": "stance"
+    }
+  ]
+}

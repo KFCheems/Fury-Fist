@@ -1,0 +1,4773 @@
+{
+  "role": "riki",
+  "actions": {
+    "start": {
+      "source_action": "ACTION_START",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/start-01.png",
+          "graph_name": "start-01",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            -6,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/start-02.png",
+          "graph_name": "start-02",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            -6,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/start-01.png",
+          "graph_name": "start-01",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            -6,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/start-02.png",
+          "graph_name": "start-02",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            -6,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/start-01.png",
+          "graph_name": "start-01",
+          "duration_ticks": 20,
+          "duration_sec": 0.4,
+          "offset": [
+            -6,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "walk": {
+      "source_action": "ACTION_WALK",
+      "replay": true,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/walk-01.png",
+          "graph_name": "walk-01",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            0,
+            2
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -16,
+            -6,
+            0,
+            32,
+            12,
+            64
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/walk-02.png",
+          "graph_name": "walk-02",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -16,
+            -6,
+            0,
+            32,
+            12,
+            64
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/walk-03.png",
+          "graph_name": "walk-03",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            0,
+            2
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -16,
+            -6,
+            0,
+            32,
+            12,
+            64
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/walk-04.png",
+          "graph_name": "walk-04",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -16,
+            -6,
+            0,
+            32,
+            12,
+            64
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "stance": {
+      "source_action": "ACTION_STANCE",
+      "replay": true,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/stance-01.png",
+          "graph_name": "stance-01",
+          "duration_ticks": 100,
+          "duration_sec": 2.0,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -16,
+            -6,
+            0,
+            32,
+            12,
+            64
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "ready": {
+      "source_action": "ACTION_READY",
+      "replay": true,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/ready-01.png",
+          "graph_name": "ready-01",
+          "duration_ticks": 50,
+          "duration_sec": 1.0,
+          "offset": [
+            -6,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -16,
+            -6,
+            0,
+            44,
+            12,
+            62
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "run": {
+      "source_action": "ACTION_RUN",
+      "replay": true,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/run-01.png",
+          "graph_name": "run-01",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -24,
+            -6,
+            0,
+            48,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/run-02.png",
+          "graph_name": "run-02",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -24,
+            -6,
+            0,
+            48,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/run-03.png",
+          "graph_name": "run-03",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -24,
+            -6,
+            0,
+            48,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/run-04.png",
+          "graph_name": "run-04",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -24,
+            -6,
+            0,
+            48,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/run-05.png",
+          "graph_name": "run-05",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -24,
+            -6,
+            0,
+            48,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/run-06.png",
+          "graph_name": "run-06",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -24,
+            -6,
+            0,
+            48,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "defense": {
+      "source_action": "ACTION_DEFENSE",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/defense.png",
+          "graph_name": "defense",
+          "duration_ticks": 50,
+          "duration_sec": 1.0,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -22,
+            -6,
+            0,
+            44,
+            12,
+            51
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "solid_defense": {
+      "source_action": "ACTION_SOLID_DEFENSE",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/defense++.png",
+          "graph_name": "defense++",
+          "duration_ticks": 50,
+          "duration_sec": 1.0,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            0,
+            35,
+            12,
+            32
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "a_attack": {
+      "source_action": "ACTION_A_ATTACK",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/A-attack-02.png",
+          "graph_name": "A-attack-02",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            -14,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -18,
+            -6,
+            0,
+            38,
+            12,
+            62
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/A-attack-01.png",
+          "graph_name": "A-attack-01",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            -14,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            -18,
+            -6,
+            0,
+            38,
+            12,
+            62
+          ],
+          "attack_box": [
+            20,
+            -6,
+            31,
+            26,
+            12,
+            18
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/A-attack-02.png",
+          "graph_name": "A-attack-02",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            -14,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -18,
+            -6,
+            0,
+            38,
+            12,
+            62
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "mach_a_attack": {
+      "source_action": "ACTION_MACH_A_ATTACK",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/A-attack-02.png",
+          "graph_name": "A-attack-02",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            -14,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -18,
+            -6,
+            0,
+            38,
+            12,
+            62
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/A-attack-01.png",
+          "graph_name": "A-attack-01",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            -14,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            -18,
+            -6,
+            0,
+            38,
+            12,
+            62
+          ],
+          "attack_box": [
+            20,
+            -6,
+            31,
+            26,
+            12,
+            18
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/A-attack-02.png",
+          "graph_name": "A-attack-02",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            -14,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -18,
+            -6,
+            0,
+            38,
+            12,
+            62
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/A-attack-01.png",
+          "graph_name": "A-attack-01",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            -14,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            -18,
+            -6,
+            0,
+            38,
+            12,
+            62
+          ],
+          "attack_box": [
+            20,
+            -6,
+            31,
+            26,
+            12,
+            18
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/A-attack-02.png",
+          "graph_name": "A-attack-02",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            -14,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -18,
+            -6,
+            0,
+            38,
+            12,
+            62
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/A-attack-01.png",
+          "graph_name": "A-attack-01",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            -14,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            -18,
+            -6,
+            0,
+            38,
+            12,
+            62
+          ],
+          "attack_box": [
+            20,
+            -6,
+            31,
+            26,
+            12,
+            18
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/A-attack-02.png",
+          "graph_name": "A-attack-02",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            -14,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -18,
+            -6,
+            0,
+            38,
+            12,
+            62
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "jump_mach_a_attack": {
+      "source_action": "ACTION_JUMP_MACH_A_ATTACK",
+      "replay": true,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/A-attack-02.png",
+          "graph_name": "A-attack-02",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            -14,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -18,
+            -6,
+            0,
+            38,
+            12,
+            62
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/A-attack-01.png",
+          "graph_name": "A-attack-01",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            -14,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            -18,
+            -6,
+            0,
+            38,
+            12,
+            62
+          ],
+          "attack_box": [
+            20,
+            -6,
+            31,
+            26,
+            12,
+            18
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/A-attack-02.png",
+          "graph_name": "A-attack-02",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            -14,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -18,
+            -6,
+            0,
+            38,
+            12,
+            62
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/A-attack-01.png",
+          "graph_name": "A-attack-01",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            -14,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            -18,
+            -6,
+            0,
+            38,
+            12,
+            62
+          ],
+          "attack_box": [
+            20,
+            -6,
+            31,
+            26,
+            12,
+            18
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/A-attack-02.png",
+          "graph_name": "A-attack-02",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            -14,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -18,
+            -6,
+            0,
+            38,
+            12,
+            62
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/A-attack-01.png",
+          "graph_name": "A-attack-01",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            -14,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            -18,
+            -6,
+            0,
+            38,
+            12,
+            62
+          ],
+          "attack_box": [
+            20,
+            -6,
+            31,
+            26,
+            12,
+            18
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/A-attack-02.png",
+          "graph_name": "A-attack-02",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            -14,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -18,
+            -6,
+            0,
+            38,
+            12,
+            62
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "b_attack": {
+      "source_action": "ACTION_B_ATTACK",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/B-attack-02.png",
+          "graph_name": "B-attack-02",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            -11,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -15,
+            -6,
+            0,
+            28,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/B-attack-01.png",
+          "graph_name": "B-attack-01",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            -11,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            -15,
+            -6,
+            0,
+            28,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            -6,
+            10,
+            35,
+            12,
+            35
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/B-attack-02.png",
+          "graph_name": "B-attack-02",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            -11,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -15,
+            -6,
+            0,
+            28,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "mach_b_attack": {
+      "source_action": "ACTION_MACH_B_ATTACK",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/B-attack-02.png",
+          "graph_name": "B-attack-02",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            -11,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -15,
+            -6,
+            0,
+            28,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/B-attack-01.png",
+          "graph_name": "B-attack-01",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            -11,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            -15,
+            -6,
+            0,
+            28,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            -6,
+            10,
+            35,
+            12,
+            35
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/B-attack-02.png",
+          "graph_name": "B-attack-02",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            -11,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -15,
+            -6,
+            0,
+            28,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/B-attack-01.png",
+          "graph_name": "B-attack-01",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            -11,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            -15,
+            -6,
+            0,
+            28,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            -6,
+            10,
+            35,
+            12,
+            35
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/B-attack-02.png",
+          "graph_name": "B-attack-02",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            -11,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -15,
+            -6,
+            0,
+            28,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/B-attack-01.png",
+          "graph_name": "B-attack-01",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            -11,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            -15,
+            -6,
+            0,
+            28,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            -6,
+            10,
+            35,
+            12,
+            35
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/B-attack-02.png",
+          "graph_name": "B-attack-02",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            -11,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -15,
+            -6,
+            0,
+            28,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/B-attack-01.png",
+          "graph_name": "B-attack-01",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            -11,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            -15,
+            -6,
+            0,
+            28,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            -6,
+            10,
+            35,
+            12,
+            35
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/B-attack-02.png",
+          "graph_name": "B-attack-02",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            -11,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -15,
+            -6,
+            0,
+            28,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "jump_mach_b_attack": {
+      "source_action": "ACTION_JUMP_MACH_B_ATTACK",
+      "replay": true,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/B-attack-02.png",
+          "graph_name": "B-attack-02",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            -11,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -15,
+            -6,
+            0,
+            28,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/B-attack-01.png",
+          "graph_name": "B-attack-01",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            -11,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            -15,
+            -6,
+            0,
+            28,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            -6,
+            10,
+            35,
+            12,
+            35
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/B-attack-02.png",
+          "graph_name": "B-attack-02",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            -11,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -15,
+            -6,
+            0,
+            28,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/B-attack-01.png",
+          "graph_name": "B-attack-01",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            -11,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            -15,
+            -6,
+            0,
+            28,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            -6,
+            10,
+            35,
+            12,
+            35
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/B-attack-02.png",
+          "graph_name": "B-attack-02",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            -11,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -15,
+            -6,
+            0,
+            28,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/B-attack-01.png",
+          "graph_name": "B-attack-01",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            -11,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            -15,
+            -6,
+            0,
+            28,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            -6,
+            10,
+            35,
+            12,
+            35
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/B-attack-02.png",
+          "graph_name": "B-attack-02",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            -11,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -15,
+            -6,
+            0,
+            28,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/B-attack-01.png",
+          "graph_name": "B-attack-01",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            -11,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            -15,
+            -6,
+            0,
+            28,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            -6,
+            10,
+            35,
+            12,
+            35
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/B-attack-02.png",
+          "graph_name": "B-attack-02",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            -11,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -15,
+            -6,
+            0,
+            28,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "as_attack": {
+      "source_action": "ACTION_AS_ATTACK",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/A-sprint-attack-01.png",
+          "graph_name": "A-sprint-attack-01",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            -23,
+            -6,
+            0,
+            38,
+            12,
+            58
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/A-sprint-attack-02.png",
+          "graph_name": "A-sprint-attack-02",
+          "duration_ticks": 100,
+          "duration_sec": 2.0,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -23,
+            -6,
+            0,
+            38,
+            12,
+            58
+          ],
+          "attack_box": [
+            -13,
+            -6,
+            31,
+            36,
+            12,
+            25
+          ]
+        }
+      ]
+    },
+    "bs_attack": {
+      "source_action": "ACTION_BS_ATTACK",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/B-sprint-attack-01.png",
+          "graph_name": "B-sprint-attack-01",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            -13,
+            -6,
+            0,
+            34,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/B-sprint-attack-02.png",
+          "graph_name": "B-sprint-attack-02",
+          "duration_ticks": 100,
+          "duration_sec": 2.0,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -13,
+            -6,
+            0,
+            34,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            -6,
+            10,
+            35,
+            12,
+            35
+          ]
+        }
+      ]
+    },
+    "asj_attack": {
+      "source_action": "ACTION_ASJ_ATTACK",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/A-attack-01.png",
+          "graph_name": "A-attack-01",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            -14,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            -18,
+            -6,
+            0,
+            38,
+            12,
+            62
+          ],
+          "attack_box": [
+            20,
+            -6,
+            31,
+            26,
+            12,
+            18
+          ]
+        }
+      ]
+    },
+    "bsj_attack": {
+      "source_action": "ACTION_BSJ_ATTACK",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/B-attack-01.png",
+          "graph_name": "B-attack-01",
+          "duration_ticks": 100,
+          "duration_sec": 2.0,
+          "offset": [
+            -11,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            -15,
+            -6,
+            0,
+            28,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            -6,
+            10,
+            35,
+            12,
+            35
+          ]
+        }
+      ]
+    },
+    "aj_attack": {
+      "source_action": "ACTION_AJ_ATTACK",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/A-attack-02.png",
+          "graph_name": "A-attack-02",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            -14,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -18,
+            -6,
+            0,
+            38,
+            12,
+            62
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/A-attack-01.png",
+          "graph_name": "A-attack-01",
+          "duration_ticks": 100,
+          "duration_sec": 2.0,
+          "offset": [
+            -14,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            -18,
+            -6,
+            0,
+            38,
+            12,
+            62
+          ],
+          "attack_box": [
+            20,
+            -6,
+            31,
+            26,
+            12,
+            18
+          ]
+        }
+      ]
+    },
+    "bj_attack": {
+      "source_action": "ACTION_BJ_ATTACK",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/B-attack-02.png",
+          "graph_name": "B-attack-02",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            -11,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -15,
+            -6,
+            0,
+            28,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/B-attack-01.png",
+          "graph_name": "B-attack-01",
+          "duration_ticks": 100,
+          "duration_sec": 2.0,
+          "offset": [
+            -11,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            -13,
+            -6,
+            0,
+            34,
+            12,
+            60
+          ],
+          "attack_box": [
+            10,
+            -6,
+            0,
+            25,
+            12,
+            44
+          ]
+        }
+      ]
+    },
+    "jump": {
+      "source_action": "ACTION_JUMP",
+      "replay": true,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/jump.png",
+          "graph_name": "jump",
+          "duration_ticks": 100,
+          "duration_sec": 2.0,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -16,
+            -6,
+            0,
+            32,
+            12,
+            54
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "squat": {
+      "source_action": "ACTION_SQUAT",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/squat.png",
+          "graph_name": "squat",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "hit": {
+      "source_action": "ACTION_HIT",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/hit.png",
+          "graph_name": "hit",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -23,
+            -6,
+            0,
+            46,
+            12,
+            62
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "rest": {
+      "source_action": "ACTION_REST",
+      "replay": true,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/rest-01.png",
+          "graph_name": "rest-01",
+          "duration_ticks": 25,
+          "duration_sec": 0.5,
+          "offset": [
+            -6,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -16,
+            -6,
+            0,
+            40,
+            12,
+            56
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/rest-02.png",
+          "graph_name": "rest-02",
+          "duration_ticks": 25,
+          "duration_sec": 0.5,
+          "offset": [
+            -6,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -16,
+            -6,
+            0,
+            40,
+            12,
+            56
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "final_blow": {
+      "source_action": "ACTION_FINAL_BLOW",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/final-blow-01.png",
+          "graph_name": "final-blow-01",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            -2,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -4,
+            -6,
+            0,
+            36,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/final-blow-02.png",
+          "graph_name": "final-blow-02",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            -2,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -4,
+            -6,
+            0,
+            36,
+            12,
+            60
+          ],
+          "attack_box": [
+            -4,
+            -6,
+            0,
+            36,
+            12,
+            60
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/final-blow-03.png",
+          "graph_name": "final-blow-03",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            -2,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -4,
+            -6,
+            0,
+            36,
+            12,
+            60
+          ],
+          "attack_box": [
+            -12,
+            -6,
+            0,
+            55,
+            12,
+            64
+          ]
+        }
+      ]
+    },
+    "lying": {
+      "source_action": "ACTION_LYING",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/lying.png",
+          "graph_name": "lying",
+          "duration_ticks": 100,
+          "duration_sec": 2.0,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -32,
+            -6,
+            0,
+            64,
+            12,
+            26
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "lying_hit": {
+      "source_action": "ACTION_LYING_HIT",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/lying-hit.png",
+          "graph_name": "lying-hit",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -32,
+            -6,
+            0,
+            64,
+            12,
+            26
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "tummy_hit_fly": {
+      "source_action": "ACTION_TUMMY_HIT_FLY",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/tummy-hit-fly.png",
+          "graph_name": "tummy-hit-fly",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -32,
+            -6,
+            0,
+            64,
+            12,
+            26
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "tummy": {
+      "source_action": "ACTION_TUMMY",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/tummy.png",
+          "graph_name": "tummy",
+          "duration_ticks": 100,
+          "duration_sec": 2.0,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -32,
+            -6,
+            0,
+            64,
+            12,
+            26
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "tummy_hit": {
+      "source_action": "ACTION_TUMMY_HIT",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/tummy-hit.png",
+          "graph_name": "tummy-hit",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -32,
+            -6,
+            0,
+            64,
+            12,
+            26
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "hit_fly_fall": {
+      "source_action": "ACTION_HIT_FLY_FALL",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/fall.png",
+          "graph_name": "fall",
+          "duration_ticks": 100,
+          "duration_sec": 2.0,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -24,
+            -6,
+            0,
+            32,
+            12,
+            50
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "hit_fly": {
+      "source_action": "ACTION_HIT_FLY",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/hit-fly.png",
+          "graph_name": "hit-fly",
+          "duration_ticks": 100,
+          "duration_sec": 2.0,
+          "offset": [
+            -6,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -18,
+            -6,
+            0,
+            38,
+            12,
+            64
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "roll_down": {
+      "source_action": "ACTION_ROLL_DOWN",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/roll-03.png",
+          "graph_name": "roll-03",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/roll-07.png",
+          "graph_name": "roll-07",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/roll-01.png",
+          "graph_name": "roll-01",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -22,
+            -6,
+            0,
+            44,
+            12,
+            44
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/roll-02.png",
+          "graph_name": "roll-02",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -22,
+            -6,
+            0,
+            44,
+            12,
+            44
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/roll-03.png",
+          "graph_name": "roll-03",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -22,
+            -6,
+            0,
+            44,
+            12,
+            44
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/roll-04.png",
+          "graph_name": "roll-04",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -22,
+            -6,
+            0,
+            44,
+            12,
+            44
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/roll-05.png",
+          "graph_name": "roll-05",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -22,
+            -6,
+            0,
+            44,
+            12,
+            44
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/roll-06.png",
+          "graph_name": "roll-06",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -22,
+            -6,
+            0,
+            44,
+            12,
+            44
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/roll-07.png",
+          "graph_name": "roll-07",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -22,
+            -6,
+            0,
+            44,
+            12,
+            44
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/roll-08.png",
+          "graph_name": "roll-08",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -22,
+            -6,
+            0,
+            44,
+            12,
+            44
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "b_roll": {
+      "source_action": "ACTION_B_ROLL",
+      "replay": true,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/roll-08.png",
+          "graph_name": "roll-08",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -22,
+            -6,
+            0,
+            44,
+            12,
+            44
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/roll-07.png",
+          "graph_name": "roll-07",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -22,
+            -6,
+            0,
+            44,
+            12,
+            44
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/roll-06.png",
+          "graph_name": "roll-06",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -22,
+            -6,
+            0,
+            44,
+            12,
+            44
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/roll-05.png",
+          "graph_name": "roll-05",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -22,
+            -6,
+            0,
+            44,
+            12,
+            44
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/roll-04.png",
+          "graph_name": "roll-04",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -22,
+            -6,
+            0,
+            44,
+            12,
+            44
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/roll-03.png",
+          "graph_name": "roll-03",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -22,
+            -6,
+            0,
+            44,
+            12,
+            44
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/roll-02.png",
+          "graph_name": "roll-02",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -22,
+            -6,
+            0,
+            44,
+            12,
+            44
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/roll-01.png",
+          "graph_name": "roll-01",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -22,
+            -6,
+            0,
+            44,
+            12,
+            44
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "jump_stomp": {
+      "source_action": "ACTION_JUMP_STOMP",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/jump-stomp.png",
+          "graph_name": "jump-stomp",
+          "duration_ticks": 100,
+          "duration_sec": 2.0,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -16,
+            -6,
+            0,
+            32,
+            12,
+            60
+          ],
+          "attack_box": [
+            -16,
+            -6,
+            0,
+            32,
+            12,
+            16
+          ]
+        }
+      ]
+    },
+    "fall": {
+      "source_action": "ACTION_FALL",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/jump-stomp.png",
+          "graph_name": "jump-stomp",
+          "duration_ticks": 100,
+          "duration_sec": 2.0,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -16,
+            -6,
+            0,
+            32,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "jump_elbow": {
+      "source_action": "ACTION_JUMP_ELBOW",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/jump-elbow.png",
+          "graph_name": "jump-elbow",
+          "duration_ticks": 100,
+          "duration_sec": 2.0,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -31,
+            -6,
+            0,
+            62,
+            12,
+            48
+          ],
+          "attack_box": [
+            -11,
+            -6,
+            -2,
+            42,
+            12,
+            20
+          ]
+        }
+      ]
+    },
+    "catch": {
+      "source_action": "ACTION_CATCH",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/catch.png",
+          "graph_name": "catch",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -19,
+            -6,
+            0,
+            38,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "be_catch": {
+      "source_action": "ACTION_BE_CATCH",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/rest-02.png",
+          "graph_name": "rest-02",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            -6,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -16,
+            -6,
+            0,
+            40,
+            12,
+            56
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "be_push": {
+      "source_action": "ACTION_BE_PUSH",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/be-push.png",
+          "graph_name": "be-push",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            -6,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -16,
+            -6,
+            0,
+            40,
+            12,
+            56
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "guillotine": {
+      "source_action": "ACTION_GUILLOTINE",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/sit.png",
+          "graph_name": "sit",
+          "duration_ticks": 100,
+          "duration_sec": 2.0,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            -18,
+            -6,
+            0,
+            42,
+            12,
+            56
+          ],
+          "attack_box": [
+            -18,
+            -6,
+            0,
+            42,
+            12,
+            20
+          ]
+        }
+      ]
+    },
+    "back_be_catch": {
+      "source_action": "ACTION_BACK_BE_CATCH",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/back-be-catch.png",
+          "graph_name": "back-be-catch",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            -6,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -16,
+            -6,
+            0,
+            40,
+            12,
+            56
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "catch_skill_fa": {
+      "source_action": "ACTION_CATCH_SKILL_FA",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/elbow-01.png",
+          "graph_name": "elbow-01",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            0,
+            50,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/elbow-02.png",
+          "graph_name": "elbow-02",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            0,
+            54,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/elbow-03.png",
+          "graph_name": "elbow-03",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -15,
+            -6,
+            8,
+            64,
+            12,
+            50
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/elbow-04.png",
+          "graph_name": "elbow-04",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -30,
+            -6,
+            0,
+            64,
+            12,
+            50
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/elbow-04.png",
+          "graph_name": "elbow-04",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            0,
+            5
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -30,
+            -6,
+            0,
+            64,
+            12,
+            50
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/elbow-04.png",
+          "graph_name": "elbow-04",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -30,
+            -6,
+            0,
+            64,
+            12,
+            50
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "catch_skill_ba": {
+      "source_action": "ACTION_CATCH_SKILL_BA",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/lift.png",
+          "graph_name": "lift",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -21,
+            -6,
+            0,
+            42,
+            12,
+            56
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/jump-stomp.png",
+          "graph_name": "jump-stomp",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            0,
+            5
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -16,
+            -6,
+            0,
+            32,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/jump-stomp.png",
+          "graph_name": "jump-stomp",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -16,
+            -6,
+            0,
+            32,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/squat.png",
+          "graph_name": "squat",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "kick": {
+      "source_action": "ACTION_KICK",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/B-attack-02.png",
+          "graph_name": "B-attack-02",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            -11,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -15,
+            -6,
+            0,
+            28,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            -6,
+            10,
+            35,
+            12,
+            35
+          ]
+        }
+      ]
+    },
+    "spinhit": {
+      "source_action": "ACTION_SPINHIT",
+      "replay": true,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/roll-01.png",
+          "graph_name": "roll-01",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            -22,
+            -6,
+            0,
+            44,
+            12,
+            44
+          ],
+          "attack_box": [
+            -22,
+            -6,
+            0,
+            44,
+            12,
+            44
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/roll-02.png",
+          "graph_name": "roll-02",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -22,
+            -6,
+            0,
+            44,
+            12,
+            44
+          ],
+          "attack_box": [
+            -22,
+            -6,
+            0,
+            44,
+            12,
+            44
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/roll-03.png",
+          "graph_name": "roll-03",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -22,
+            -6,
+            0,
+            44,
+            12,
+            44
+          ],
+          "attack_box": [
+            -22,
+            -6,
+            0,
+            44,
+            12,
+            44
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/roll-04.png",
+          "graph_name": "roll-04",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -22,
+            -6,
+            0,
+            44,
+            12,
+            44
+          ],
+          "attack_box": [
+            -22,
+            -6,
+            0,
+            44,
+            12,
+            44
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/roll-05.png",
+          "graph_name": "roll-05",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -22,
+            -6,
+            0,
+            44,
+            12,
+            44
+          ],
+          "attack_box": [
+            -22,
+            -6,
+            0,
+            44,
+            12,
+            44
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/roll-06.png",
+          "graph_name": "roll-06",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -22,
+            -6,
+            0,
+            44,
+            12,
+            44
+          ],
+          "attack_box": [
+            -22,
+            -6,
+            0,
+            44,
+            12,
+            44
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/roll-07.png",
+          "graph_name": "roll-07",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -22,
+            -6,
+            0,
+            44,
+            12,
+            44
+          ],
+          "attack_box": [
+            -22,
+            -6,
+            0,
+            44,
+            12,
+            44
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/roll-08.png",
+          "graph_name": "roll-08",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -22,
+            -6,
+            0,
+            44,
+            12,
+            44
+          ],
+          "attack_box": [
+            -22,
+            -6,
+            0,
+            44,
+            12,
+            44
+          ]
+        }
+      ]
+    },
+    "bombkick": {
+      "source_action": "ACTION_BOMBKICK",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/run-04.png",
+          "graph_name": "run-04",
+          "duration_ticks": 100,
+          "duration_sec": 2.0,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            0,
+            -6,
+            0,
+            24,
+            12,
+            60
+          ],
+          "attack_box": [
+            -21,
+            -6,
+            0,
+            42,
+            12,
+            60
+          ]
+        }
+      ]
+    },
+    "mach_stomp": {
+      "source_action": "ACTION_MACH_STOMP",
+      "replay": true,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/defense.png",
+          "graph_name": "defense",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -22,
+            -6,
+            0,
+            44,
+            12,
+            51
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/jump-stomp.png",
+          "graph_name": "jump-stomp",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            -16,
+            -6,
+            0,
+            32,
+            12,
+            60
+          ],
+          "attack_box": [
+            -22,
+            -6,
+            0,
+            44,
+            12,
+            51
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/defense.png",
+          "graph_name": "defense",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -22,
+            -6,
+            0,
+            44,
+            12,
+            51
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/jump-stomp.png",
+          "graph_name": "jump-stomp",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": true,
+          "hit_box": [
+            -16,
+            -6,
+            0,
+            32,
+            12,
+            60
+          ],
+          "attack_box": [
+            -22,
+            -6,
+            0,
+            44,
+            12,
+            51
+          ]
+        }
+      ]
+    },
+    "catch_skill_fb": {
+      "source_action": "ACTION_CATCH_SKILL_FB",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/pull.png",
+          "graph_name": "pull",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            12,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            13,
+            -6,
+            0,
+            54,
+            12,
+            58
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/push.png",
+          "graph_name": "push",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            -12,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -22,
+            -6,
+            0,
+            44,
+            12,
+            56
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "catch_skill_bb": {
+      "source_action": "ACTION_CATCH_SKILL_BB",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/rest-02.png",
+          "graph_name": "rest-02",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            -6,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -16,
+            -6,
+            0,
+            40,
+            12,
+            56
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/push.png",
+          "graph_name": "push",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            -12,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -22,
+            -6,
+            0,
+            44,
+            12,
+            56
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "weak_run": {
+      "source_action": "ACTION_WEAK_RUN",
+      "replay": true,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/weak-walk-01.png",
+          "graph_name": "weak-walk-01",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            -6,
+            2
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -16,
+            -6,
+            0,
+            40,
+            12,
+            56
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/weak-walk-02.png",
+          "graph_name": "weak-walk-02",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            -6,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -22,
+            -6,
+            0,
+            44,
+            12,
+            56
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "lift_stance": {
+      "source_action": "ACTION_LIFT_STANCE",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/lift.png",
+          "graph_name": "lift",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            0,
+            34,
+            12,
+            56
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "lift_walk": {
+      "source_action": "ACTION_LIFT_WALK",
+      "replay": true,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/lift-walk-01.png",
+          "graph_name": "lift-walk-01",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            0,
+            -2
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            0,
+            34,
+            12,
+            56
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/lift-walk-02.png",
+          "graph_name": "lift-walk-02",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            0,
+            34,
+            12,
+            56
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/lift-walk-03.png",
+          "graph_name": "lift-walk-03",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            0,
+            -2
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            0,
+            34,
+            12,
+            56
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/lift-walk-04.png",
+          "graph_name": "lift-walk-04",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            0,
+            34,
+            12,
+            56
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "lift_run": {
+      "source_action": "ACTION_LIFT_RUN",
+      "replay": true,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/lift-run-01.png",
+          "graph_name": "lift-run-01",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            0,
+            10
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            0,
+            34,
+            12,
+            56
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/lift-run-02.png",
+          "graph_name": "lift-run-02",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            0,
+            34,
+            12,
+            56
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "lift_jump": {
+      "source_action": "ACTION_LIFT_JUMP",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/lift-jump.png",
+          "graph_name": "lift-jump",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            0,
+            10
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -21,
+            -6,
+            0,
+            42,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "lift_fall": {
+      "source_action": "ACTION_LIFT_FALL",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/lift-fall.png",
+          "graph_name": "lift-fall",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            0,
+            10
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -21,
+            -6,
+            0,
+            42,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "throw": {
+      "source_action": "ACTION_THROW",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/push.png",
+          "graph_name": "push",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            -11,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -12,
+            -6,
+            0,
+            38,
+            12,
+            56
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "ride": {
+      "source_action": "ACTION_RIDE",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/ride.png",
+          "graph_name": "ride",
+          "duration_ticks": 100,
+          "duration_sec": 2.0,
+          "offset": [
+            0,
+            5
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -12,
+            -6,
+            0,
+            32,
+            12,
+            48
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "ride_attack": {
+      "source_action": "ACTION_RIDE_ATTACK",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/ride-attack-01.png",
+          "graph_name": "ride-attack-01",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            0,
+            5
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -12,
+            -6,
+            0,
+            32,
+            12,
+            48
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/ride-attack-02.png",
+          "graph_name": "ride-attack-02",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            0,
+            5
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -12,
+            -6,
+            0,
+            32,
+            12,
+            48
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "lying_dying": {
+      "source_action": "ACTION_LYING_DYING",
+      "replay": true,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/lying.png",
+          "graph_name": "lying",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/lying-hit.png",
+          "graph_name": "lying-hit",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "tummy_dying": {
+      "source_action": "ACTION_TUMMY_DYING",
+      "replay": true,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/tummy.png",
+          "graph_name": "tummy",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/riki/tummy-hit.png",
+          "graph_name": "tummy-hit",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "half_lying": {
+      "source_action": "ACTION_HALF_LYING",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/half-lying.png",
+          "graph_name": "half-lying",
+          "duration_ticks": 50,
+          "duration_sec": 1.0,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -16,
+            -6,
+            0,
+            28,
+            12,
+            35
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "half_stance": {
+      "source_action": "ACTION_HALF_STANCE",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/riki/half-stance.png",
+          "graph_name": "half-stance",
+          "duration_ticks": 50,
+          "duration_sec": 1.0,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -16,
+            -6,
+            0,
+            28,
+            12,
+            35
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  }
+}

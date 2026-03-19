@@ -1,0 +1,5277 @@
+{
+  "role": "ben",
+  "actions": {
+    "start": {
+      "source_action": "ACTION_START",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/start-01.png",
+          "graph_name": "start-01",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            -6,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/start-02.png",
+          "graph_name": "start-02",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            -6,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/start-01.png",
+          "graph_name": "start-01",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            -6,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/start-02.png",
+          "graph_name": "start-02",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            -6,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/start-01.png",
+          "graph_name": "start-01",
+          "duration_ticks": 20,
+          "duration_sec": 0.4,
+          "offset": [
+            -6,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "walk": {
+      "source_action": "ACTION_WALK",
+      "replay": true,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/walk-01.png",
+          "graph_name": "walk-01",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            0,
+            2
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -16,
+            -6,
+            0,
+            32,
+            12,
+            64
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/stance.png",
+          "graph_name": "stance",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -16,
+            -6,
+            0,
+            32,
+            12,
+            64
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/walk-02.png",
+          "graph_name": "walk-02",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            0,
+            2
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -16,
+            -6,
+            0,
+            32,
+            12,
+            64
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/stance.png",
+          "graph_name": "stance",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -16,
+            -6,
+            0,
+            32,
+            12,
+            64
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "stance": {
+      "source_action": "ACTION_STANCE",
+      "replay": true,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/stance.png",
+          "graph_name": "stance",
+          "duration_ticks": 100,
+          "duration_sec": 2.0,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -16,
+            -6,
+            0,
+            32,
+            12,
+            64
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "ready": {
+      "source_action": "ACTION_READY",
+      "replay": true,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/ready.png",
+          "graph_name": "ready",
+          "duration_ticks": 50,
+          "duration_sec": 1.0,
+          "offset": [
+            -6,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -16,
+            -6,
+            0,
+            32,
+            12,
+            62
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "defense": {
+      "source_action": "ACTION_DEFENSE",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/defense.png",
+          "graph_name": "defense",
+          "duration_ticks": 50,
+          "duration_sec": 1.0,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -22,
+            -6,
+            0,
+            44,
+            12,
+            51
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "solid_defense": {
+      "source_action": "ACTION_SOLID_DEFENSE",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/defense++.png",
+          "graph_name": "defense++",
+          "duration_ticks": 50,
+          "duration_sec": 1.0,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            0,
+            35,
+            12,
+            32
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "run": {
+      "source_action": "ACTION_RUN",
+      "replay": true,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/run-01.png",
+          "graph_name": "run-01",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            0,
+            2
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -24,
+            -6,
+            0,
+            48,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/run-02.png",
+          "graph_name": "run-02",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            0,
+            2
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -24,
+            -6,
+            0,
+            48,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/run-03.png",
+          "graph_name": "run-03",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -24,
+            -6,
+            0,
+            48,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/run-04.png",
+          "graph_name": "run-04",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            0,
+            2
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -24,
+            -6,
+            0,
+            48,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/run-05.png",
+          "graph_name": "run-05",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            0,
+            2
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -24,
+            -6,
+            0,
+            48,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/run-06.png",
+          "graph_name": "run-06",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -24,
+            -6,
+            0,
+            48,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "a_attack": {
+      "source_action": "ACTION_A_ATTACK",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/A-attack-01.png",
+          "graph_name": "A-attack-01",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            -10,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -5,
+            -6,
+            0,
+            30,
+            12,
+            62
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/A-attack-02.png",
+          "graph_name": "A-attack-02",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            -15,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            -5,
+            -6,
+            0,
+            30,
+            12,
+            62
+          ],
+          "attack_box": [
+            0,
+            -6,
+            28,
+            45,
+            12,
+            20
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/A-attack-01.png",
+          "graph_name": "A-attack-01",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            -10,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -5,
+            -6,
+            0,
+            30,
+            12,
+            62
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "aj_attack": {
+      "source_action": "ACTION_AJ_ATTACK",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/A-attack-01.png",
+          "graph_name": "A-attack-01",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            -10,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -5,
+            -6,
+            0,
+            30,
+            12,
+            62
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/A-attack-02.png",
+          "graph_name": "A-attack-02",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            -15,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            -5,
+            -6,
+            0,
+            30,
+            12,
+            62
+          ],
+          "attack_box": [
+            0,
+            -6,
+            28,
+            45,
+            12,
+            20
+          ]
+        }
+      ]
+    },
+    "mach_a_attack": {
+      "source_action": "ACTION_MACH_A_ATTACK",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/A-attack-01.png",
+          "graph_name": "A-attack-01",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            -10,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -5,
+            -6,
+            0,
+            30,
+            12,
+            62
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/A-attack-02.png",
+          "graph_name": "A-attack-02",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            -15,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            -5,
+            -6,
+            0,
+            30,
+            12,
+            62
+          ],
+          "attack_box": [
+            0,
+            -6,
+            28,
+            45,
+            12,
+            20
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/A-attack-01.png",
+          "graph_name": "A-attack-01",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            -10,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -5,
+            -6,
+            0,
+            30,
+            12,
+            62
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/A-attack-02.png",
+          "graph_name": "A-attack-02",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            -15,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            -5,
+            -6,
+            0,
+            30,
+            12,
+            62
+          ],
+          "attack_box": [
+            0,
+            -6,
+            28,
+            45,
+            12,
+            20
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/A-attack-01.png",
+          "graph_name": "A-attack-01",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            -10,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -5,
+            -6,
+            0,
+            30,
+            12,
+            62
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/A-attack-02.png",
+          "graph_name": "A-attack-02",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            -15,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            -5,
+            -6,
+            0,
+            30,
+            12,
+            62
+          ],
+          "attack_box": [
+            0,
+            -6,
+            28,
+            45,
+            12,
+            20
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/A-attack-01.png",
+          "graph_name": "A-attack-01",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            -10,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -5,
+            -6,
+            0,
+            30,
+            12,
+            62
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "jump_mach_a_attack": {
+      "source_action": "ACTION_JUMP_MACH_A_ATTACK",
+      "replay": true,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/A-attack-01.png",
+          "graph_name": "A-attack-01",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            -10,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -5,
+            -6,
+            0,
+            30,
+            12,
+            62
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/A-attack-02.png",
+          "graph_name": "A-attack-02",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            -15,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            -5,
+            -6,
+            0,
+            30,
+            12,
+            62
+          ],
+          "attack_box": [
+            0,
+            -6,
+            28,
+            45,
+            12,
+            20
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/A-attack-01.png",
+          "graph_name": "A-attack-01",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            -10,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -5,
+            -6,
+            0,
+            30,
+            12,
+            62
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/A-attack-02.png",
+          "graph_name": "A-attack-02",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            -15,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            -5,
+            -6,
+            0,
+            30,
+            12,
+            62
+          ],
+          "attack_box": [
+            0,
+            -6,
+            28,
+            45,
+            12,
+            20
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/A-attack-01.png",
+          "graph_name": "A-attack-01",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            -10,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -5,
+            -6,
+            0,
+            30,
+            12,
+            62
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/A-attack-02.png",
+          "graph_name": "A-attack-02",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            -15,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            -5,
+            -6,
+            0,
+            30,
+            12,
+            62
+          ],
+          "attack_box": [
+            0,
+            -6,
+            28,
+            45,
+            12,
+            20
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/A-attack-01.png",
+          "graph_name": "A-attack-01",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            -10,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -5,
+            -6,
+            0,
+            30,
+            12,
+            62
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "b_attack": {
+      "source_action": "ACTION_B_ATTACK",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/B-attack-01.png",
+          "graph_name": "B-attack-01",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            -18,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            6,
+            -6,
+            0,
+            34,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/B-attack-02.png",
+          "graph_name": "B-attack-02",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            -25,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            6,
+            -6,
+            0,
+            34,
+            12,
+            60
+          ],
+          "attack_box": [
+            26,
+            -6,
+            8,
+            35,
+            12,
+            25
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/B-attack-03.png",
+          "graph_name": "B-attack-03",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            -18,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            6,
+            -6,
+            0,
+            34,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "bj_attack": {
+      "source_action": "ACTION_BJ_ATTACK",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/B-attack-01.png",
+          "graph_name": "B-attack-01",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            -18,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            6,
+            -6,
+            0,
+            34,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/B-attack-02.png",
+          "graph_name": "B-attack-02",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            -25,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            6,
+            -6,
+            0,
+            34,
+            12,
+            60
+          ],
+          "attack_box": [
+            26,
+            -6,
+            8,
+            35,
+            12,
+            25
+          ]
+        }
+      ]
+    },
+    "mach_b_attack": {
+      "source_action": "ACTION_MACH_B_ATTACK",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/B-attack-01.png",
+          "graph_name": "B-attack-01",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            -18,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            6,
+            -6,
+            0,
+            34,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/B-attack-02.png",
+          "graph_name": "B-attack-02",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            -25,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            6,
+            -6,
+            0,
+            34,
+            12,
+            60
+          ],
+          "attack_box": [
+            26,
+            -6,
+            8,
+            35,
+            12,
+            25
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/B-attack-01.png",
+          "graph_name": "B-attack-01",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            -18,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            6,
+            -6,
+            0,
+            34,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/B-attack-02.png",
+          "graph_name": "B-attack-02",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            -25,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            6,
+            -6,
+            0,
+            34,
+            12,
+            60
+          ],
+          "attack_box": [
+            26,
+            -6,
+            8,
+            35,
+            12,
+            25
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/B-attack-01.png",
+          "graph_name": "B-attack-01",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            -18,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            6,
+            -6,
+            0,
+            34,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/B-attack-02.png",
+          "graph_name": "B-attack-02",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            -25,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            6,
+            -6,
+            0,
+            34,
+            12,
+            60
+          ],
+          "attack_box": [
+            26,
+            -6,
+            8,
+            35,
+            12,
+            25
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/B-attack-03.png",
+          "graph_name": "B-attack-03",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            -18,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            6,
+            -6,
+            0,
+            34,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "jump_mach_b_attack": {
+      "source_action": "ACTION_JUMP_MACH_B_ATTACK",
+      "replay": true,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/B-attack-01.png",
+          "graph_name": "B-attack-01",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            -18,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            6,
+            -6,
+            0,
+            34,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/B-attack-02.png",
+          "graph_name": "B-attack-02",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            -25,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            6,
+            -6,
+            0,
+            34,
+            12,
+            60
+          ],
+          "attack_box": [
+            26,
+            -6,
+            8,
+            35,
+            12,
+            25
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/B-attack-01.png",
+          "graph_name": "B-attack-01",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            -18,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            6,
+            -6,
+            0,
+            34,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/B-attack-02.png",
+          "graph_name": "B-attack-02",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            -25,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            6,
+            -6,
+            0,
+            34,
+            12,
+            60
+          ],
+          "attack_box": [
+            26,
+            -6,
+            8,
+            35,
+            12,
+            25
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/B-attack-01.png",
+          "graph_name": "B-attack-01",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            -18,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            6,
+            -6,
+            0,
+            34,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/B-attack-02.png",
+          "graph_name": "B-attack-02",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            -25,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            6,
+            -6,
+            0,
+            34,
+            12,
+            60
+          ],
+          "attack_box": [
+            26,
+            -6,
+            8,
+            35,
+            12,
+            25
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/B-attack-03.png",
+          "graph_name": "B-attack-03",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            -18,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            6,
+            -6,
+            0,
+            34,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "as_attack": {
+      "source_action": "ACTION_AS_ATTACK",
+      "replay": true,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/roll-01.png",
+          "graph_name": "roll-01",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ],
+          "attack_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/roll-02.png",
+          "graph_name": "roll-02",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ],
+          "attack_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/roll-03.png",
+          "graph_name": "roll-03",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ],
+          "attack_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/roll-04.png",
+          "graph_name": "roll-04",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ],
+          "attack_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/roll-05.png",
+          "graph_name": "roll-05",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ],
+          "attack_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/roll-06.png",
+          "graph_name": "roll-06",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ],
+          "attack_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/roll-07.png",
+          "graph_name": "roll-07",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ],
+          "attack_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/roll-08.png",
+          "graph_name": "roll-08",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ],
+          "attack_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ]
+        }
+      ]
+    },
+    "bs_attack": {
+      "source_action": "ACTION_BS_ATTACK",
+      "replay": true,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/roll-01.png",
+          "graph_name": "roll-01",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ],
+          "attack_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/roll-02.png",
+          "graph_name": "roll-02",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ],
+          "attack_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/roll-03.png",
+          "graph_name": "roll-03",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ],
+          "attack_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/roll-04.png",
+          "graph_name": "roll-04",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ],
+          "attack_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/roll-05.png",
+          "graph_name": "roll-05",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ],
+          "attack_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/roll-06.png",
+          "graph_name": "roll-06",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ],
+          "attack_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/roll-07.png",
+          "graph_name": "roll-07",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ],
+          "attack_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/roll-08.png",
+          "graph_name": "roll-08",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ],
+          "attack_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ]
+        }
+      ]
+    },
+    "asj_attack": {
+      "source_action": "ACTION_ASJ_ATTACK",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/A-attack-01.png",
+          "graph_name": "A-attack-01",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            -8,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -11,
+            -6,
+            0,
+            34,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/A-attack-02.png",
+          "graph_name": "A-attack-02",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            -14,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            -11,
+            -6,
+            0,
+            34,
+            12,
+            60
+          ],
+          "attack_box": [
+            12,
+            -6,
+            28,
+            32,
+            12,
+            20
+          ]
+        }
+      ]
+    },
+    "bsj_attack": {
+      "source_action": "ACTION_BSJ_ATTACK",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/kick.png",
+          "graph_name": "kick",
+          "duration_ticks": -10,
+          "duration_sec": 0.2,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            -13,
+            -6,
+            4,
+            40,
+            12,
+            56
+          ],
+          "attack_box": [
+            -13,
+            -6,
+            4,
+            54,
+            12,
+            24
+          ]
+        }
+      ]
+    },
+    "jump": {
+      "source_action": "ACTION_JUMP",
+      "replay": true,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/jump.png",
+          "graph_name": "jump",
+          "duration_ticks": 100,
+          "duration_sec": 2.0,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -16,
+            -6,
+            0,
+            32,
+            12,
+            54
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "squat": {
+      "source_action": "ACTION_SQUAT",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/squat.png",
+          "graph_name": "squat",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "kick": {
+      "source_action": "ACTION_KICK",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/kick.png",
+          "graph_name": "kick",
+          "duration_ticks": -10,
+          "duration_sec": 0.2,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            -13,
+            -6,
+            4,
+            40,
+            12,
+            56
+          ],
+          "attack_box": [
+            -13,
+            -6,
+            4,
+            54,
+            12,
+            24
+          ]
+        }
+      ]
+    },
+    "roll_down": {
+      "source_action": "ACTION_ROLL_DOWN",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/roll-03.png",
+          "graph_name": "roll-03",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/roll-07.png",
+          "graph_name": "roll-07",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/roll-01.png",
+          "graph_name": "roll-01",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/roll-02.png",
+          "graph_name": "roll-02",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/roll-03.png",
+          "graph_name": "roll-03",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/roll-04.png",
+          "graph_name": "roll-04",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/roll-05.png",
+          "graph_name": "roll-05",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/roll-06.png",
+          "graph_name": "roll-06",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/roll-07.png",
+          "graph_name": "roll-07",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/roll-08.png",
+          "graph_name": "roll-08",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "b_roll": {
+      "source_action": "ACTION_B_ROLL",
+      "replay": true,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/roll-08.png",
+          "graph_name": "roll-08",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/roll-07.png",
+          "graph_name": "roll-07",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/roll-06.png",
+          "graph_name": "roll-06",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/roll-05.png",
+          "graph_name": "roll-05",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/roll-04.png",
+          "graph_name": "roll-04",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/roll-03.png",
+          "graph_name": "roll-03",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/roll-02.png",
+          "graph_name": "roll-02",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/roll-01.png",
+          "graph_name": "roll-01",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "spinhit": {
+      "source_action": "ACTION_SPINHIT",
+      "replay": true,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/roll-01.png",
+          "graph_name": "roll-01",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ],
+          "attack_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/roll-02.png",
+          "graph_name": "roll-02",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ],
+          "attack_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/roll-03.png",
+          "graph_name": "roll-03",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ],
+          "attack_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/roll-04.png",
+          "graph_name": "roll-04",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ],
+          "attack_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/roll-05.png",
+          "graph_name": "roll-05",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ],
+          "attack_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/roll-06.png",
+          "graph_name": "roll-06",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ],
+          "attack_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/roll-07.png",
+          "graph_name": "roll-07",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ],
+          "attack_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/roll-08.png",
+          "graph_name": "roll-08",
+          "duration_ticks": 2,
+          "duration_sec": 0.04,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ],
+          "attack_box": [
+            -17,
+            -6,
+            14,
+            34,
+            12,
+            34
+          ]
+        }
+      ]
+    },
+    "bombkick": {
+      "source_action": "ACTION_BOMBKICK",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/run-04.png",
+          "graph_name": "run-04",
+          "duration_ticks": 100,
+          "duration_sec": 2.0,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            0,
+            -6,
+            0,
+            24,
+            12,
+            60
+          ],
+          "attack_box": [
+            -21,
+            -6,
+            0,
+            42,
+            12,
+            60
+          ]
+        }
+      ]
+    },
+    "mach_stomp": {
+      "source_action": "ACTION_MACH_STOMP",
+      "replay": true,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/defense.png",
+          "graph_name": "defense",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -22,
+            -6,
+            0,
+            44,
+            12,
+            51
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/fall.png",
+          "graph_name": "fall",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            -16,
+            -6,
+            0,
+            32,
+            12,
+            60
+          ],
+          "attack_box": [
+            -22,
+            -6,
+            0,
+            44,
+            12,
+            51
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/defense.png",
+          "graph_name": "defense",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -22,
+            -6,
+            0,
+            44,
+            12,
+            51
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/fall.png",
+          "graph_name": "fall",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": true,
+          "hit_box": [
+            -16,
+            -6,
+            0,
+            32,
+            12,
+            60
+          ],
+          "attack_box": [
+            -22,
+            -6,
+            0,
+            44,
+            12,
+            51
+          ]
+        }
+      ]
+    },
+    "final_blow": {
+      "source_action": "ACTION_FINAL_BLOW",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/final-blow-01.png",
+          "graph_name": "final-blow-01",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            -6,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -11,
+            -6,
+            0,
+            40,
+            12,
+            62
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/final-blow-02.png",
+          "graph_name": "final-blow-02",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            -20,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            2,
+            -6,
+            0,
+            30,
+            12,
+            58
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/final-blow-03.png",
+          "graph_name": "final-blow-03",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            -13,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            4,
+            -6,
+            0,
+            44,
+            12,
+            54
+          ],
+          "attack_box": [
+            5,
+            -6,
+            0,
+            35,
+            12,
+            58
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/final-blow-04.png",
+          "graph_name": "final-blow-04",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            -26,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -4,
+            -6,
+            0,
+            35,
+            12,
+            58
+          ],
+          "attack_box": [
+            5,
+            -6,
+            0,
+            48,
+            12,
+            58
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/final-blow-05.png",
+          "graph_name": "final-blow-05",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            -18,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            6,
+            -6,
+            0,
+            34,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/final-blow-06.png",
+          "graph_name": "final-blow-06",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            -18,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            6,
+            -6,
+            0,
+            34,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "catch": {
+      "source_action": "ACTION_CATCH",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/catch.png",
+          "graph_name": "catch",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -19,
+            -6,
+            0,
+            38,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "catch_skill_fb": {
+      "source_action": "ACTION_CATCH_SKILL_FB",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/pull.png",
+          "graph_name": "pull",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            12,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            13,
+            -6,
+            0,
+            54,
+            12,
+            58
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/push.png",
+          "graph_name": "push",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            -12,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -22,
+            -6,
+            0,
+            44,
+            12,
+            56
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "catch_skill_bb": {
+      "source_action": "ACTION_CATCH_SKILL_BB",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/rest-01.png",
+          "graph_name": "rest-01",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            -6,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -16,
+            -6,
+            0,
+            40,
+            12,
+            56
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/push.png",
+          "graph_name": "push",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            -12,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -22,
+            -6,
+            0,
+            44,
+            12,
+            56
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "rest": {
+      "source_action": "ACTION_REST",
+      "replay": true,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/rest-01.png",
+          "graph_name": "rest-01",
+          "duration_ticks": 25,
+          "duration_sec": 0.5,
+          "offset": [
+            -6,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -16,
+            -6,
+            0,
+            40,
+            12,
+            56
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/rest-02.png",
+          "graph_name": "rest-02",
+          "duration_ticks": 25,
+          "duration_sec": 0.5,
+          "offset": [
+            -6,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -16,
+            -6,
+            0,
+            40,
+            12,
+            56
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "be_catch": {
+      "source_action": "ACTION_BE_CATCH",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/rest-01.png",
+          "graph_name": "rest-01",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            -6,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -16,
+            -6,
+            0,
+            40,
+            12,
+            56
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "back_be_catch": {
+      "source_action": "ACTION_BACK_BE_CATCH",
+      "replay": true,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/back-be-catch-01.png",
+          "graph_name": "back-be-catch-01",
+          "duration_ticks": 15,
+          "duration_sec": 0.3,
+          "offset": [
+            -6,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -16,
+            -6,
+            0,
+            40,
+            12,
+            56
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/back-be-catch-02.png",
+          "graph_name": "back-be-catch-02",
+          "duration_ticks": 15,
+          "duration_sec": 0.3,
+          "offset": [
+            -6,
+            4
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -16,
+            -6,
+            0,
+            40,
+            12,
+            56
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "be_push": {
+      "source_action": "ACTION_BE_PUSH",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/be-push.png",
+          "graph_name": "be-push",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            -6,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -16,
+            -6,
+            0,
+            40,
+            12,
+            56
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "catch_skill_fa": {
+      "source_action": "ACTION_CATCH_SKILL_FA",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/judo-01.png",
+          "graph_name": "judo-01",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -20,
+            -6,
+            0,
+            34,
+            12,
+            56
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/judo-02.png",
+          "graph_name": "judo-02",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            25,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            0,
+            -6,
+            0,
+            45,
+            12,
+            52
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/judo-03.png",
+          "graph_name": "judo-03",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            20,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -5,
+            -6,
+            0,
+            45,
+            12,
+            50
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/judo-04.png",
+          "graph_name": "judo-04",
+          "duration_ticks": 8,
+          "duration_sec": 0.16,
+          "offset": [
+            20,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -5,
+            -6,
+            0,
+            45,
+            12,
+            47
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/judo-03.png",
+          "graph_name": "judo-03",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            20,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -5,
+            -6,
+            0,
+            45,
+            12,
+            50
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/judo-02.png",
+          "graph_name": "judo-02",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            25,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            0,
+            -6,
+            0,
+            45,
+            12,
+            52
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "catch_skill_ba": {
+      "source_action": "ACTION_CATCH_SKILL_BA",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/back-judo-01.png",
+          "graph_name": "back-judo-01",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            0,
+            -6,
+            0,
+            38,
+            12,
+            56
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/back-judo-02.png",
+          "graph_name": "back-judo-02",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            0,
+            -6,
+            0,
+            38,
+            12,
+            58
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/roll-07.png",
+          "graph_name": "roll-07",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            15,
+            -5
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            0,
+            -6,
+            0,
+            40,
+            12,
+            40
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/back-judo-03.png",
+          "graph_name": "back-judo-03",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            20,
+            -6
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -44,
+            -6,
+            0,
+            54,
+            12,
+            42
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/back-judo-04.png",
+          "graph_name": "back-judo-04",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            25,
+            -10
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -49,
+            -6,
+            0,
+            58,
+            12,
+            35
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/back-judo-05.png",
+          "graph_name": "back-judo-05",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            30,
+            -7
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -57,
+            -6,
+            0,
+            54,
+            12,
+            35
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/roll-07.png",
+          "graph_name": "roll-07",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            25,
+            -5
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            0,
+            -6,
+            0,
+            40,
+            12,
+            40
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/roll-08.png",
+          "graph_name": "roll-08",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            20,
+            -5
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            0,
+            -6,
+            0,
+            40,
+            12,
+            40
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/roll-01.png",
+          "graph_name": "roll-01",
+          "duration_ticks": 3,
+          "duration_sec": 0.06,
+          "offset": [
+            15,
+            -5
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            0,
+            -6,
+            0,
+            40,
+            12,
+            40
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "weak_run": {
+      "source_action": "ACTION_WEAK_RUN",
+      "replay": true,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/weak-walk.png",
+          "graph_name": "weak-walk",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            -6,
+            2
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -16,
+            -6,
+            0,
+            40,
+            12,
+            56
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/rest-01.png",
+          "graph_name": "rest-01",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            -6,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -22,
+            -6,
+            0,
+            44,
+            12,
+            56
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "throw": {
+      "source_action": "ACTION_THROW",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/push.png",
+          "graph_name": "push",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            -11,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -12,
+            -6,
+            0,
+            38,
+            12,
+            56
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "hit": {
+      "source_action": "ACTION_HIT",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/hit.png",
+          "graph_name": "hit",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -23,
+            -6,
+            0,
+            46,
+            12,
+            62
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "hit_fly": {
+      "source_action": "ACTION_HIT_FLY",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/hit-fly.png",
+          "graph_name": "hit-fly",
+          "duration_ticks": 100,
+          "duration_sec": 2.0,
+          "offset": [
+            -6,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -18,
+            -6,
+            0,
+            38,
+            12,
+            64
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "hit_fly_fall": {
+      "source_action": "ACTION_HIT_FLY_FALL",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/hit-fly-fall.png",
+          "graph_name": "hit-fly-fall",
+          "duration_ticks": 100,
+          "duration_sec": 2.0,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -24,
+            -6,
+            0,
+            32,
+            12,
+            50
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "fall": {
+      "source_action": "ACTION_FALL",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/fall.png",
+          "graph_name": "fall",
+          "duration_ticks": 100,
+          "duration_sec": 2.0,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -24,
+            -6,
+            0,
+            32,
+            12,
+            50
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "jump_stomp": {
+      "source_action": "ACTION_JUMP_STOMP",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/fall.png",
+          "graph_name": "fall",
+          "duration_ticks": 100,
+          "duration_sec": 2.0,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -16,
+            -6,
+            0,
+            32,
+            12,
+            60
+          ],
+          "attack_box": [
+            -16,
+            -6,
+            0,
+            32,
+            12,
+            16
+          ]
+        }
+      ]
+    },
+    "jump_elbow": {
+      "source_action": "ACTION_JUMP_ELBOW",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/jump-elbow.png",
+          "graph_name": "jump-elbow",
+          "duration_ticks": 100,
+          "duration_sec": 2.0,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            -31,
+            -6,
+            0,
+            62,
+            12,
+            48
+          ],
+          "attack_box": [
+            -11,
+            -6,
+            -2,
+            42,
+            12,
+            20
+          ]
+        }
+      ]
+    },
+    "guillotine": {
+      "source_action": "ACTION_GUILLOTINE",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/sit.png",
+          "graph_name": "sit",
+          "duration_ticks": 100,
+          "duration_sec": 2.0,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": true,
+          "horiz_flip": false,
+          "hit_box": [
+            -18,
+            -6,
+            0,
+            42,
+            12,
+            56
+          ],
+          "attack_box": [
+            -18,
+            -6,
+            0,
+            42,
+            12,
+            20
+          ]
+        }
+      ]
+    },
+    "lift_stance": {
+      "source_action": "ACTION_LIFT_STANCE",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/lift.png",
+          "graph_name": "lift",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            0,
+            34,
+            12,
+            56
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "lift_walk": {
+      "source_action": "ACTION_LIFT_WALK",
+      "replay": true,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/lift-walk-01.png",
+          "graph_name": "lift-walk-01",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            0,
+            -2
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            0,
+            34,
+            12,
+            56
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/lift.png",
+          "graph_name": "lift",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            0,
+            34,
+            12,
+            56
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/lift-walk-02.png",
+          "graph_name": "lift-walk-02",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            0,
+            -2
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            0,
+            34,
+            12,
+            56
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/lift.png",
+          "graph_name": "lift",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            0,
+            34,
+            12,
+            56
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "lift_run": {
+      "source_action": "ACTION_LIFT_RUN",
+      "replay": true,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/lift-run.png",
+          "graph_name": "lift-run",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            0,
+            10
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            0,
+            34,
+            12,
+            56
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/lift-walk-02.png",
+          "graph_name": "lift-walk-02",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -17,
+            -6,
+            0,
+            34,
+            12,
+            56
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "lift_jump": {
+      "source_action": "ACTION_LIFT_JUMP",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/lift-jump.png",
+          "graph_name": "lift-jump",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            0,
+            10
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -21,
+            -6,
+            0,
+            42,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "lift_fall": {
+      "source_action": "ACTION_LIFT_FALL",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/lift-fall.png",
+          "graph_name": "lift-fall",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            0,
+            10
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -21,
+            -6,
+            0,
+            42,
+            12,
+            60
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "ride": {
+      "source_action": "ACTION_RIDE",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/ride.png",
+          "graph_name": "ride",
+          "duration_ticks": 100,
+          "duration_sec": 2.0,
+          "offset": [
+            0,
+            5
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -12,
+            -6,
+            0,
+            32,
+            12,
+            48
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "ride_attack": {
+      "source_action": "ACTION_RIDE_ATTACK",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/ride-attack-01.png",
+          "graph_name": "ride-attack-01",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            -4,
+            5
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -12,
+            -6,
+            0,
+            32,
+            12,
+            48
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/ride-attack-02.png",
+          "graph_name": "ride-attack-02",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            1,
+            5
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -12,
+            -6,
+            0,
+            32,
+            12,
+            48
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "lying": {
+      "source_action": "ACTION_LYING",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/lying.png",
+          "graph_name": "lying",
+          "duration_ticks": 100,
+          "duration_sec": 2.0,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -32,
+            -6,
+            0,
+            64,
+            12,
+            26
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "lying_hit": {
+      "source_action": "ACTION_LYING_HIT",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/lying-hit.png",
+          "graph_name": "lying-hit",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -32,
+            -6,
+            0,
+            64,
+            12,
+            26
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "tummy_hit_fly": {
+      "source_action": "ACTION_TUMMY_HIT_FLY",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/tummy-hit-fly.png",
+          "graph_name": "tummy-hit-fly",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -32,
+            -6,
+            0,
+            64,
+            12,
+            26
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "tummy": {
+      "source_action": "ACTION_TUMMY",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/tummy.png",
+          "graph_name": "tummy",
+          "duration_ticks": 100,
+          "duration_sec": 2.0,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -32,
+            -6,
+            0,
+            64,
+            12,
+            26
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "tummy_hit": {
+      "source_action": "ACTION_TUMMY_HIT",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/tummy-hit.png",
+          "graph_name": "tummy-hit",
+          "duration_ticks": 10,
+          "duration_sec": 0.2,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -32,
+            -6,
+            0,
+            64,
+            12,
+            26
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "lying_dying": {
+      "source_action": "ACTION_LYING_DYING",
+      "replay": true,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/lying.png",
+          "graph_name": "lying",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/lying-hit.png",
+          "graph_name": "lying-hit",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "tummy_dying": {
+      "source_action": "ACTION_TUMMY_DYING",
+      "replay": true,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/tummy.png",
+          "graph_name": "tummy",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "texture": "assets/extracted/roles/ben/tummy-hit.png",
+          "graph_name": "tummy-hit",
+          "duration_ticks": 5,
+          "duration_sec": 0.1,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "half_lying": {
+      "source_action": "ACTION_HALF_LYING",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/half-lying.png",
+          "graph_name": "half-lying",
+          "duration_ticks": 50,
+          "duration_sec": 1.0,
+          "offset": [
+            5,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -16,
+            -6,
+            0,
+            28,
+            12,
+            35
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "half_stance": {
+      "source_action": "ACTION_HALF_STANCE",
+      "replay": false,
+      "frames": [
+        {
+          "texture": "assets/extracted/roles/ben/half-stance.png",
+          "graph_name": "half-stance",
+          "duration_ticks": 50,
+          "duration_sec": 1.0,
+          "offset": [
+            0,
+            0
+          ],
+          "new_attack": false,
+          "horiz_flip": false,
+          "hit_box": [
+            -16,
+            -6,
+            0,
+            28,
+            12,
+            35
+          ],
+          "attack_box": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  }
+}

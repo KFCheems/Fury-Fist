@@ -1,0 +1,21 @@
+{
+  "stages": [
+    {
+      "id": "default",
+      "name": "Default Stage",
+      "background": "assets/extracted/scenes/default.png",
+      "size": [
+        1280,
+        510
+      ],
+      "land_origin": [
+        20,
+        268
+      ],
+      "land_size": [
+        1240,
+        242
+      ]
+    }
+  ]
+}
