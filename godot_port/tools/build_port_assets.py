@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 import json
 import re
 import struct
@@ -102,10 +100,10 @@ def _parse_data_file(path: Path) -> tuple[dict, list[GraphBlock]]:
                     raise ValueError(f"incomplete pixel plane for {name} in {path}")
                 planes.append(plane)
             interleaved = bytearray(pixel_count * channels)
-            for i in range(pixel_count):
-                base = i * channels
+            for index in range(pixel_count):
+                base = index * channels
                 for channel_index, plane in enumerate(planes):
-                    interleaved[base + channel_index] = plane[i]
+                    interleaved[base + channel_index] = plane[index]
             mode = "RGBA" if channels == 4 else "RGB"
             image = Image.frombytes(mode, (width, height), bytes(interleaved))
             blocks.append(GraphBlock(name, width, height, color_type, image))
@@ -163,8 +161,8 @@ def extract_graphics() -> dict:
     return manifest
 
 
-ACTION_BLOCK_RE = re.compile(
-    r"\{\s*(ACTION_[A-Z0-9_]+)\s*,\s*(TRUE|FALSE)\s*,\s*\{(.*?)END_ACTION_FRAME",
+ACTION_HEADER_RE = re.compile(
+    r"\{\s*(ACTION_[A-Z0-9_]+)\s*,\s*(TRUE|FALSE)\s*,\s*\{",
     re.DOTALL,
 )
 FRAME_RE = re.compile(
@@ -195,12 +193,37 @@ def _action_key(action_name: str) -> str:
     return action_name.removeprefix("ACTION_").lower()
 
 
+def _iter_action_blocks(text: str):
+    search_pos = 0
+    while True:
+        header_match = ACTION_HEADER_RE.search(text, search_pos)
+        if header_match is None:
+            return
+        action_name, replay_flag = header_match.groups()
+        block_start = header_match.end()
+        brace_depth = 1
+        cursor = block_start
+        while cursor < len(text):
+            current = text[cursor]
+            if current == "{":
+                brace_depth += 1
+            elif current == "}":
+                brace_depth -= 1
+                if brace_depth == 0:
+                    yield action_name, replay_flag, text[block_start:cursor]
+                    search_pos = cursor + 1
+                    break
+            cursor += 1
+        else:
+            raise ValueError(f"unterminated action block for {action_name}")
+
+
 def parse_action_metadata() -> None:
     ACTION_DATA_DIR.mkdir(parents=True, exist_ok=True)
     for role_name, source_info in ROLE_SOURCES.items():
         text = (SOURCE_CODE_DIR / source_info["action_file"]).read_text(encoding="utf-8")
         actions: dict[str, dict] = {}
-        for action_name, replay_flag, body in ACTION_BLOCK_RE.findall(text):
+        for action_name, replay_flag, body in _iter_action_blocks(text):
             frames = []
             for frame_match in FRAME_RE.findall(body):
                 (
@@ -218,12 +241,9 @@ def parse_action_metadata() -> None:
                     continue
                 ticks = int(remain_time)
                 duration_sec = max(1, abs(ticks)) / TICKS_PER_SECOND
-                texture_path = (
-                    f"assets/extracted/roles/{role_name}/{graph_name}.png"
-                )
                 frames.append(
                     {
-                        "texture": texture_path,
+                        "texture": f"assets/extracted/roles/{role_name}/{graph_name}.png",
                         "graph_name": graph_name,
                         "duration_ticks": ticks,
                         "duration_sec": duration_sec,
@@ -255,24 +275,17 @@ ROLE_ID_TO_KEY = {
     "ROLE_TORAJI": "toraji",
 }
 
-ROLE_DISPLAY_NAMES = {
-    "ROLE_KUNIO": "国夫",
-    "ROLE_RIKI": "阿力",
-    "ROLE_MIKE": "姬山",
-    "ROLE_BEN": "御堂",
-    "ROLE_TORAJI": "寅",
+FALLBACK_ROLE_NAMES = {
+    "kunio": "Kunio",
+    "riki": "Riki",
+    "mike": "Mike",
+    "ben": "Ben",
+    "toraji": "Toraji",
 }
 
 
 def parse_role_metadata() -> None:
     text = (SOURCE_CODE_DIR / "game_control.c").read_text(encoding="utf-8")
-    fallback_names = {
-        "kunio": "国夫",
-        "riki": "阿力",
-        "mike": "姬山",
-        "ben": "御堂",
-        "toraji": "寅",
-    }
     roles = []
     for role_id, display_name, player_type, stats_raw, skills_raw, total_skill in ROLE_RE.findall(text):
         stat_values = [int(piece.strip()) for piece in stats_raw.split(",") if piece.strip()]
@@ -282,7 +295,7 @@ def parse_role_metadata() -> None:
             {
                 "id": role_key,
                 "source_role": role_id,
-                "name": fallback_names.get(role_key, display_name),
+                "name": FALLBACK_ROLE_NAMES.get(role_key, display_name),
                 "player_type": player_type.removeprefix("PLAYER_TYPE_").lower(),
                 "stats": {
                     "max_hp": stat_values[0],
