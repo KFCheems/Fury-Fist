@@ -4,35 +4,59 @@ class_name GameData
 static var _cache: Dictionary = {}
 
 static var _role_name_fallbacks: Dictionary = {
-	"kunio": "国夫",
-	"riki": "阿力",
-	"mike": "姬山",
-	"ben": "御堂",
-	"toraji": "寅",
+	"kunio": "Kunio",
+	"riki": "Riki",
+	"mike": "Mike",
+	"ben": "Ben",
+	"toraji": "Toraji",
 }
 
 static var _skill_labels: Dictionary = {
-	"mach_a_attack": "高速拳",
-	"mach_b_attack": "高速踢",
-	"big_elbow": "肘压",
-	"guillotine": "断头台",
-	"tornado_attack": "龙卷攻击",
-	"jump_spinkick": "高跳旋转落踢",
-	"bombkick": "爆裂踢",
-	"solid_defense": "磐石防御",
-	"spinhit": "自旋击",
-	"mach_stomp": "高速踩踏",
-	"hug_front_put": "正面抱摔",
-	"hug_back_put": "背面抱摔",
-	"elbow": "肘击",
-	"kneehit": "膝撞",
-	"hug_jump": "抱跳摔",
-	"lift_jump": "举跳摔",
-	"judo": "柔道摔",
-	"back_judo": "背摔",
-	"final_blow": "终结一击",
-	"a_finalblow": "终结一击",
-	"b_finalblow": "终结一击",
+	"mach_a_attack": "Mach Punch",
+	"mach_b_attack": "Mach Kick",
+	"big_elbow": "Big Elbow",
+	"guillotine": "Guillotine",
+	"tornado_attack": "Tornado Attack",
+	"jump_spinkick": "Jump Spin Kick",
+	"bombkick": "Bomb Kick",
+	"solid_defense": "Solid Defense",
+	"spinhit": "Spin Hit",
+	"mach_stomp": "Mach Stomp",
+	"hug_front_put": "Front Hug Throw",
+	"hug_back_put": "Back Hug Throw",
+	"elbow": "Elbow",
+	"kneehit": "Knee Hit",
+	"hug_jump": "Hug Jump",
+	"lift_jump": "Lift Jump",
+	"judo": "Judo",
+	"back_judo": "Back Judo",
+	"final_blow": "Final Blow",
+	"a_finalblow": "Final Blow",
+	"b_finalblow": "Final Blow",
+}
+
+static var _action_aliases: Dictionary = {
+	"leftrun": "run",
+	"rightrun": "run",
+	"ssquat": "squat",
+	"jsquat": "squat",
+	"lift_squat": "squat",
+	"jump_done": "squat",
+	"sjump": "jump",
+	"ride_jump": "fall",
+	"be_lift_stance": "stance",
+	"be_lift_squat": "squat",
+	"be_lift_lying": "lying",
+	"be_lift_lying_hit": "lying_hit",
+	"be_lift_tummy": "tummy",
+	"be_lift_tummy_hit": "tummy_hit",
+	"be_lift_defense": "defense",
+	"be_lift_solid_defense": "solid_defense",
+	"be_lift_a_attack": "a_attack",
+	"be_lift_b_attack": "b_attack",
+	"be_lift_mach_a_attack": "mach_a_attack",
+	"be_lift_mach_b_attack": "mach_b_attack",
+	"catch_skill_ba": "catch_skill_fa",
 }
 
 
@@ -59,6 +83,18 @@ static func _normalize_role(role: Dictionary) -> Dictionary:
 	return result
 
 
+static func _inject_action_aliases(actions: Dictionary) -> Dictionary:
+	var result: Dictionary = actions.duplicate(true)
+	for alias_name in _action_aliases.keys():
+		if result.has(alias_name):
+			continue
+		var source_name: String = String(_action_aliases.get(alias_name, ""))
+		if source_name.is_empty() or not result.has(source_name):
+			continue
+		result[alias_name] = (result.get(source_name, {}) as Dictionary).duplicate(true)
+	return result
+
+
 static func load_roles() -> Dictionary:
 	var payload: Dictionary = _load_json("res://resources/data/roles.json")
 	var normalized_roles: Array = []
@@ -82,7 +118,7 @@ static func load_role(role_id: String) -> Dictionary:
 			var action_path: String = "res://%s" % role.get("action_data", "")
 			var action_data: Dictionary = _load_json(action_path)
 			var result: Dictionary = role.duplicate(true)
-			result["actions"] = action_data.get("actions", {})
+			result["actions"] = _inject_action_aliases(action_data.get("actions", {}))
 			return result
 	return {}
 
@@ -97,3 +133,11 @@ static func get_role_ids() -> Array[String]:
 
 static func get_skill_label(skill_id: String) -> String:
 	return String(_skill_labels.get(skill_id, skill_id))
+
+
+static func get_stage_ids() -> Array[String]:
+	var ids: Array[String] = []
+	var stages: Dictionary = _load_json("res://resources/data/stages.json")
+	for stage in stages.get("stages", []):
+		ids.append(String(stage.get("id", "")))
+	return ids

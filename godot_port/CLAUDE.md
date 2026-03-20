@@ -66,8 +66,19 @@ Fighters move in a pseudo-3D space: `ground_position` (Vector2 for x/y ground pl
 
 Player 1 inputs use prefix `p1_`: `p1_left/right/up/down` (WASD), `p1_attack_a` (J), `p1_attack_b` (K), `p1_defend` (L), `p1_jump` (Space). Double-tap left/right within `DOUBLE_TAP_WINDOW` triggers sprinting.
 
+### Config System
+
+`GameConfig` (autoload, `scripts/config/game_config.gd`): Persists key bindings and window mode to `user://config.cfg` using Godot's ConfigFile API. Remaps InputMap at runtime.
+
+### Visual Effects
+
+- `DamageNumber` (`scripts/battle/damage_number.gd`): Floating damage numbers using bitmap font sprites from `assets/extracted/font/`. Expand→shrink→hold→float+fade animation with damage accumulation.
+- `LifeBar` (`scripts/ui/life_bar.gd`): Custom-drawn HP bar with 5-color cycling (red→orange→green→blue→purple), white flash overlay on damage, and shadow trail effect.
+- `shaders/hit_flash.gdshader`: White flash on fighter sprites when hit.
+- Screen shake on heavy hits via camera offset.
+
 ## Port Status
 
-Ported: menu shell, single-game submenu, role select, stage rendering, sprite frames, role stats, action frame timing, hit/attack boxes, 1P vs 3 CPU battles, all grapple/throw/catch/ride/lift mechanics, role-specific catch skills.
+Ported: menu shell with full keyboard navigation (WASD/J/K/Enter/Esc), single-game + options + help submenus, role select with keyboard controls, stage rendering, sprite frames, role stats, action frame timing, hit/attack boxes, 1P vs 3 CPU battles, all grapple/throw/catch/ride/lift mechanics, role-specific catch skills, damage number floating text, life bar effects (color cycling/flash/shadow), hit flash shader, screen shake, ESC exit confirmation dialog, splash screen, demo battle behind menu, info windows (How to Play/About/License), config persistence (key bindings/window mode), quit confirmation.
 
-Not yet ported: keyboard-driven menu nav, all original grab/throw/special-skill transitions, options/help/about windows, LAN/config/keyboard-remap UI.
+Not yet ported: keyboard remapping UI (interactive key capture), LAN/network battle, 2v2 mode (not in original either), audio/sound effects.

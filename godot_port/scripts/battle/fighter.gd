@@ -61,6 +61,9 @@ const ZSPEED_THROWDOWN_FLY: float = 1000.0
 const ZACC_THROWUP_FLY: float = 2000.0
 const ZACC_THROWDOWN_FLY: float = 2000.0
 const BE_THROW_DOWNED_TIME: float = 0.5
+const BE_LIFT_REST_TIME: float = 4.5
+const SHORT_REST_TIME: float = 2.0
+const LONG_REST_TIME: float = 3.0
 
 const BASE_SKILLS: Array[String] = [
 	"a_finalblow",
@@ -93,10 +96,6 @@ const NORMAL_ATTACK_STATES := [
 	"stance",
 	"walk",
 	"defense",
-	"solid_defense",
-	"leftrun",
-	"rightrun",
-	"jump_done",
 ]
 
 const AIR_ATTACK_STATES := [
@@ -124,6 +123,8 @@ const AIR_ATTACK_STATES := [
 const DEFENSE_STATES := [
 	"defense",
 	"solid_defense",
+	"be_lift_defense",
+	"be_lift_solid_defense",
 ]
 
 const STATE_ACTION_MAP := {
@@ -253,6 +254,8 @@ var invulnerable_time: float = 0.0
 var ready_timer: float = 0.0
 var downed_timer: float = 0.0
 var rest_timer: float = 0.0
+var be_throw_stand_timer: float = 0.0
+var be_lift_stand_timer: float = 0.0
 var special_state_timer: float = 0.0
 var landed_recent: float = 0.0
 var sprint_attack_decel: float = 0.0
@@ -261,8 +264,11 @@ var attack_chain_count: int = 0
 var attack_chain_timeout: float = 0.0
 var state_script_timer: float = 0.0
 var pending_landing_state: String = ""
+var return_to_be_lift_stance_after_attack: bool = false
+var buffer_unlock_after_motion: bool = false
 var hp: int = 1
 var max_hp: int = 1
+var last_damage_attack_name: String = ""
 
 var texture_cache: Dictionary = {}
 var hit_targets: Dictionary = {}
@@ -302,6 +308,7 @@ func setup(config: Dictionary, stage_rect: Rect2, mode: String, prefix: String) 
 	battle_rect = stage_rect
 	max_hp = int(role_data.get("stats", {}).get("max_hp", 1000))
 	hp = max_hp
+	last_damage_attack_name = ""
 	_init_skills()
 	_set_state(String(role_data.get("default_action", "stance")), true)
 	hp_changed.emit(hp, max_hp)
@@ -335,6 +342,8 @@ func _physics_process(delta: float) -> void:
 	ready_timer = maxf(ready_timer - delta, 0.0)
 	downed_timer = maxf(downed_timer - delta, 0.0)
 	rest_timer = maxf(rest_timer - delta, 0.0)
+	be_throw_stand_timer = maxf(be_throw_stand_timer - delta, 0.0)
+	be_lift_stand_timer = maxf(be_lift_stand_timer - delta, 0.0)
 	special_state_timer = maxf(special_state_timer - delta, 0.0)
 	landed_recent = maxf(landed_recent - delta, 0.0)
 	sprint_recovery_timer = maxf(sprint_recovery_timer - delta, 0.0)
@@ -345,6 +354,8 @@ func _physics_process(delta: float) -> void:
 	state_script_timer = maxf(state_script_timer - delta, 0.0)
 	if attack_chain_timeout <= 0.0 and attack_chain_count > 0:
 		attack_chain_count = 0
+	_update_be_throw_recovery()
+	_update_be_lift_recovery()
 
 	if is_defeated():
 		_update_animation(delta)
@@ -352,7 +363,7 @@ func _physics_process(delta: float) -> void:
 		_sync_scene_position()
 		return
 
-	if link_mode.begins_with("target_"):
+	if link_mode.begins_with("target_") and link_mode != "target_lift":
 		_update_animation(delta)
 		_sync_scene_position()
 		return
@@ -368,10 +379,13 @@ func _physics_process(delta: float) -> void:
 	_update_sprint_attack_state()
 	_update_special_state()
 	_simulate_vertical(delta)
+	_update_jump_touch()
+	_update_common_lift_jump_state()
 	_update_linked_state(delta)
 	_update_animation(delta)
 	_update_role_skill_state()
 	_update_throw_body_hits()
+	_update_weak_run_attack_hits()
 	if _frame_has_attack_box():
 		_try_attack()
 	_sync_scene_position()
@@ -652,6 +666,8 @@ func _set_left_motion() -> void:
 	if lock_motion:
 		if current_state in ["jump", "sjump", "fall", "ride_jump", "squat", "ssquat", "jump_done", "hit_fly", "hit_fly_fall", "lift_jump", "lift_fall"]:
 			facing = -1
+		elif current_state == "be_lift_stance":
+			facing = -1
 		elif current_state == "catch" and linked_fighter != null and linked_fighter.current_state == "back_be_catch":
 			facing = -1
 			linked_fighter.facing = -1
@@ -683,6 +699,8 @@ func _set_left_motion() -> void:
 func _set_right_motion() -> void:
 	if lock_motion:
 		if current_state in ["jump", "sjump", "fall", "ride_jump", "squat", "ssquat", "jump_done", "hit_fly", "hit_fly_fall", "lift_jump", "lift_fall"]:
+			facing = 1
+		elif current_state == "be_lift_stance":
 			facing = 1
 		elif current_state == "catch" and linked_fighter != null and linked_fighter.current_state == "back_be_catch":
 			facing = 1
@@ -930,11 +948,11 @@ func _can_use_skill(skill_name: String) -> bool:
 func _can_normal_attack() -> bool:
 	if hitstun > 0.0 or current_state == "lying":
 		return false
-	return current_state in NORMAL_ATTACK_STATES
+	return current_state in NORMAL_ATTACK_STATES or current_state == "be_lift_stance"
 
 
 func _can_jump_attack() -> bool:
-	return current_state in ["jump", "sjump", "jsquat", "ssquat"]
+	return current_state in ["jump", "jsquat"]
 
 
 func _can_sprint_attack() -> bool:
@@ -949,6 +967,8 @@ func _can_jump() -> bool:
 	if not control_jump:
 		return false
 	match current_state:
+		"be_lift_squat", "be_lift_stance":
+			return true
 		"walk", "stance", "ready", "leftrun", "rightrun", "as_attack", "bs_attack", "lift_stance", "lift_walk", "lift_run":
 			return not lock_action
 		_:
@@ -956,11 +976,11 @@ func _can_jump() -> bool:
 
 
 func _can_use_descend_attack() -> bool:
-	return current_state in ["jump", "sjump", "jsquat", "ssquat"] and velocity.z < 0.0
+	return current_state in ["jump", "jsquat"] and velocity.z < 0.0
 
 
 func _can_attack_ground() -> bool:
-	if not _can_normal_attack():
+	if current_state not in NORMAL_ATTACK_STATES:
 		return false
 	var target: Fighter = _get_ground_target()
 	if target == null:
@@ -998,7 +1018,7 @@ func _can_use_ride() -> bool:
 		return false
 	if not _can_normal_attack():
 		return false
-	return _get_ground_target() != null
+	return _get_ride_target() != null
 
 
 func _can_use_lift() -> bool:
@@ -1006,13 +1026,13 @@ func _can_use_lift() -> bool:
 		return false
 	if not _can_normal_attack():
 		return false
-	return _get_ground_target() != null
+	return _get_lift_target() != null
 
 
 func _can_use_throw(_upward: bool) -> bool:
 	if linked_fighter == null:
 		return false
-	if not ["lift_stance", "lift_walk", "lift_run"].has(current_state):
+	if not ["lift_stance", "lift_walk", "lift_run", "lift_jump", "lift_fall"].has(current_state):
 		return false
 	return not linked_fighter.is_defeated()
 
@@ -1020,7 +1040,7 @@ func _can_use_throw(_upward: bool) -> bool:
 func _can_attack_ride_target() -> bool:
 	if linked_fighter == null:
 		return false
-	return ["lying", "lying_hit", "tummy", "tummy_hit", "rest", "half_lying"].has(linked_fighter.current_state)
+	return _is_rideable_state(linked_fighter.current_state)
 
 
 func _can_use_role_catch_skill(skill_name: String, side: String, allow_direct: bool, allow_both: bool = false) -> bool:
@@ -1040,13 +1060,13 @@ func _can_use_role_catch_skill(skill_name: String, side: String, allow_direct: b
 func _run_skill(skill_name: String) -> void:
 	match skill_name:
 		"a_attack":
-			_start_ground_attack("a_attack", "a_attack")
+			_start_ground_attack("be_lift_a_attack" if current_state == "be_lift_stance" else "a_attack", "a_attack")
 		"b_attack":
-			_start_ground_attack("b_attack", "b_attack")
+			_start_ground_attack("be_lift_b_attack" if current_state == "be_lift_stance" else "b_attack", "b_attack")
 		"mach_a_attack":
-			_start_ground_attack("mach_a_attack", "mach_a_attack")
+			_start_ground_attack("be_lift_mach_a_attack" if current_state == "be_lift_stance" else "mach_a_attack", "mach_a_attack")
 		"mach_b_attack":
-			_start_ground_attack("mach_b_attack", "mach_b_attack")
+			_start_ground_attack("be_lift_mach_b_attack" if current_state == "be_lift_stance" else "mach_b_attack", "mach_b_attack")
 		"a_finalblow", "b_finalblow":
 			_start_ground_attack("final_blow", "final_blow")
 		"jump_a_attack":
@@ -1127,6 +1147,7 @@ func _run_skill(skill_name: String) -> void:
 
 func _start_ground_attack(state_name: String, attack_name: String) -> void:
 	current_attack_name = attack_name
+	return_to_be_lift_stance_after_attack = current_state in ["be_lift_stance", "be_lift_squat"]
 	lock_action = true
 	lock_motion = true
 	_stop_x_walk()
@@ -1154,6 +1175,9 @@ func _start_jump() -> void:
 	control_jump = false
 	current_attack_name = ""
 	hit_targets.clear()
+	if current_state in ["be_lift_squat", "be_lift_stance"]:
+		_start_active_jump_on_be_lift()
+		return
 	if current_state in ["leftrun", "rightrun", "as_attack", "bs_attack"]:
 		lock_motion = true
 		lock_action = true
@@ -1175,11 +1199,62 @@ func _start_jump() -> void:
 	_set_state("jump", true)
 
 
+func _start_active_jump_on_be_lift() -> void:
+	var lifter: Fighter = linked_fighter
+	be_lift_stand_timer = 0.0
+	if lifter != null and lifter.linked_fighter == self:
+		lifter.linked_fighter = null
+		lifter.link_mode = ""
+		match lifter.current_state:
+			"lift_fall", "lift_jump":
+				lifter.lock_action = true
+				lifter.lock_motion = true
+				lifter._set_state("jump", true)
+			"lift_stance":
+				lifter.lock_action = false
+				lifter.lock_motion = false
+				lifter._set_state("stance", true)
+			"lift_walk":
+				lifter.lock_action = false
+				lifter.lock_motion = false
+				lifter._set_state("walk", true)
+			"lift_run":
+				lifter.lock_action = false
+				lifter.lock_motion = false
+				lifter._set_state("leftrun" if lifter.facing < 0 else "rightrun", true)
+			_:
+				lifter.lock_action = false
+				lifter.lock_motion = false
+				lifter._set_ready()
+	linked_fighter = null
+	link_mode = ""
+	lock_motion = true
+	lock_action = false
+	if control_left_motion:
+		velocity.x = -WALK_X_SPEED
+		facing = -1
+	elif control_right_motion:
+		velocity.x = WALK_X_SPEED
+		facing = 1
+	else:
+		velocity.x = 0.0
+	velocity.y = 0.0
+	velocity.z = JUMP_SPEED
+	z_height = maxf(z_height, 1.0)
+	_set_state("jump", true)
+
+
 func _start_defense() -> void:
 	current_attack_name = ""
 	lock_motion = true
 	_stop_x_walk()
 	_stop_y_motion()
+	if current_state == "be_lift_stance":
+		if _has_skill("solid_defense") and _has_action("solid_defense"):
+			_set_state("be_lift_solid_defense", true)
+		else:
+			_set_state("be_lift_defense", true)
+		return
 	if _has_skill("solid_defense") and _has_action("solid_defense"):
 		_set_state("solid_defense", true)
 	else:
@@ -1267,19 +1342,24 @@ func _start_catch() -> void:
 
 
 func _start_lift() -> void:
-	var target: Fighter = _get_ground_target()
+	var target: Fighter = _get_lift_target()
 	if target == null:
 		return
+	var be_lift_state: String = _get_be_lift_state_for_target(target.current_state)
 	_link_with(target, "lift")
 	current_attack_name = ""
-	lock_action = false
-	lock_motion = false
+	velocity.x = 0.0
+	velocity.y = 0.0
+	lock_action = true
+	lock_motion = true
 	target.lock_action = true
 	target.lock_motion = true
 	target.velocity = Vector3.ZERO
 	target.current_attack_name = ""
-	target._set_state(_get_be_lift_state_for_target(target.current_state), true)
-	_set_state("lift_stance", true)
+	target.rest_timer = 0.0
+	target.be_lift_stand_timer = BE_LIFT_REST_TIME if _is_be_lift_prone_state(be_lift_state) else 0.0
+	target._set_state(be_lift_state, true)
+	_set_state("lift_squat", true)
 	_update_lift_alignment()
 
 
@@ -1306,16 +1386,19 @@ func _start_throw(upward: bool) -> void:
 
 
 func _start_ride() -> void:
-	var target: Fighter = _get_ground_target()
+	var target: Fighter = _get_ride_target()
 	if target == null:
 		return
 	_link_with(target, "ride")
 	current_attack_name = ""
+	velocity.x = 0.0
+	velocity.y = 0.0
 	lock_action = false
 	lock_motion = true
 	target.lock_action = true
 	target.lock_motion = true
 	target.velocity = Vector3.ZERO
+	target.rest_timer = 0.0
 	_set_state("ride", true)
 	_update_ride_alignment()
 
@@ -1337,9 +1420,11 @@ func _start_ride_attack(is_jump: bool) -> void:
 		return
 	lock_action = true
 	lock_motion = true
+	hit_targets.erase("ride_attack_applied")
 	_set_state("ride_attack", true)
-	_apply_grapple_damage(target, _get_ride_attack_damage(false, target), "normal")
-	target._set_state("lying_hit", true)
+	if linked_fighter != null and _is_rideable_state(target.current_state):
+		hit_targets["ride_attack_applied"] = true
+		_apply_ride_damage(target, false)
 
 
 func _get_be_lift_state_for_target(state_name: String) -> String:
@@ -1384,14 +1469,26 @@ func _is_be_lift_upright_state(state_name: String) -> bool:
 	]
 
 
+func _is_be_lift_prone_state(state_name: String = "") -> bool:
+	var probe_state: String = state_name if not state_name.is_empty() else current_state
+	return probe_state in [
+		"be_lift_lying",
+		"be_lift_lying_hit",
+		"be_lift_tummy",
+		"be_lift_tummy_hit",
+	]
+
+
 func _start_be_lift_passive_jump(target: Fighter) -> void:
 	var launch_speed: float = float(facing) * (RUN_SPEED * 0.5 + velocity.x * 0.5)
 	target.pending_throw_attacker = null
-	target.lock_action = false
+	target.be_throw_stand_timer = 0.0
+	target.be_lift_stand_timer = 0.0
+	target.rest_timer = 0.0
+	target.lock_action = true
 	target.lock_motion = true
-	target.current_attack_name = ""
-	target.airborne_script = "be_lift_passive_jump"
-	target.airborne_script_source = self
+	target.current_attack_name = "be_lift_passive_jump"
+	target._clear_airborne_skill_state()
 	target.velocity.x = launch_speed
 	target.velocity.y = 0.0
 	target.velocity.z = JUMP_SPEED
@@ -1402,8 +1499,11 @@ func _start_be_lift_passive_jump(target: Fighter) -> void:
 func _start_throw_flight(target: Fighter, upward: bool) -> void:
 	var throw_speed: float
 	target.pending_throw_attacker = self
+	target.be_throw_stand_timer = 0.0
+	target.be_lift_stand_timer = 0.0
 	target.current_attack_name = ""
 	target.hit_targets.clear()
+	target.rest_timer = 0.0
 	target.lock_action = true
 	target.lock_motion = true
 	target.velocity.y = 0.0
@@ -1551,6 +1651,8 @@ func _start_air_role_catch_skill(skill_name: String, target: Fighter) -> void:
 func _update_role_skill_state() -> void:
 	if airborne_script == "lift_jump_target":
 		_update_lift_jump_target_from_source()
+	if current_state == "ride_attack" and current_attack_name == "ride_a_attack":
+		_update_ride_attack_state()
 	if current_attack_name in ["hug_front_put", "hug_back_put", "elbow", "kneehit", "judo", "back_judo"]:
 		if current_frame_index == role_skill_event_frame:
 			return
@@ -1584,6 +1686,18 @@ func _update_role_skill_state() -> void:
 			pass
 
 
+func _update_ride_attack_state() -> void:
+	if bool(hit_targets.get("ride_attack_applied", false)):
+		return
+	var target: Fighter = linked_fighter
+	if target == null or target.is_defeated():
+		return
+	if current_frame_index < current_frames.size() - 1:
+		return
+	hit_targets["ride_attack_applied"] = true
+	_apply_ride_damage(target, false)
+
+
 func _place_skill_target(target: Fighter, offset_x: float, offset_z: float, state_name: String = "") -> void:
 	target.ground_position = Vector2(ground_position.x + offset_x, ground_position.y)
 	target.z_height = maxf(z_height + offset_z, 0.0)
@@ -1595,10 +1709,12 @@ func _place_skill_target(target: Fighter, offset_x: float, offset_z: float, stat
 
 
 func _deal_grapple_damage_only(target: Fighter, damage: int) -> void:
+	var mitigated: int = target._reduce_damage_for_state(damage)
+	target.last_damage_attack_name = current_attack_name
 	target.invulnerable_time = 0.08
 	target.current_attack_name = ""
 	target.hitstun = HITSTUN_TIME
-	target.hp = max(target.hp - damage, 0)
+	target.hp = max(target.hp - mitigated, 0)
 	target.hp_changed.emit(target.hp, target.max_hp)
 	if target.hp <= 0:
 		target._handle_defeat(self)
@@ -1761,13 +1877,96 @@ func _start_hug_jump_launch() -> void:
 
 
 func _update_lift_jump_state() -> void:
-	if airborne_script == "lift_jump_up" and role_skill_timer <= 0.0 and current_state == "lift_jump":
-		airborne_script = "lift_jump_fall"
-		if _has_action("lift_fall"):
-			_set_state("lift_fall", true)
-	if airborne_script in ["lift_jump_up", "lift_jump_fall"] and velocity.z <= 0.0 and current_state != "lift_fall" and _has_action("lift_fall"):
-		airborne_script = "lift_jump_fall"
+	if airborne_script == "lift_jump_up" and role_skill_timer <= 0.0 and velocity.z <= 0.0:
+		_start_lift_jump_slam()
+
+
+func _start_lift_jump_slam() -> void:
+	airborne_script = "lift_jump_slam"
+	lock_action = true
+	lock_motion = true
+	velocity.x = 0.0
+	velocity.y = 0.0
+	velocity.z = minf(velocity.z, -JUMP_SPEED)
+	_set_state("half_lying", true)
+	var target: Fighter = skill_target
+	if target == null or target.is_defeated():
+		return
+	target.lock_action = true
+	target.lock_motion = true
+	target.velocity.x = 0.0
+	target.velocity.y = 0.0
+	target.velocity.z = velocity.z
+	target._set_state("lying", true)
+
+
+func _update_common_lift_jump_state() -> void:
+	if current_attack_name == "lift_jump":
+		return
+	if current_state not in ["lift_jump", "lift_fall"]:
+		return
+	if linked_fighter == null:
+		if z_height > 0.0:
+			_set_state("jump" if velocity.z > 0.0 else "fall", true)
+		return
+	if current_state == "lift_jump" and velocity.z <= 0.0 and _has_action("lift_fall"):
 		_set_state("lift_fall", true)
+
+
+func _update_jump_touch() -> void:
+	if linked_fighter != null:
+		return
+	if current_state not in ["jump", "sjump"]:
+		return
+	if velocity.z > -10.0 or z_height <= 0.0:
+		return
+	var own_box: Dictionary = _box_to_world(current_frame_data.get("hit_box", [0, 0, 0, 32, 12, 56]), false)
+	var foot_box: Dictionary = {
+		"min_x": float(own_box["min_x"]) + 5.0,
+		"max_x": float(own_box["max_x"]) - 5.0,
+		"min_y": float(own_box["min_y"]),
+		"max_y": float(own_box["max_y"]),
+		"min_z": float(own_box["min_z"]),
+		"max_z": float(own_box["min_z"]) + 5.0,
+	}
+	for target in _get_active_targets():
+		if target.linked_fighter != null:
+			continue
+		var carrier_state: String = _get_be_lift_carrier_state(target.current_state)
+		if carrier_state.is_empty():
+			continue
+		if target.z_height + 15.0 < z_height - 72.0:
+			continue
+		var target_box: Dictionary = target._box_to_world(target.current_frame_data.get("hit_box", [0, 0, 0, 32, 12, 56]), false)
+		var head_box: Dictionary = {
+			"min_x": float(target_box["min_x"]) + 5.0,
+			"max_x": float(target_box["max_x"]) - 5.0,
+			"min_y": float(target_box["min_y"]),
+			"max_y": float(target_box["max_y"]),
+			"min_z": float(target_box["max_z"]) - 5.0,
+			"max_z": float(target_box["max_z"]),
+		}
+		if not _boxes_overlap(foot_box, head_box):
+			continue
+		_break_links()
+		target._break_links()
+		target.linked_fighter = self
+		target.link_mode = "lift"
+		linked_fighter = target
+		link_mode = "target_lift"
+		target._set_state(carrier_state, true)
+		target.lock_action = false
+		target.lock_motion = false
+		ground_position = target.ground_position
+		velocity.x = 0.0
+		velocity.y = 0.0
+		velocity.z = 0.0
+		z_height = maxf(target.z_height + 56.0, 1.0)
+		lock_action = true
+		lock_motion = true
+		_set_state("be_lift_squat", true)
+		target._update_lift_alignment()
+		break
 
 
 func _update_lift_jump_target_from_source() -> void:
@@ -1783,6 +1982,10 @@ func _update_lift_jump_target_from_source() -> void:
 	var carry_height: float = 28.0
 	if source.airborne_script == "lift_jump_up":
 		carry_height = 56.0
+	elif source.airborne_script == "lift_jump_slam":
+		carry_height = 10.0
+		velocity.x = 0.0
+		velocity.y = 0.0
 	elif source.airborne_script == "lift_jump_fall":
 		carry_height = 30.0
 	z_height = maxf(source.z_height + carry_height, 0.0)
@@ -1794,10 +1997,14 @@ func _set_ready() -> void:
 	current_attack_name = ""
 	skill_target = null
 	pending_throw_attacker = null
+	be_throw_stand_timer = 0.0
+	be_lift_stand_timer = 0.0
 	_clear_airborne_skill_state()
 	attack_chain_timeout = 0.0
 	state_script_timer = 0.0
 	pending_landing_state = ""
+	return_to_be_lift_stance_after_attack = false
+	buffer_unlock_after_motion = false
 	sprint_attack_decel = 0.0
 	catch_hold_timer = 0.0
 	rest_timer = 0.0
@@ -1805,16 +2012,90 @@ func _set_ready() -> void:
 	_set_state("ready", true)
 
 
+func _start_stand() -> void:
+	if is_defeated():
+		return
+	if linked_fighter != null:
+		var other: Fighter = linked_fighter
+		match other.current_state:
+			"lift_squat":
+				return
+			"ride", "ride_attack":
+				if other.linked_fighter == self:
+					other.linked_fighter = null
+					other.link_mode = ""
+				linked_fighter = null
+				link_mode = ""
+				other._start_stand()
+	lock_action = true
+	lock_motion = true
+	current_attack_name = "stand_up"
+	skill_target = null
+	pending_throw_attacker = null
+	be_throw_stand_timer = 0.0
+	be_lift_stand_timer = 0.0
+	_clear_airborne_skill_state()
+	attack_chain_timeout = 0.0
+	state_script_timer = 0.0
+	pending_landing_state = ""
+	return_to_be_lift_stance_after_attack = false
+	buffer_unlock_after_motion = false
+	sprint_attack_decel = 0.0
+	catch_hold_timer = 0.0
+	rest_timer = 0.0
+	ready_timer = 0.0
+	downed_timer = 0.0
+	velocity = Vector3.ZERO
+	if control_left_motion:
+		facing = -1
+	elif control_right_motion:
+		facing = 1
+	_set_state("squat", true)
+
+
+func _start_landing_squat() -> void:
+	lock_action = true
+	lock_motion = true
+	current_attack_name = "landing_done"
+	state_script_timer = 0.0
+	special_state_timer = 0.1
+	_reset_attack_controls()
+	velocity.x = 0.0
+	velocity.y = 0.0
+	if control_left_motion:
+		facing = -1
+	elif control_right_motion:
+		facing = 1
+	_set_state("squat", true)
+
+
+func _start_be_lift_stand() -> void:
+	if linked_fighter == null or not _is_be_lift_state():
+		return
+	lock_action = true
+	lock_motion = true
+	current_attack_name = "be_lift_stand_up"
+	be_lift_stand_timer = 0.0
+	pending_throw_attacker = null
+	_reset_attack_controls()
+	velocity = Vector3.ZERO
+	_set_state("be_lift_squat", true)
+
+
 func _start_rest() -> void:
 	lock_action = true
 	lock_motion = true
 	current_attack_name = ""
 	pending_throw_attacker = null
+	be_throw_stand_timer = 0.0
+	be_lift_stand_timer = 0.0
 	_clear_airborne_skill_state()
 	attack_chain_count = 0
 	attack_chain_timeout = 0.0
 	state_script_timer = 0.0
 	pending_landing_state = ""
+	return_to_be_lift_stance_after_attack = false
+	buffer_unlock_after_motion = false
 	sprint_attack_decel = 0.0
 	downed_timer = 0.0
 	rest_timer = 0.75
@@ -1827,6 +2108,8 @@ func _set_state(state_name: String, force: bool = false) -> void:
 	if not force and lock_action:
 		return
 	if state_name.is_empty():
+		return
+	if not force and current_state == state_name:
 		return
 	current_state = state_name
 	var action_name: String = String(STATE_ACTION_MAP.get(state_name, state_name))
@@ -1855,6 +2138,9 @@ func _update_motion(delta: float) -> void:
 		velocity.y = 0.0
 	elif current_state in ["weak_run", "be_push"]:
 		velocity.x = move_toward(velocity.x, 0.0, 120.0 * delta)
+		velocity.y = move_toward(velocity.y, 0.0, FLOOR_FRICTION * delta)
+	elif current_state in ["f_roll", "b_roll"]:
+		velocity.x = move_toward(velocity.x, 0.0, maxf(absf(velocity.x) * 4.0 * delta, 1.0))
 		velocity.y = move_toward(velocity.y, 0.0, FLOOR_FRICTION * delta)
 	elif current_state in ["as_attack", "bs_attack"]:
 		var sprint_drag: float = sprint_attack_decel if sprint_attack_decel > 0.0 else FLOOR_FRICTION
@@ -1898,6 +2184,41 @@ func _update_special_state() -> void:
 			return
 		_start_rest()
 		return
+	if _is_be_lift_state() and linked_fighter == null and current_attack_name != "be_lift_passive_jump":
+		_cancel_state_at_lift()
+		return
+	if buffer_unlock_after_motion:
+		if absf(velocity.x) > 12.0 or absf(velocity.y) > 8.0:
+			return
+		buffer_unlock_after_motion = false
+		special_state_timer = 0.0
+		lock_action = false
+		lock_motion = false
+		return
+	if current_state == "half_lying" and current_attack_name == "lift_jump_recover":
+		if state_script_timer > 0.0:
+			return
+		lock_action = false
+		lock_motion = false
+		current_attack_name = ""
+		_set_ready()
+		return
+	if current_state == "hit" and special_state_timer > 0.0:
+		if absf(velocity.x) > 12.0:
+			return
+		special_state_timer = 0.0
+		lock_action = false
+		lock_motion = false
+		_set_ready()
+		return
+	if current_state == "squat" and current_attack_name == "landing_done":
+		if special_state_timer > 0.0:
+			return
+		lock_action = true
+		lock_motion = true
+		current_attack_name = ""
+		_set_state("jump_done", true)
+		return
 	if current_state in ["f_roll", "b_roll"]:
 		if state_script_timer > 0.0:
 			return
@@ -1906,7 +2227,8 @@ func _update_special_state() -> void:
 		velocity.x = 0.0
 		velocity.y = 0.0
 		_set_state("tummy" if current_state == "f_roll" else "lying", true)
-		downed_timer = DOWNED_TIME
+		downed_timer = 0.0
+		be_throw_stand_timer = LONG_REST_TIME
 		return
 	if current_state == "half_lying" and z_height <= 0.0 and special_state_timer <= 0.0:
 		lock_action = true
@@ -1937,13 +2259,18 @@ func _simulate_vertical(delta: float) -> void:
 		velocity.z -= ZACC_SPIN_DRILL * delta
 	elif airborne_script in ["spin_drill_self_bounce", "spin_drill_target_bounce"]:
 		velocity.z -= ZACC_SPIN_DRILL_BOUNCE * delta
+	elif airborne_script == "lift_jump_slam":
+		velocity.z -= GRAVITY * 5.0 * delta
 	elif airborne_script == "long_hit_fly_front_bounce":
 		velocity.z -= ZACC_XF_HIT_FLY2 * delta
 	else:
 		velocity.z -= GRAVITY * delta
 
-	if airborne_script == "long_hit_fly_front" and current_state == "hit_fly" and velocity.z <= -20.0:
-		_set_state("hit_fly_fall", true)
+	if airborne_script == "long_hit_fly_front":
+		if current_state == "hit_fly" and velocity.z <= 20.0:
+			_set_state("lying_hit", true)
+		elif current_state == "lying_hit" and velocity.z <= -20.0:
+			_set_state("hit_fly_fall", true)
 
 	z_height += velocity.z * delta
 	if z_height > 0.0:
@@ -1956,8 +2283,21 @@ func _simulate_vertical(delta: float) -> void:
 
 func _on_landed() -> void:
 	match airborne_script:
-		"be_lift_passive_jump":
-			_finish_be_lift_passive_jump()
+		"be_push_bounce_1":
+			airborne_script = "be_push_bounce_2"
+			velocity.z = ZSPEED_BE_PUSH
+			z_height = maxf(z_height, 1.0)
+			return
+		"be_push_bounce_2":
+			airborne_script = "be_push_bounce_3"
+			velocity.z = ZSPEED_BE_PUSH
+			z_height = maxf(z_height, 1.0)
+			return
+		"be_push_bounce_3":
+			_clear_airborne_skill_state()
+			if pending_landing_state.is_empty():
+				pending_landing_state = "f_roll"
+			_start_roll_state(pending_landing_state)
 			return
 		"hug_jump_rise":
 			_on_hug_jump_self_landed()
@@ -1971,7 +2311,7 @@ func _on_landed() -> void:
 		"hug_jump_target_bounce":
 			_finish_hug_jump_target()
 			return
-		"lift_jump_up", "lift_jump_fall":
+		"lift_jump_up", "lift_jump_fall", "lift_jump_slam":
 			_finish_lift_jump()
 			return
 		"spin_drill_launch":
@@ -2017,7 +2357,8 @@ func _on_landed() -> void:
 		lock_action = true
 		lock_motion = true
 		_set_state("lying", true)
-		downed_timer = DOWNED_TIME
+		downed_timer = 0.0
+		be_throw_stand_timer = SHORT_REST_TIME
 		current_attack_name = ""
 		return
 
@@ -2027,18 +2368,18 @@ func _on_landed() -> void:
 		_set_state("lift_stance", true)
 		return
 
+	if current_state == "throw":
+		_start_stand()
+		return
+
 	if current_state == "be_push":
 		if pending_landing_state.is_empty():
 			pending_landing_state = "f_roll"
 		_start_roll_state(pending_landing_state)
 		return
 
-	if current_state in AIR_ATTACK_STATES or current_state in ["jump", "sjump"]:
-		lock_action = false
-		lock_motion = false
-		_set_state("jump_done", true)
-		lock_action = true
-		lock_motion = true
+	if current_state in AIR_ATTACK_STATES or current_state in ["jump", "sjump", "fall"]:
+		_start_landing_squat()
 		landed_recent = LANDED_INPUT_TIME
 		return
 
@@ -2048,19 +2389,14 @@ func _on_landed() -> void:
 		_set_ready()
 
 
-func _finish_be_lift_passive_jump() -> void:
-	_clear_airborne_skill_state()
-	pending_throw_attacker = null
-	lock_action = false
-	lock_motion = false
-	_set_ready()
-
-
 func _on_throw_up_landed() -> void:
 	var attacker: Fighter = pending_throw_attacker
+	hit_targets.clear()
+	current_attack_name = ""
 	_deal_direct_damage_from(attacker, _get_common_throw_damage(true))
 	if is_defeated():
 		return
+	pending_throw_attacker = null
 	airborne_script = "throw_up_bounce"
 	velocity.x *= 0.5
 	velocity.y = 0.0
@@ -2073,19 +2409,24 @@ func _finish_throw_up() -> void:
 	pending_throw_attacker = null
 	lock_action = true
 	lock_motion = true
+	current_attack_name = ""
 	velocity.x = 0.0
 	velocity.y = 0.0
 	_set_state("lying", true)
-	downed_timer = BE_THROW_DOWNED_TIME
+	downed_timer = 0.0
+	be_throw_stand_timer = BE_THROW_DOWNED_TIME
 
 
 func _on_throw_down_landed() -> void:
 	var attacker: Fighter = pending_throw_attacker
-	var next_state: String = "tummy_hit" if _is_tummy_state() else "lying_hit"
+	var next_state: String = _get_grounded_reaction_state()
+	hit_targets.clear()
+	current_attack_name = ""
 	_set_state(next_state, true)
 	_deal_direct_damage_from(attacker, _get_common_throw_damage(false))
 	if is_defeated():
 		return
+	pending_throw_attacker = null
 	airborne_script = "throw_down_bounce"
 	velocity.x *= 0.2
 	velocity.y = 0.0
@@ -2094,33 +2435,36 @@ func _on_throw_down_landed() -> void:
 
 
 func _finish_throw_down() -> void:
-	var next_state: String = "tummy" if _is_tummy_state() else "lying"
+	var next_state: String = _get_grounded_idle_state()
 	_clear_airborne_skill_state()
 	pending_throw_attacker = null
 	lock_action = true
 	lock_motion = true
+	current_attack_name = ""
 	velocity.x = 0.0
 	velocity.y = 0.0
 	_set_state(next_state, true)
-	downed_timer = BE_THROW_DOWNED_TIME
+	downed_timer = 0.0
+	be_throw_stand_timer = BE_THROW_DOWNED_TIME
 
 
 func _finish_ride_jump() -> void:
 	var target: Fighter = linked_fighter
 	_clear_airborne_skill_state()
 	lock_motion = true
+	hit_targets.erase("ride_attack_applied")
 	if target == null or target.is_defeated():
 		lock_action = false
 		lock_motion = false
 		_set_ready()
 		return
-	if target.current_state not in ["lying", "lying_hit", "tummy", "tummy_hit", "rest", "half_lying"]:
+	if not _is_rideable_state(target.current_state):
 		_release_ride(false)
 		lock_action = false
 		lock_motion = false
 		_set_ready()
 		return
-	target._deal_direct_damage_from(self, _get_ride_attack_damage(true, target))
+	_apply_ride_damage(target, true)
 	if linked_fighter == null or target.is_defeated():
 		_release_ride(false)
 		lock_action = false
@@ -2179,14 +2523,16 @@ func _finish_hug_jump_target() -> void:
 
 func _finish_lift_jump() -> void:
 	var target: Fighter = skill_target
-	current_attack_name = ""
-	skill_target = null
 	_clear_airborne_skill_state()
-	lock_action = false
-	lock_motion = false
 	if target != null:
 		target._finish_lift_jump_target(self)
-	_set_ready()
+	skill_target = null
+	current_attack_name = "lift_jump_recover"
+	lock_action = true
+	lock_motion = true
+	velocity = Vector3.ZERO
+	state_script_timer = 0.1
+	_set_state("half_lying", true)
 
 
 func _finish_lift_jump_target(attacker: Fighter) -> void:
@@ -2198,14 +2544,15 @@ func _finish_lift_jump_target(attacker: Fighter) -> void:
 	if attacker != null and not is_defeated():
 		invulnerable_time = 0.08
 		hitstun = HITSTUN_TIME
-		hp = max(hp - attacker._get_role_grapple_damage("lift_jump", self), 0)
+		hp = max(hp - _reduce_damage_for_state(attacker._get_role_grapple_damage("lift_jump", self)), 0)
 		hp_changed.emit(hp, max_hp)
 		if hp <= 0:
 			_handle_defeat(attacker)
 	if is_defeated():
 		return
-	_set_state("lying_hit", true)
-	downed_timer = DOWNED_TIME
+	_set_state("lying", true)
+	downed_timer = 0.0
+	be_throw_stand_timer = SHORT_REST_TIME
 
 
 func _on_spin_drill_self_landed() -> void:
@@ -2275,7 +2622,8 @@ func _finish_frontal_long_hit_fly() -> void:
 	lock_motion = true
 	velocity = Vector3.ZERO
 	_set_state("lying", true)
-	downed_timer = DOWNED_TIME
+	downed_timer = 0.0
+	be_throw_stand_timer = SHORT_REST_TIME
 
 
 func _update_animation(delta: float) -> void:
@@ -2303,7 +2651,7 @@ func _update_animation(delta: float) -> void:
 
 
 func _should_loop_action() -> bool:
-	if current_state in ["defense", "solid_defense"]:
+	if current_state in ["defense", "solid_defense", "be_lift_defense", "be_lift_solid_defense"]:
 		return control_defense
 	if current_attack_name == "spin_drill" and current_state == "catch_skill_fa":
 		return false
@@ -2321,7 +2669,7 @@ func _should_hold_last_frame() -> bool:
 		return true
 	if z_height <= 0.0:
 		return false
-	if current_state in ["jump", "sjump", "fall", "ride_jump", "hit_fly", "hit_fly_fall", "lift_jump", "lift_fall"]:
+	if current_state in ["jump", "sjump", "fall", "ride_jump", "hit_fly", "hit_fly_fall", "lift_jump", "lift_fall", "throw"]:
 		return not _should_loop_action()
 	if current_attack_name in ["hug_jump", "lift_jump", "spin_drill"] and current_state in ["catch_skill_fa", "catch_skill_ba", "catch_skill_bb", "catch_skill_fb"]:
 		return true
@@ -2337,15 +2685,40 @@ func _finish_action() -> void:
 				_set_state("stance", true)
 			else:
 				play_action("ready", true)
-		"walk", "stance", "leftrun", "rightrun", "defense", "solid_defense", "lying", "tummy", "rest", "be_catch", "back_be_catch", "half_lying", "half_stance":
+		"walk", "stance", "leftrun", "rightrun", "defense", "solid_defense", "lying", "tummy", "rest", "be_catch", "back_be_catch", "half_lying", "half_stance", "be_lift_lying", "be_lift_tummy", "be_lift_stance":
 			if current_state in ["defense", "solid_defense"] and not control_defense:
 				_set_ready()
+			elif current_state == "half_lying" and current_attack_name == "lift_jump_recover":
+				play_action(current_action, true)
+			elif current_state == "be_lift_stance" and linked_fighter == null:
+				_set_ready()
+			else:
+				play_action(current_action, true)
+			return
+		"be_lift_defense", "be_lift_solid_defense":
+			if linked_fighter == null:
+				_set_ready()
+			elif not control_defense:
+				lock_action = false
+				_set_state("be_lift_stance", true)
+			else:
+				play_action(current_action, true)
 			return
 		"lying_hit", "tummy_hit":
+			if state_script_timer > 0.0:
+				play_action(current_action, true)
+				return
 			lock_action = true
 			lock_motion = true
 			_set_state("tummy" if _is_tummy_state() else "lying", true)
 			downed_timer = DOWNED_TIME
+		"be_lift_lying_hit", "be_lift_tummy_hit":
+			if state_script_timer > 0.0:
+				play_action(current_action, true)
+				return
+			lock_action = true
+			lock_motion = true
+			_set_state("be_lift_tummy" if _is_tummy_state() else "be_lift_lying", true)
 		"lying_dying", "tummy_dying":
 			lock_action = true
 			lock_motion = true
@@ -2357,6 +2730,48 @@ func _finish_action() -> void:
 				_set_state("sjump", true)
 			else:
 				_set_ready()
+		"squat":
+			if current_attack_name == "landing_done" and special_state_timer > 0.0:
+				play_action(current_action, true)
+				return
+			if current_attack_name == "landing_done":
+				lock_action = true
+				lock_motion = true
+				current_attack_name = ""
+				_set_state("jump_done", true)
+				return
+			lock_action = false
+			lock_motion = false
+			if current_attack_name == "stand_up":
+				current_attack_name = ""
+				_reset_attack_controls()
+			_set_ready()
+		"lift_squat":
+			if linked_fighter == null:
+				lock_action = false
+				lock_motion = false
+				_set_ready()
+			else:
+				lock_action = false
+				lock_motion = false
+				_set_state("lift_stance", true)
+		"be_lift_squat":
+			lock_motion = true
+			if linked_fighter != null and _is_be_lift_state():
+				lock_action = false
+				if current_attack_name == "be_lift_stand_up":
+					current_attack_name = ""
+					_reset_attack_controls()
+				_set_state("be_lift_stance", true)
+			elif z_height > 0.0 or velocity.z > 0.0:
+				lock_action = false
+				current_attack_name = ""
+				_clear_airborne_skill_state()
+				_set_state("sjump", true)
+			else:
+				lock_action = false
+				lock_motion = false
+				_set_ready()
 		"catch":
 			if linked_fighter == null:
 				lock_action = false
@@ -2365,21 +2780,42 @@ func _finish_action() -> void:
 			else:
 				play_action("catch", true)
 		"throw":
+			if z_height > 0.0:
+				lock_action = true
+				lock_motion = false
+				return
+			velocity.x = 0.0
+			velocity.y = 0.0
 			lock_action = false
 			lock_motion = false
+			current_attack_name = ""
 			_set_ready()
 		"ride":
 			if linked_fighter == null:
+				hit_targets.erase("ride_attack_applied")
 				lock_action = false
 				lock_motion = false
 				_set_ready()
 			else:
+				current_attack_name = ""
 				play_action("ride", true)
 		"ride_attack":
 			lock_action = false
 			lock_motion = true
+			hit_targets.erase("ride_attack_applied")
 			if linked_fighter != null:
+				current_attack_name = ""
 				_set_state("ride", true)
+			else:
+				lock_motion = false
+				current_attack_name = ""
+				_set_ready()
+		"be_lift_a_attack", "be_lift_b_attack", "be_lift_mach_a_attack", "be_lift_mach_b_attack":
+			lock_action = false
+			lock_motion = true
+			if linked_fighter != null:
+				current_attack_name = ""
+				_set_state("be_lift_stance", true)
 			else:
 				lock_motion = false
 				_set_ready()
@@ -2418,6 +2854,21 @@ func _finish_action() -> void:
 				sprint_attack_decel = 0.0
 				sprint_recovery_timer = 0.16
 				control_run = false
+			if return_to_be_lift_stance_after_attack and linked_fighter != null:
+				return_to_be_lift_stance_after_attack = false
+				lock_motion = true
+				_set_state("be_lift_stance", true)
+				return
+			_set_ready()
+		"final_blow":
+			lock_action = false
+			lock_motion = false
+			if return_to_be_lift_stance_after_attack and linked_fighter != null:
+				return_to_be_lift_stance_after_attack = false
+				lock_motion = true
+				current_attack_name = ""
+				_set_state("be_lift_stance", true)
+				return
 			_set_ready()
 		"aj_attack", "bj_attack", "maj_attack", "mbj_attack", "asj_attack", "bsj_attack", "big_elbow", "guillotine":
 			lock_action = false
@@ -2434,6 +2885,9 @@ func _finish_action() -> void:
 				lock_motion = false
 				_set_ready()
 		"hit":
+			if special_state_timer > 0.0 and absf(velocity.x) > 12.0:
+				play_action(current_action, true)
+				return
 			lock_action = false
 			lock_motion = false
 			if attack_chain_count >= 4:
@@ -2441,10 +2895,15 @@ func _finish_action() -> void:
 			else:
 				_set_ready()
 		"hit_fly", "hit_fly_fall":
+			if z_height > 0.0:
+				lock_action = true
+				lock_motion = true
+				return
 			lock_action = true
 			lock_motion = true
 			_set_state("lying", true)
-			downed_timer = DOWNED_TIME
+			downed_timer = 0.0
+			be_throw_stand_timer = SHORT_REST_TIME
 		_:
 			lock_action = false
 			lock_motion = false
@@ -2534,35 +2993,29 @@ func receive_hit(damage: int, attacker: Fighter, effect_type: String = "normal")
 	if invulnerable_time > 0.0 or is_defeated():
 		return
 	skill_target = null
+	be_throw_stand_timer = 0.0
+	be_lift_stand_timer = 0.0
+	return_to_be_lift_stance_after_attack = false
 	_clear_airborne_skill_state()
-	_cancel_linked_combat_state()
-	_break_links()
-	var is_facing_attacker: bool = false
-	if attacker != null:
-		is_facing_attacker = int(sign(attacker.position.x - position.x)) == facing
-	var blocking: bool = current_state in DEFENSE_STATES and is_facing_attacker
-	var defense_value: int = int(role_data.get("stats", {}).get("defense", 100))
-	var mitigated: int = max(1, damage - int(defense_value * 0.35))
-	if blocking:
-		attack_chain_count = 0
-		attack_chain_timeout = 0.0
-		mitigated = max(1, int(mitigated * 0.28))
-		if current_state != "solid_defense":
-			velocity.x = float(attacker.facing if attacker != null else 0) * 80.0
-	else:
-		match effect_type:
-			"long_fly":
-				_apply_long_hit_fly(attacker)
-			"short_fly":
-				_apply_short_hit_fly(attacker, "")
-			"touch_hit_fly":
-				_apply_touch_hit_fly(attacker)
-			"bump_to_fly":
-				_apply_bump_to_fly(attacker)
-			"normal2":
-				_apply_normal2_effect(attacker)
-			_:
-				_apply_normal_effect(attacker)
+	var preserve_be_lift_prone_link: bool = effect_type in ["normal", "normal2"] and _is_be_lift_prone_state()
+	if not preserve_be_lift_prone_link:
+		_cancel_linked_combat_state()
+		_break_links()
+	var mitigated: int = _reduce_damage_for_state(damage)
+	last_damage_attack_name = attacker.current_attack_name if attacker != null else ""
+	match effect_type:
+		"long_fly":
+			_apply_long_hit_fly(attacker)
+		"short_fly":
+			_apply_short_hit_fly(attacker, "")
+		"touch_hit_fly":
+			_apply_touch_hit_fly(attacker)
+		"bump_to_fly":
+			_apply_bump_to_fly(attacker)
+		"normal2":
+			_apply_normal2_effect(attacker)
+		_:
+			_apply_normal_effect(attacker)
 	invulnerable_time = 0.12
 	hp = max(hp - mitigated, 0)
 	hp_changed.emit(hp, max_hp)
@@ -2574,12 +3027,16 @@ func _handle_defeat(attacker: Fighter) -> void:
 	hp = 0
 	skill_target = null
 	pending_throw_attacker = null
+	be_throw_stand_timer = 0.0
+	be_lift_stand_timer = 0.0
 	_clear_airborne_skill_state()
 	_break_links()
 	attack_chain_count = 0
 	attack_chain_timeout = 0.0
 	state_script_timer = 0.0
 	pending_landing_state = ""
+	return_to_be_lift_stance_after_attack = false
+	buffer_unlock_after_motion = false
 	lock_action = true
 	lock_motion = true
 	velocity = Vector3.ZERO
@@ -2662,22 +3119,61 @@ func _get_attack_damage() -> int:
 
 func _get_common_throw_damage(upward: bool) -> int:
 	var throw_value: float = float(role_data.get("stats", {}).get("throw", 80))
-	var base_damage: float = 20.0 + throw_value * 0.5
-	if upward:
-		base_damage += 10.0
-	return int(round(base_damage))
+	return int(round(20.0 + throw_value * 0.5))
 
 
 func _deal_direct_damage_from(attacker: Fighter, damage: int) -> void:
 	if is_defeated():
 		return
-	var defense_value: int = int(role_data.get("stats", {}).get("defense", 100))
-	var mitigated: int = max(1, damage - int(defense_value * 0.35))
+	var mitigated: int = _reduce_damage_for_state(damage)
+	last_damage_attack_name = attacker.current_attack_name if attacker != null else ""
 	invulnerable_time = maxf(invulnerable_time, 0.12)
 	hp = max(hp - mitigated, 0)
 	hp_changed.emit(hp, max_hp)
 	if hp <= 0:
 		_handle_defeat(attacker)
+
+
+func _reduce_damage_for_state(damage: int, state_name: String = "") -> int:
+	if damage <= 0:
+		return 0
+	var defense_value: float = float(role_data.get("stats", {}).get("defense", 100))
+	var reduce: float = 1.0 - 100.0 / (defense_value + 100.0)
+	var probe_state: String = state_name if not state_name.is_empty() else current_state
+	match probe_state:
+		"solid_defense":
+			reduce += 0.40
+		"defense", "tummy", "tummy_hit", "lying", "lying_hit", "be_lift_tummy", "be_lift_tummy_hit", "be_lift_lying", "be_lift_lying_hit":
+			reduce += 0.20
+		"f_roll", "b_roll":
+			reduce += 0.10
+		_:
+			pass
+	reduce = minf(reduce, 0.95)
+	return max(damage - int(damage * reduce), 0)
+
+
+func _get_grounded_reaction_state(state_name: String = "") -> String:
+	return "tummy_hit" if _is_tummy_state(state_name) else "lying_hit"
+
+
+func _get_grounded_idle_state(state_name: String = "") -> String:
+	return "tummy" if _is_tummy_state(state_name) else "lying"
+
+
+func _apply_ride_damage(target: Fighter, is_jump: bool) -> void:
+	var reaction_state: String = target._get_grounded_reaction_state()
+	target.be_throw_stand_timer = 0.0
+	target.be_lift_stand_timer = 0.0
+	target.rest_timer = 0.0
+	target.current_attack_name = ""
+	target.lock_action = true
+	target.lock_motion = true
+	target._set_state(reaction_state, true)
+	target._deal_direct_damage_from(self, _get_ride_attack_damage(is_jump, target))
+	if target.is_defeated():
+		return
+	target.state_script_timer = 0.12 if is_jump else 0.08
 
 
 func _get_bumped_damage(attacker: Fighter) -> int:
@@ -2739,7 +3235,7 @@ func _get_attack_effect() -> String:
 			return "normal2"
 		"sprint_a_attack", "sprint_b_attack":
 			return "bump_to_fly"
-		"bombkick", "spinhit", "jump_spinkick", "guillotine", "big_elbow", "jump_stomp", "final_blow":
+		"bombkick", "spinhit", "jump_spinkick", "guillotine", "big_elbow", "final_blow":
 			return "long_fly"
 		"sprint_jump_a_attack", "sprint_jump_b_attack":
 			return "short_fly"
@@ -2840,6 +3336,48 @@ func _get_ground_target() -> Fighter:
 	return null
 
 
+func _get_lift_target() -> Fighter:
+	for target in _get_active_targets():
+		if target.linked_fighter != null:
+			continue
+		if absf(target.z_height - z_height) > 16.0:
+			continue
+		if _is_liftable_state(target.current_state) and ground_position.distance_to(target.ground_position) < 36.0:
+			return target
+	return null
+
+
+func _is_liftable_state(state_name: String) -> bool:
+	return state_name in ["lying", "lying_hit", "tummy", "tummy_hit"]
+
+
+func _get_be_lift_carrier_state(state_name: String) -> String:
+	match state_name:
+		"ready", "stance":
+			return "lift_stance"
+		"walk":
+			return "lift_walk"
+		"leftrun", "rightrun":
+			return "lift_run"
+		_:
+			return ""
+
+
+func _get_ride_target() -> Fighter:
+	for target in _get_active_targets():
+		if target.linked_fighter != null:
+			continue
+		if absf(target.z_height - z_height) > 16.0:
+			continue
+		if _is_rideable_state(target.current_state) and ground_position.distance_to(target.ground_position) < 36.0:
+			return target
+	return null
+
+
+func _is_rideable_state(state_name: String) -> bool:
+	return state_name in ["lying", "lying_hit", "tummy", "tummy_hit"]
+
+
 func _get_rest_target_in_front() -> Fighter:
 	for target in _get_active_targets():
 		if target.linked_fighter != null:
@@ -2886,7 +3424,7 @@ func _get_rush_catch_target(skill_name: String = "") -> Fighter:
 
 
 func _is_in_lift_state() -> bool:
-	return ["lift_stance", "lift_walk", "lift_run", "lift_jump", "lift_fall"].has(current_state)
+	return ["lift_squat", "lift_stance", "lift_walk", "lift_run", "lift_jump", "lift_fall"].has(current_state)
 
 
 func _is_be_lift_state(state_name: String = "") -> bool:
@@ -2949,12 +3487,21 @@ func _update_catch_alignment() -> void:
 func _update_lift_alignment() -> void:
 	if linked_fighter == null:
 		return
+	var carry_height: float = 56.0
+	if current_state == "lift_squat":
+		carry_height = 20.0
+	var target_state: String = linked_fighter.current_state
 	linked_fighter.ground_position = ground_position
 	linked_fighter.velocity = Vector3.ZERO
-	linked_fighter.z_height = z_height + 56.0
-	linked_fighter.lock_action = true
+	linked_fighter.z_height = z_height + carry_height
 	linked_fighter.lock_motion = true
-	linked_fighter.facing = facing
+	match target_state:
+		"be_lift_stance", "be_lift_defense", "be_lift_solid_defense":
+			linked_fighter.lock_action = false
+		"be_lift_a_attack", "be_lift_b_attack", "be_lift_mach_a_attack", "be_lift_mach_b_attack":
+			pass
+		_:
+			linked_fighter.lock_action = true
 
 
 func _update_ride_alignment() -> void:
@@ -3018,6 +3565,10 @@ func _release_ride(set_target_rest: bool, unlock_self: bool = true) -> void:
 
 func _break_links() -> void:
 	skill_target = null
+	be_throw_stand_timer = 0.0
+	be_lift_stand_timer = 0.0
+	return_to_be_lift_stance_after_attack = false
+	buffer_unlock_after_motion = false
 	_clear_airborne_skill_state()
 	if linked_fighter == null:
 		link_mode = ""
@@ -3030,16 +3581,20 @@ func _break_links() -> void:
 	if target.linked_fighter == self:
 		target.linked_fighter = null
 		target.link_mode = ""
+		target.be_throw_stand_timer = 0.0
+		target.be_lift_stand_timer = 0.0
 		target._clear_airborne_skill_state()
 		target.lock_action = false
 		target.lock_motion = false
 
 
 func _apply_grapple_damage(target: Fighter, damage: int, effect_type: String) -> void:
+	var mitigated: int = target._reduce_damage_for_state(damage)
+	target.last_damage_attack_name = current_attack_name
 	target.invulnerable_time = 0.12
 	target.current_attack_name = ""
 	target.hitstun = HITSTUN_TIME
-	target.hp = max(target.hp - damage, 0)
+	target.hp = max(target.hp - mitigated, 0)
 	target.hp_changed.emit(target.hp, target.max_hp)
 	match effect_type:
 		"long_fly":
@@ -3129,9 +3684,17 @@ func _cancel_state_at_be_catch() -> bool:
 
 
 func _cancel_state_at_lift() -> void:
-	if linked_fighter == null:
-		return
 	if _is_be_lift_state():
+		if linked_fighter == null:
+			be_lift_stand_timer = 0.0
+			lock_action = true
+			lock_motion = true
+			current_attack_name = ""
+			velocity.y = 0.0
+			velocity.z = maxf(velocity.z, 120.0)
+			z_height = maxf(z_height, 1.0)
+			_set_state("fall", true)
+			return
 		var lifter: Fighter = linked_fighter
 		linked_fighter = null
 		link_mode = ""
@@ -3157,10 +3720,14 @@ func _cancel_state_at_lift() -> void:
 					lifter.lock_action = false
 					lifter.lock_motion = false
 					lifter._set_state("walk", true)
-				"lift_squat", "lift_stance":
+				"lift_stance":
 					lifter._set_ready()
+				"lift_squat":
+					_start_stand()
 				_:
 					pass
+		return
+	if linked_fighter == null:
 		return
 	if not _is_in_lift_state() or current_state == "throw":
 		return
@@ -3171,6 +3738,7 @@ func _cancel_state_at_lift() -> void:
 	link_mode = ""
 	target.lock_action = false
 	target.lock_motion = false
+	target.be_lift_stand_timer = 0.0
 	target.current_attack_name = ""
 	target.velocity = velocity
 	target.velocity.y = 0.0
@@ -3198,19 +3766,28 @@ func _fallback_attack_hits(target: Fighter) -> bool:
 	return absf(dx) <= ATTACK_FALLBACK_X and dy <= ATTACK_FALLBACK_Y and dz <= ATTACK_FALLBACK_Z
 
 
-func _is_throwing_body() -> bool:
-	return pending_throw_attacker != null and airborne_script in [
+func _get_throw_body_source() -> Fighter:
+	if airborne_script not in [
 		"throw_up_fly",
 		"throw_up_bounce",
 		"throw_down_slam",
-		"throw_down_bounce",
-	]
+	]:
+		return null
+	if pending_throw_attacker != null:
+		return pending_throw_attacker
+	if airborne_script_source != null:
+		return airborne_script_source
+	return null
+
+
+func _is_throwing_body() -> bool:
+	return _get_throw_body_source() != null
 
 
 func _update_throw_body_hits() -> void:
 	if not _is_throwing_body():
 		return
-	var attacker: Fighter = pending_throw_attacker
+	var attacker: Fighter = _get_throw_body_source()
 	var own_box: Dictionary = _box_to_world(current_frame_data.get("hit_box", [0, 0, 0, 32, 12, 56]), false)
 	for target in _get_active_targets():
 		if target == attacker:
@@ -3224,6 +3801,40 @@ func _update_throw_body_hits() -> void:
 			continue
 		hit_targets[target_key] = true
 		target.receive_hit(_get_bumped_damage(attacker), attacker, "touch_hit_fly")
+
+
+func _update_weak_run_attack_hits() -> void:
+	if current_state != "weak_run_attack":
+		return
+	var own_box: Dictionary = _box_to_world(current_frame_data.get("hit_box", [0, 0, 0, 32, 12, 56]), false)
+	for target in _get_active_targets():
+		var target_key: String = str(target.get_instance_id())
+		if hit_targets.has(target_key):
+			continue
+		# 只碰撞面朝方向前方的对手
+		var dx: float = target.ground_position.x - ground_position.x
+		if facing < 0 and dx > -10.0:
+			continue
+		if facing > 0 and dx < 10.0:
+			continue
+		var target_box: Dictionary = target._box_to_world(target.current_frame_data.get("hit_box", [0, 0, 0, 32, 12, 56]), false)
+		if not _boxes_overlap(own_box, target_box):
+			continue
+		hit_targets[target_key] = true
+		# 自己被反弹击飞（反方向short_hit_fly）
+		_apply_short_hit_fly(null, "", -facing)
+		attack_chain_count = 0
+		# 对方：同方向则be_push，否则short_hit_fly
+		if target.facing == facing and target._can_receive_attack_effect():
+			target._apply_be_push()
+		else:
+			target._apply_short_hit_fly(self, "")
+		target.attack_chain_count = 0
+		# 双方受碰撞伤害
+		var bump_dmg: int = _get_bumped_damage(self)
+		target._deal_direct_damage_from(self, bump_dmg)
+		_deal_direct_damage_from(target, bump_dmg)
+		break
 
 
 func _speed_scale() -> float:
@@ -3249,6 +3860,30 @@ func _clear_airborne_skill_state() -> void:
 	airborne_script_source = null
 
 
+func _update_be_lift_recovery() -> void:
+	if be_lift_stand_timer > 0.0:
+		return
+	if linked_fighter == null:
+		be_lift_stand_timer = 0.0
+		return
+	if not _is_be_lift_state() or not _is_be_lift_prone_state():
+		be_lift_stand_timer = 0.0
+		return
+	_start_be_lift_stand()
+
+
+func _update_be_throw_recovery() -> void:
+	if be_throw_stand_timer > 0.0:
+		return
+	if current_state not in ["lying", "tummy"]:
+		be_throw_stand_timer = 0.0
+		return
+	if pending_throw_attacker != null or _is_throwing_body():
+		return
+	be_throw_stand_timer = 0.0
+	_start_stand()
+
+
 func _apply_normal_effect(attacker: Fighter) -> void:
 	if attacker != null and current_state in ["a_attack", "b_attack", "mach_a_attack", "mach_b_attack"] and attacker.facing == facing:
 		attack_chain_count = 0
@@ -3267,6 +3902,9 @@ func _apply_normal2_effect(attacker: Fighter) -> void:
 	if attack_chain_count >= 4 or current_state == "rest":
 		attack_chain_count = 0
 		attack_chain_timeout = 0.0
+		if linked_fighter != null:
+			_cancel_linked_combat_state()
+			_break_links()
 		_apply_short_hit_fly(attacker, "")
 		return
 	attack_chain_count += 1
@@ -3276,11 +3914,23 @@ func _apply_normal2_effect(attacker: Fighter) -> void:
 
 func _apply_basic_hit(attacker: Fighter) -> void:
 	pending_landing_state = ""
+	if current_state in ["be_lift_lying", "be_lift_lying_hit"]:
+		attack_chain_count = 0
+		lock_action = true
+		lock_motion = true
+		_set_state("be_lift_lying_hit", true)
+		return
 	if current_state in ["lying", "lying_hit"]:
 		attack_chain_count = 0
 		lock_action = true
 		lock_motion = true
 		_set_state("lying_hit", true)
+		return
+	if current_state in ["be_lift_tummy", "be_lift_tummy_hit"]:
+		attack_chain_count = 0
+		lock_action = true
+		lock_motion = true
+		_set_state("be_lift_tummy_hit", true)
 		return
 	if _is_tummy_state():
 		attack_chain_count = 0
@@ -3288,7 +3938,7 @@ func _apply_basic_hit(attacker: Fighter) -> void:
 		lock_motion = true
 		_set_state("tummy_hit", true)
 		return
-	if current_state in ["f_roll", "b_roll", "hit_fly", "hit_fly_fall", "be_push"]:
+	if current_state in ["f_roll", "b_roll", "hit_fly", "hit_fly_fall", "be_push", "defense", "solid_defense", "be_lift_defense", "be_lift_solid_defense"]:
 		attack_chain_count = 0
 		return
 	velocity.x = float(attacker.facing if attacker != null else facing) * 80.0
@@ -3299,12 +3949,42 @@ func _apply_basic_hit(attacker: Fighter) -> void:
 	_set_state("hit", true)
 
 
+func _reduce_attack_source_speed(attacker: Fighter, ratio: float = 0.5) -> void:
+	if attacker == null:
+		return
+	if (attacker.velocity.x > 0.0 and attacker.facing > 0) or (attacker.velocity.x < 0.0 and attacker.facing < 0):
+		attacker.velocity.x *= ratio
+
+
+func _apply_attack_effect_buffer(buffer_speed: float) -> void:
+	attack_chain_count = 0
+	attack_chain_timeout = 0.0
+	pending_landing_state = ""
+	lock_action = true
+	lock_motion = true
+	buffer_unlock_after_motion = true
+	special_state_timer = maxf(absf(buffer_speed) / 500.0, 0.12)
+	if current_state in ["lying", "lying_hit"]:
+		_set_state("lying_hit", true)
+	elif current_state in ["tummy", "tummy_hit"]:
+		_set_state("tummy_hit", true)
+	elif current_state in ["be_lift_lying", "be_lift_lying_hit"]:
+		_set_state("be_lift_lying_hit", true)
+	elif current_state in ["be_lift_tummy", "be_lift_tummy_hit"]:
+		_set_state("be_lift_tummy_hit", true)
+	velocity.x = buffer_speed
+	velocity.y = 0.0
+	hitstun = 0.0
+
+
 func _apply_be_push() -> void:
 	lock_action = true
 	lock_motion = true
 	pending_landing_state = "f_roll"
 	state_script_timer = 0.08
 	special_state_timer = 0.08
+	airborne_script = "be_push_bounce_1"
+	airborne_script_source = null
 	velocity.x = float(facing) * XSPEED_BE_PUSH
 	velocity.y = 0.0
 	velocity.z = ZSPEED_BE_PUSH
@@ -3312,15 +3992,21 @@ func _apply_be_push() -> void:
 	_set_state("be_push", true)
 
 
-func _apply_short_hit_fly(attacker: Fighter, land_state: String) -> void:
+func _apply_short_hit_fly(attacker: Fighter, land_state: String, forced_facing: int = 0) -> void:
+	if not _can_receive_attack_effect():
+		var buffer_facing: int = forced_facing if forced_facing != 0 else (attacker.facing if attacker != null else facing)
+		var buffer_speed: float = float(buffer_facing) * XSPEED_HIT_FLY * 0.5 + velocity.x
+		_apply_attack_effect_buffer(buffer_speed)
+		return
 	lock_action = true
 	lock_motion = true
 	attack_chain_count = 0
 	attack_chain_timeout = 0.0
 	pending_landing_state = land_state
-	var hit_facing: int = facing
-	if attacker != null:
+	var hit_facing: int = forced_facing if forced_facing != 0 else facing
+	if forced_facing == 0 and attacker != null:
 		hit_facing = attacker.facing
+		_reduce_attack_source_speed(attacker)
 	velocity.x = float(hit_facing) * XSPEED_HIT_FLY
 	velocity.y = 0.0
 	velocity.z = ZSPEED_HIT_FLY
@@ -3331,6 +4017,8 @@ func _apply_short_hit_fly(attacker: Fighter, land_state: String) -> void:
 func _apply_touch_hit_fly(attacker: Fighter) -> void:
 	var hit_facing: int = facing
 	if attacker != null:
+		_reduce_attack_source_speed(attacker)
+	if attacker != null:
 		var delta_x: float = attacker.ground_position.x - ground_position.x
 		if delta_x > 5.0:
 			hit_facing = -1
@@ -3338,19 +4026,21 @@ func _apply_touch_hit_fly(attacker: Fighter) -> void:
 			hit_facing = 1
 		else:
 			hit_facing = -facing
-	lock_action = true
-	lock_motion = true
-	attack_chain_count = 0
-	attack_chain_timeout = 0.0
-	pending_landing_state = ""
-	velocity.x = float(hit_facing) * XSPEED_HIT_FLY
-	velocity.y = 0.0
-	velocity.z = ZSPEED_HIT_FLY
-	z_height = maxf(z_height, 1.0)
-	_set_state("hit_fly", true)
+	_apply_short_hit_fly(attacker, "", hit_facing)
 
 
 func _apply_long_hit_fly(attacker: Fighter) -> void:
+	if not _can_receive_attack_effect():
+		var hit_facing_buffer: int = attacker.facing if attacker != null else facing
+		var buffer_speed: float = float(hit_facing_buffer) * XSPEED_X_HIT_FLY * 0.5 + velocity.x
+		_apply_attack_effect_buffer(buffer_speed)
+		return
+	var skip_speed_reduce: bool = false
+	if attacker != null and attacker.current_attack_name == "spinhit" and attacker._has_skill("tornado_attack"):
+		attacker._start_second_spinhit()
+		skip_speed_reduce = true
+	if not skip_speed_reduce:
+		_reduce_attack_source_speed(attacker)
 	lock_action = true
 	lock_motion = true
 	attack_chain_count = 0
@@ -3373,6 +4063,11 @@ func _apply_long_hit_fly(attacker: Fighter) -> void:
 func _apply_bump_to_fly(attacker: Fighter) -> void:
 	if current_state == "catch_skill_fa" and skill_target == attacker:
 		return
+	if not _can_receive_attack_effect():
+		var attacker_speed: float = attacker.velocity.x if attacker != null else 0.0
+		_apply_attack_effect_buffer(velocity.x + attacker_speed)
+		return
+	_reduce_attack_source_speed(attacker)
 	var roll_state: String = "b_roll"
 	if attacker != null and attacker.facing == facing:
 		roll_state = "f_roll"
@@ -3400,7 +4095,9 @@ func _start_roll_state(state_name: String) -> void:
 	lock_action = true
 	lock_motion = true
 	state_script_timer = 0.2
-	velocity = Vector3.ZERO
+	velocity.y = 0.0
+	if state_name == "f_roll" and absf(velocity.x) > 1.0:
+		facing = int(sign(velocity.x))
 	_set_state(state_name, true)
 
 

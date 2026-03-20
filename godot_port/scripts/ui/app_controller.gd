@@ -2,6 +2,77 @@ extends Control
 
 const BATTLE_SCENE: PackedScene = preload("res://scenes/battle/BattleScene.tscn")
 
+const SPLASH_FADE_IN: float = 1.0
+const SPLASH_HOLD: float = 1.0
+const SPLASH_FADE_OUT: float = 0.5
+
+const USAGE_TEXT: String = """How to Play
+
+Movement:
+  W/A/S/D - Move up/left/down/right
+  Double-tap A or D - Sprint
+
+Actions:
+  J - Punch (A Attack)
+  K - Kick (B Attack)
+  L - Guard / Solid Defense
+  Space - Jump
+
+Ground Skills:
+  J near downed enemy - Jump Elbow / Mach Stomp
+  K near downed enemy - Jump Tread
+  J near resting enemy - Catch (while walking toward)
+  Up/Down near downed enemy - Ride
+
+Catch Skills:
+  J/K while catching - Role-specific grapple skill
+  K while catching - Push
+
+Air Skills:
+  J during jump - Jump Punch
+  K during jump - Jump Kick
+  J on landing - Spin Hit
+  K on landing - Bomb Kick
+  J while falling - Big Elbow
+  K while falling - Guillotine
+  S after sprint jump - High Jump Spin Drop Kick
+
+Sprint Skills:
+  J while sprinting - Sprint Punch
+  K while sprinting - Sprint Kick
+  Space while sprinting - Sprint Jump
+
+Lift Skills:
+  J/K near downed enemy (standing) - Lift
+  J while lifting - Throw forward
+  K while lifting - Throw upward
+  Space while lifting - Lift Jump
+
+Special:
+  J near resting enemy (standing) - Final Blow
+  Esc - Exit battle
+"""
+
+const ABOUT_TEXT: String = """Punch And Kick  v1.1.1
+
+A simple 2D fighting game.
+
+Original by Liu Chao (刘超)
+Godot 4 port by the community.
+
+Powered by Godot Engine and originally built with LCUI.
+
+Character sprites from Nekketsu Kakutou Densetsu.
+"""
+
+const LICENSE_TEXT: String = """License
+
+The original Punch And Kick game is licensed under GPLv2.
+This Godot port is licensed under the MIT License.
+
+See LICENSE for full details.
+"""
+
 @onready var tiled_background: TextureRect = $Background
 @onready var logo: TextureRect = $MenuLayer/Logo
 @onready var main_menu: VBoxContainer = $MenuLayer/MainMenu
@@ -36,6 +107,19 @@ var _back_wave_width: float = 0.0
 var _current_submenu: String = ""
 var _current_battle: BattleScene
 
+# Splash state
+var _splash_phase: int = -1  # -1=not started, 0=fade_in, 1=hold, 2=fade_out, 3=done
+var _splash_timer: float = 0.0
+var _splash_logo: TextureRect = null
+
+# Menu focus
+var _menu_focus_index: int = 0
+var _active_menu: String = "none"  # "none", "main", "submenu", "role_select"
+var _menu_buttons: Array[Button] = []
+
+# Demo battle
+var _demo_battle: BattleScene = null
+
 
 func _ready() -> void:
 	_role_ids = GameData.get_role_ids()
@@ -53,20 +137,43 @@ func _ready() -> void:
 	submenu_panel.visible = false
 	_setup_main_menu()
 	_setup_role_select()
+	_start_splash()
 
 
 func _process(delta: float) -> void:
+	if _splash_phase >= 0 and _splash_phase < 3:
+		_update_splash(delta)
+		return
 	_animate_waves(delta)
 	_advance_role_preview(delta)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _splash_phase >= 0 and _splash_phase < 3:
+		if event is InputEventKey and event.pressed:
+			_finish_splash()
+		return
+	if not (event is InputEventKey and event.pressed):
+		return
+	var key_event: InputEventKey = event as InputEventKey
+	match _active_menu:
+		"main":
+			_handle_menu_keys(key_event)
+		"submenu":
+			_handle_menu_keys(key_event)
+		"role_select":
+			_handle_role_select_keys(key_event)
 
 
 func _setup_main_menu() -> void:
 	for child in main_menu.get_children():
 		if child is Button:
 			child.pressed.connect(_on_main_menu_pressed.bind(child.name))
+			child.focus_mode = Control.FOCUS_NONE
 	for child in submenu_buttons.get_children():
 		if child is Button:
 			child.pressed.connect(_on_submenu_pressed.bind(child.name))
+			child.focus_mode = Control.FOCUS_NONE
 
 
 func _setup_role_select() -> void:
@@ -79,6 +186,162 @@ func _setup_role_select() -> void:
 	_update_role_selection()
 
 
+# --- Splash Screen ---
+
+func _start_splash() -> void:
+	$MenuLayer.visible = false
+	_splash_logo = TextureRect.new()
+	_splash_logo.texture = load("res://assets/extracted/main/main-logo.png") as Texture2D
+	_splash_logo.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	_splash_logo.anchor_right = 1.0
+	_splash_logo.anchor_bottom = 1.0
+	_splash_logo.modulate = Color(1.0, 1.0, 1.0, 0.0)
+	add_child(_splash_logo)
+	_splash_phase = 0
+	_splash_timer = 0.0
+
+
+func _update_splash(delta: float) -> void:
+	_splash_timer += delta
+	match _splash_phase:
+		0:  # Fade in
+			var t: float = minf(_splash_timer / SPLASH_FADE_IN, 1.0)
+			_splash_logo.modulate.a = t
+			if _splash_timer >= SPLASH_FADE_IN:
+				_splash_phase = 1
+				_splash_timer = 0.0
+		1:  # Hold
+			if _splash_timer >= SPLASH_HOLD:
+				_splash_phase = 2
+				_splash_timer = 0.0
+		2:  # Fade out
+			var t: float = minf(_splash_timer / SPLASH_FADE_OUT, 1.0)
+			_splash_logo.modulate.a = 1.0 - t
+			if _splash_timer >= SPLASH_FADE_OUT:
+				_finish_splash()
+
+
+func _finish_splash() -> void:
+	_splash_phase = 3
+	if _splash_logo != null:
+		_splash_logo.queue_free()
+		_splash_logo = null
+	$MenuLayer.visible = true
+	_start_demo_battle()
+	_activate_menu("main")
+
+
+# --- Demo Battle ---
+
+func _start_demo_battle() -> void:
+	if _demo_battle != null:
+		return
+	_demo_battle = BATTLE_SCENE.instantiate() as BattleScene
+	_demo_battle.z_index = -10
+	_demo_battle.modulate = Color(0.5, 0.5, 0.5, 0.4)
+	battle_host.add_child(_demo_battle)
+	$BattleHost.visible = true
+	(_demo_battle.get_node("Camera2D") as Camera2D).enabled = false
+	# Make 2 CPU fighters invincible
+	_demo_battle.start_session({
+		"player_role_id": "kunio",
+		"cpu_role_ids": ["riki"],
+	})
+	# Override all fighters to CPU and set invincible
+	for fighter in _demo_battle.fighters:
+		fighter.control_mode = "cpu"
+		fighter.control_prefix = ""
+
+
+func _pause_demo_battle() -> void:
+	if _demo_battle != null:
+		_demo_battle.set_process(false)
+		_demo_battle.visible = false
+
+
+func _resume_demo_battle() -> void:
+	if _demo_battle != null:
+		_demo_battle.set_process(true)
+		_demo_battle.visible = true
+
+
+func _free_demo_battle() -> void:
+	if _demo_battle != null:
+		_demo_battle.queue_free()
+		_demo_battle = null
+
+
+# --- Menu Keyboard Navigation ---
+
+func _activate_menu(menu_name: String) -> void:
+	_active_menu = menu_name
+	_menu_buttons.clear()
+	_menu_focus_index = 0
+	match menu_name:
+		"main":
+			for child in main_menu.get_children():
+				if child is Button and child.visible:
+					_menu_buttons.append(child as Button)
+		"submenu":
+			for child in submenu_buttons.get_children():
+				if child is Button and child.visible:
+					_menu_buttons.append(child as Button)
+	_update_menu_focus()
+
+
+func _update_menu_focus() -> void:
+	for i in range(_menu_buttons.size()):
+		var btn: Button = _menu_buttons[i]
+		if i == _menu_focus_index:
+			btn.add_theme_color_override("font_color", Color(1.0, 0.8, 0.0))
+			btn.add_theme_color_override("font_hover_color", Color(1.0, 0.9, 0.2))
+		else:
+			btn.remove_theme_color_override("font_color")
+			btn.remove_theme_color_override("font_hover_color")
+
+
+func _handle_menu_keys(event: InputEventKey) -> void:
+	if _menu_buttons.is_empty():
+		return
+	match event.keycode:
+		KEY_W, KEY_UP:
+			_menu_focus_index = wrapi(_menu_focus_index - 1, 0, _menu_buttons.size())
+			_update_menu_focus()
+			get_viewport().set_input_as_handled()
+		KEY_S, KEY_DOWN:
+			_menu_focus_index = wrapi(_menu_focus_index + 1, 0, _menu_buttons.size())
+			_update_menu_focus()
+			get_viewport().set_input_as_handled()
+		KEY_J, KEY_D, KEY_ENTER, KEY_KP_ENTER:
+			if _menu_focus_index < _menu_buttons.size():
+				_menu_buttons[_menu_focus_index].emit_signal("pressed")
+			get_viewport().set_input_as_handled()
+		KEY_K, KEY_A, KEY_ESCAPE:
+			if _active_menu == "submenu":
+				submenu_panel.visible = false
+				_current_submenu = ""
+				_activate_menu("main")
+			get_viewport().set_input_as_handled()
+
+
+func _handle_role_select_keys(event: InputEventKey) -> void:
+	match event.keycode:
+		KEY_A, KEY_LEFT:
+			_on_prev_role()
+			get_viewport().set_input_as_handled()
+		KEY_D, KEY_RIGHT:
+			_on_next_role()
+			get_viewport().set_input_as_handled()
+		KEY_J, KEY_ENTER, KEY_KP_ENTER:
+			_on_confirm_role()
+			get_viewport().set_input_as_handled()
+		KEY_K, KEY_ESCAPE:
+			_on_cancel_role()
+			get_viewport().set_input_as_handled()
+
+
+# --- Menu Actions ---
+
 func _on_main_menu_pressed(action: String) -> void:
 	match action:
 		"SingleGame":
@@ -86,14 +349,15 @@ func _on_main_menu_pressed(action: String) -> void:
 			submenu_title.text = "Single Game"
 			submenu_panel.visible = true
 			_set_submenu_buttons(true, true, false, false)
+			_activate_menu("submenu")
 		"NetworkBattle":
 			_show_message("Network battle is not implemented yet.")
 		"Options":
-			_show_message("Options UI is not implemented yet.")
+			_show_options_submenu()
 		"Help":
-			_show_message("Help and about windows are not implemented yet.")
+			_show_help_submenu()
 		"Quit":
-			get_tree().quit()
+			_show_quit_confirm()
 
 
 func _on_submenu_pressed(action: String) -> void:
@@ -102,16 +366,123 @@ func _on_submenu_pressed(action: String) -> void:
 			_show_message("2v2 mode was not implemented in the original build either.")
 		"Scuffle":
 			_show_role_select()
+		"KeyboardSettings":
+			_open_keyboard_settings()
+		"WindowToggle":
+			var is_fullscreen: bool = DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+			if is_fullscreen:
+				DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+			else:
+				DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+		"HowToPlay":
+			_show_info_window("How to Play", USAGE_TEXT)
+		"About":
+			_show_info_window("About", ABOUT_TEXT)
+		"License":
+			_show_info_window("License", LICENSE_TEXT)
 		"Back":
 			submenu_panel.visible = false
 			_current_submenu = ""
+			_activate_menu("main")
+
+
+func _show_options_submenu() -> void:
+	_current_submenu = "options"
+	submenu_title.text = "Options"
+	# Reconfigure submenu buttons for options
+	for child in submenu_buttons.get_children():
+		if child is Button:
+			child.visible = false
+	var btn_keyboard: Button = _find_or_create_submenu_button("KeyboardSettings", "Keyboard Settings")
+	btn_keyboard.visible = true
+	var btn_window: Button = _find_or_create_submenu_button("WindowToggle", "Toggle Fullscreen")
+	btn_window.visible = true
+	$MenuLayer/SubmenuPanel/Buttons/Back.visible = true
+	submenu_panel.visible = true
+	_activate_menu("submenu")
+
+
+func _show_help_submenu() -> void:
+	_current_submenu = "help"
+	submenu_title.text = "Help"
+	for child in submenu_buttons.get_children():
+		if child is Button:
+			child.visible = false
+	var btn_usage: Button = _find_or_create_submenu_button("HowToPlay", "How to Play")
+	btn_usage.visible = true
+	var btn_about: Button = _find_or_create_submenu_button("About", "About")
+	btn_about.visible = true
+	var btn_license: Button = _find_or_create_submenu_button("License", "License")
+	btn_license.visible = true
+	$MenuLayer/SubmenuPanel/Buttons/Back.visible = true
+	submenu_panel.visible = true
+	_activate_menu("submenu")
+
+
+func _find_or_create_submenu_button(btn_name: String, btn_text: String) -> Button:
+	var existing: Node = submenu_buttons.get_node_or_null(btn_name)
+	if existing != null and existing is Button:
+		(existing as Button).text = btn_text
+		return existing as Button
+	var btn: Button = Button.new()
+	btn.name = btn_name
+	btn.text = btn_text
+	btn.focus_mode = Control.FOCUS_NONE
+	btn.pressed.connect(_on_submenu_pressed.bind(btn_name))
+	# Insert before Back button
+	var back_btn: Node = submenu_buttons.get_node_or_null("Back")
+	if back_btn != null:
+		submenu_buttons.add_child(btn)
+		submenu_buttons.move_child(btn, back_btn.get_index())
+	else:
+		submenu_buttons.add_child(btn)
+	return btn
+
+
+func _show_quit_confirm() -> void:
+	var dialog: ConfirmationDialog = ConfirmationDialog.new()
+	dialog.dialog_text = "Are you sure you want to quit?"
+	dialog.ok_button_text = "Yes"
+	dialog.cancel_button_text = "No"
+	dialog.confirmed.connect(func(): get_tree().quit())
+	add_child(dialog)
+	dialog.popup_centered()
+
+
+func _show_info_window(title_text: String, body_text: String) -> void:
+	var dialog: AcceptDialog = AcceptDialog.new()
+	dialog.title = title_text
+	dialog.dialog_text = body_text
+	dialog.min_size = Vector2i(500, 400)
+	add_child(dialog)
+	dialog.popup_centered()
+
+
+func _open_keyboard_settings() -> void:
+	var kb_script: GDScript = load("res://scripts/ui/keyboard_settings.gd") as GDScript
+	var win: Window = Window.new()
+	win.set_script(kb_script)
+	add_child(win)
+	win.popup_centered()
 
 
 func _set_submenu_buttons(show_2v2: bool, show_scuffle: bool, show_placeholder_a: bool, show_placeholder_b: bool) -> void:
-	$MenuLayer/SubmenuPanel/Buttons/Mode2v2.visible = show_2v2
-	$MenuLayer/SubmenuPanel/Buttons/Scuffle.visible = show_scuffle
-	$MenuLayer/SubmenuPanel/Buttons/UnusedA.visible = show_placeholder_a
-	$MenuLayer/SubmenuPanel/Buttons/UnusedB.visible = show_placeholder_b
+	# Hide all dynamic buttons first
+	for child in submenu_buttons.get_children():
+		if child is Button and child.name not in ["Mode2v2", "Scuffle", "UnusedA", "UnusedB", "Back"]:
+			child.visible = false
+	var node_2v2: Node = submenu_buttons.get_node_or_null("Mode2v2")
+	if node_2v2 != null:
+		node_2v2.visible = show_2v2
+	var node_scuffle: Node = submenu_buttons.get_node_or_null("Scuffle")
+	if node_scuffle != null:
+		node_scuffle.visible = show_scuffle
+	var node_a: Node = submenu_buttons.get_node_or_null("UnusedA")
+	if node_a != null:
+		node_a.visible = show_placeholder_a
+	var node_b: Node = submenu_buttons.get_node_or_null("UnusedB")
+	if node_b != null:
+		node_b.visible = show_placeholder_b
 	$MenuLayer/SubmenuPanel/Buttons/Back.visible = true
 
 
@@ -119,6 +490,7 @@ func _show_role_select() -> void:
 	role_select.visible = true
 	submenu_panel.visible = false
 	_selected_role_index = 0
+	_active_menu = "role_select"
 	_update_role_selection()
 
 
@@ -134,12 +506,14 @@ func _on_next_role() -> void:
 
 func _on_confirm_role() -> void:
 	role_select.visible = false
+	_active_menu = "none"
 	_start_battle(_role_ids[_selected_role_index])
 
 
 func _on_cancel_role() -> void:
 	role_select.visible = false
 	submenu_panel.visible = true
+	_activate_menu("submenu")
 
 
 func _update_role_selection() -> void:
@@ -186,6 +560,7 @@ func _advance_role_preview(delta: float) -> void:
 
 
 func _start_battle(player_role_id: String) -> void:
+	_pause_demo_battle()
 	main_menu.visible = false
 	submenu_panel.visible = false
 	footer_label.visible = false
@@ -199,20 +574,20 @@ func _start_battle(player_role_id: String) -> void:
 		"cpu_role_ids": cpu_roles,
 	})
 	$MenuLayer.visible = false
-	$BattleHost.visible = true
 
 
 func _on_battle_exit_requested() -> void:
 	if _current_battle != null:
 		_current_battle.queue_free()
 		_current_battle = null
-	$BattleHost.visible = false
 	$MenuLayer.visible = true
 	main_menu.visible = true
 	footer_label.visible = true
 	logo.visible = true
 	submenu_panel.visible = false
 	role_select.visible = false
+	_resume_demo_battle()
+	_activate_menu("main")
 
 
 func _pick_unique_cpu_roles(player_role_id: String, amount: int) -> Array[String]:
