@@ -148,6 +148,23 @@ func _process(delta: float) -> void:
 	_advance_role_preview(delta)
 
 
+func _input(event: InputEvent) -> void:
+	if _current_battle == null:
+		return
+	if not (event is InputEventKey and event.pressed and not event.echo):
+		return
+	var key_event: InputEventKey = event as InputEventKey
+	if key_event.keycode != KEY_ESCAPE and key_event.physical_keycode != KEY_ESCAPE and not key_event.is_action_pressed("ui_cancel"):
+		return
+	if _current_battle.request_exit_confirm():
+		get_viewport().set_input_as_handled()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_WINDOW_FOCUS_IN:
+		_update_menu_focus()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if _splash_phase >= 0 and _splash_phase < 3:
 		if event is InputEventKey and event.pressed:
@@ -439,6 +456,16 @@ func _find_or_create_submenu_button(btn_name: String, btn_text: String) -> Butto
 	return btn
 
 
+func _focus_accept_dialog(dialog: AcceptDialog) -> void:
+	if dialog == null:
+		return
+	var ok_button: Button = dialog.get_ok_button()
+	if ok_button == null:
+		return
+	ok_button.focus_mode = Control.FOCUS_ALL
+	ok_button.call_deferred("grab_focus")
+
+
 func _show_quit_confirm() -> void:
 	var dialog: ConfirmationDialog = ConfirmationDialog.new()
 	dialog.dialog_text = "Are you sure you want to quit?"
@@ -447,6 +474,7 @@ func _show_quit_confirm() -> void:
 	dialog.confirmed.connect(func(): get_tree().quit())
 	add_child(dialog)
 	dialog.popup_centered()
+	_focus_accept_dialog(dialog)
 
 
 func _show_info_window(title_text: String, body_text: String) -> void:
@@ -456,6 +484,7 @@ func _show_info_window(title_text: String, body_text: String) -> void:
 	dialog.min_size = Vector2i(500, 400)
 	add_child(dialog)
 	dialog.popup_centered()
+	_focus_accept_dialog(dialog)
 
 
 func _open_keyboard_settings() -> void:
@@ -629,3 +658,4 @@ func _reset_waves() -> void:
 func _show_message(text: String) -> void:
 	message_dialog.dialog_text = text
 	message_dialog.popup_centered()
+	_focus_accept_dialog(message_dialog)

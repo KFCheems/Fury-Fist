@@ -19,6 +19,7 @@ var key_bindings: Dictionary = {}
 
 func _ready() -> void:
 	key_bindings = DEFAULT_KEYS.duplicate()
+	_ensure_menu_actions()
 	load_config()
 	_apply_key_bindings()
 
@@ -64,6 +65,34 @@ func _remap_action(action_name: String, key_code: int) -> void:
 	InputMap.action_erase_events(action_name)
 	var event: InputEventKey = InputEventKey.new()
 	event.keycode = key_code as Key
+	InputMap.action_add_event(action_name, event)
+
+
+func _ensure_menu_actions() -> void:
+	_ensure_action_has_key("ui_accept", KEY_ENTER)
+	_ensure_action_has_key("ui_accept", KEY_KP_ENTER)
+	_ensure_action_has_key("ui_cancel", KEY_ESCAPE)
+	_ensure_action_has_key("ui_up", KEY_W)
+	_ensure_action_has_key("ui_up", KEY_UP)
+	_ensure_action_has_key("ui_down", KEY_S)
+	_ensure_action_has_key("ui_down", KEY_DOWN)
+	_ensure_action_has_key("ui_left", KEY_A)
+	_ensure_action_has_key("ui_left", KEY_LEFT)
+	_ensure_action_has_key("ui_right", KEY_D)
+	_ensure_action_has_key("ui_right", KEY_RIGHT)
+
+
+func _ensure_action_has_key(action_name: String, key_code: int) -> void:
+	if not InputMap.has_action(action_name):
+		InputMap.add_action(action_name)
+	for existing in InputMap.action_get_events(action_name):
+		if existing is InputEventKey:
+			var key_event: InputEventKey = existing as InputEventKey
+			if int(key_event.keycode) == key_code or int(key_event.physical_keycode) == key_code:
+				return
+	var event: InputEventKey = InputEventKey.new()
+	event.keycode = key_code as Key
+	event.physical_keycode = key_code as Key
 	InputMap.action_add_event(action_name, event)
 
 

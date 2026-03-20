@@ -90,8 +90,19 @@ func _process(delta: float) -> void:
 	_update_shake(delta)
 	_update_hit_flash(delta)
 	_update_bg_anim(delta)
-	if Input.is_action_just_pressed("ui_cancel"):
-		_show_exit_confirm()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.is_action_pressed("ui_cancel"):
+		if request_exit_confirm():
+			get_viewport().set_input_as_handled()
+
+
+func request_exit_confirm() -> bool:
+	if _paused or _confirm_dialog != null:
+		return false
+	_show_exit_confirm()
+	return true
 
 
 func _load_stage() -> void:

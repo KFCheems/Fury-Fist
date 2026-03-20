@@ -31,6 +31,7 @@ func _ready() -> void:
 	close_requested.connect(_on_close)
 	_build_ui()
 	_refresh_labels()
+	call_deferred("_focus_initial_button")
 
 
 func _build_ui() -> void:
@@ -65,7 +66,7 @@ func _build_ui() -> void:
 		btn.custom_minimum_size = Vector2(120.0, 36.0)
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.pressed.connect(_on_key_button_pressed.bind(action_name))
-		btn.focus_mode = Control.FOCUS_NONE
+		btn.focus_mode = Control.FOCUS_ALL
 		grid.add_child(btn)
 		_key_buttons[action_name] = btn
 
@@ -78,7 +79,7 @@ func _build_ui() -> void:
 	var defaults_btn: Button = Button.new()
 	defaults_btn.text = "Restore Defaults"
 	defaults_btn.pressed.connect(_on_restore_defaults)
-	defaults_btn.focus_mode = Control.FOCUS_NONE
+	defaults_btn.focus_mode = Control.FOCUS_ALL
 	btn_row.add_child(defaults_btn)
 
 	var spacer: Control = Control.new()
@@ -89,7 +90,7 @@ func _build_ui() -> void:
 	ok_btn.text = "OK"
 	ok_btn.custom_minimum_size.x = 60.0
 	ok_btn.pressed.connect(_on_close)
-	ok_btn.focus_mode = Control.FOCUS_NONE
+	ok_btn.focus_mode = Control.FOCUS_ALL
 	btn_row.add_child(ok_btn)
 
 	# Capture overlay (hidden by default)
@@ -196,6 +197,11 @@ func _get_key_display(key_code: int) -> String:
 			if label.is_empty():
 				return "Key %d" % key_code
 			return label
+
+
+func _focus_initial_button() -> void:
+	if _key_buttons.has(ACTION_ORDER[0]):
+		(_key_buttons[ACTION_ORDER[0]] as Button).grab_focus()
 
 
 func _on_restore_defaults() -> void:
