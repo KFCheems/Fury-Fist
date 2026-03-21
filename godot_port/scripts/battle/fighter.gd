@@ -225,6 +225,7 @@ const STATE_ACTION_MAP := {
 
 var control_mode: String = "human"
 var control_prefix: String = "p1"
+var team_id: int = -1  # -1 = free-for-all, 0/1 = team
 var role_data: Dictionary = {}
 var actions: Dictionary = {}
 var opponents: Array[Fighter] = []

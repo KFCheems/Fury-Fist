@@ -37,6 +37,7 @@ var session_data: Dictionary = {}
 var stage_rect: Rect2 = Rect2()
 var fighters: Array[Fighter] = []
 var battle_finished: bool = false
+var battle_mode: String = "ffa"  # "ffa" or "2v2"
 var _paused: bool = false
 var _confirm_dialog: AcceptDialog = null
 var _shake_amount: float = 0.0
@@ -65,6 +66,7 @@ func _ready() -> void:
 func start_session(session: Dictionary) -> void:
 	session_data = session
 	battle_finished = false
+	battle_mode = String(session.get("mode", "ffa"))
 	_paused = false
 	_shake_amount = 0.0
 	_shake_offset = Vector2.ZERO
@@ -130,35 +132,58 @@ func _load_stage() -> void:
 
 func _spawn_fighters() -> void:
 	var roster: Array[Dictionary] = []
-	roster.append({
-		"role_id": String(session_data.get("player_role_id", "kunio")),
-		"mode": "human",
-		"prefix": "p1",
-	})
 	var training_dummy: bool = bool(session_data.get("training_dummy", false))
-	for role_id in session_data.get("cpu_role_ids", []):
+
+	if battle_mode == "2v2":
+		# Team 0: player + partner, Team 1: two enemies
 		roster.append({
-			"role_id": String(role_id),
-			"mode": "dummy" if training_dummy else "cpu",
-			"prefix": "",
+			"role_id": String(session_data.get("player_role_id", "kunio")),
+			"mode": "human", "prefix": "p1", "team": 0,
 		})
+		roster.append({
+			"role_id": String(session_data.get("partner_role_id", "riki")),
+			"mode": "cpu", "prefix": "", "team": 0,
+		})
+		for role_id in session_data.get("enemy_role_ids", []):
+			roster.append({
+				"role_id": String(role_id),
+				"mode": "cpu", "prefix": "", "team": 1,
+			})
+	else:
+		# FFA: all-vs-all
+		roster.append({
+			"role_id": String(session_data.get("player_role_id", "kunio")),
+			"mode": "human", "prefix": "p1", "team": -1,
+		})
+		for role_id in session_data.get("cpu_role_ids", []):
+			roster.append({
+				"role_id": String(role_id),
+				"mode": "dummy" if training_dummy else "cpu",
+				"prefix": "", "team": -1,
+			})
 
 	for entry in roster:
 		var fighter: Fighter = FIGHTER_SCENE.instantiate() as Fighter
 		fighters_root.add_child(fighter)
 		fighter.setup(GameData.load_role(entry["role_id"]), stage_rect, entry["mode"], entry["prefix"])
+		fighter.team_id = int(entry["team"])
 		fighter.hp_changed.connect(_on_fighter_hp_changed.bind(fighter))
 		fighter.defeated.connect(_on_fighter_defeated.bind(fighter))
 		fighters.append(fighter)
 		_prev_hp[fighter.get_instance_id()] = fighter.max_hp
-		# Apply hit flash shader
 		if _hit_flash_material != null:
 			fighter.visual.material = _hit_flash_material.duplicate() as ShaderMaterial
 
+	# Set opponents: in 2v2 only enemy team, in FFA everyone else
 	for fighter in fighters:
 		var others: Array[Fighter] = []
 		for other in fighters:
-			if other != fighter:
+			if other == fighter:
+				continue
+			if battle_mode == "2v2":
+				if other.team_id != fighter.team_id:
+					others.append(other)
+			else:
 				others.append(other)
 		fighter.set_opponents(others)
 		if fighter.control_mode == "dummy":
@@ -166,6 +191,7 @@ func _spawn_fighters() -> void:
 			fighter.hp = fighter.max_hp
 			fighter.hp_changed.emit(fighter.hp, fighter.max_hp)
 
+	# Spawn positions: team 0 on left, team 1 on right
 	var mid_x: float = stage_rect.position.x + stage_rect.size.x / 2.0
 	var base_y: float = stage_rect.position.y + stage_rect.size.y / 2.0
 	var spawn_points: Array[Vector2] = [
@@ -180,7 +206,10 @@ func _spawn_fighters() -> void:
 
 func _configure_ui() -> void:
 	help_label.text = "WASD Move  Double-Tap A/D Run  J Punch  K Kick  L Guard  Space Jump  Esc Exit"
-	info_label.text = "4-Player Scuffle"
+	if battle_mode == "2v2":
+		info_label.text = "2v2 Team Battle"
+	else:
+		info_label.text = "4-Player Scuffle"
 	var fallback_avatar: Texture2D = load("res://assets/extracted/main/avatar-unknown.png") as Texture2D
 	for i in range(name_labels.size()):
 		if i >= fighters.size():
@@ -192,13 +221,27 @@ func _configure_ui() -> void:
 		hp_bars[i].visible = true
 		var fighter: Fighter = fighters[i]
 		var type_tag: String = ""
-		if fighter.control_mode == "cpu":
-			type_tag = " [CPU]"
-		elif i == 0:
-			type_tag = " [1P]"
+		if battle_mode == "2v2":
+			if fighter.control_mode == "human":
+				type_tag = " [1P]"
+			elif fighter.team_id == 0:
+				type_tag = " [Ally]"
+			else:
+				type_tag = " [Enemy]"
+		else:
+			if fighter.control_mode == "cpu":
+				type_tag = " [CPU]"
+			elif i == 0:
+				type_tag = " [1P]"
 		name_labels[i].text = "%s%s" % [fighter.role_data.get("name", "Role"), type_tag]
 		hp_bars[i].max_value = fighter.max_hp
 		hp_bars[i].value = fighter.hp
+		# Team color tint for name labels in 2v2
+		if battle_mode == "2v2":
+			if fighter.team_id == 0:
+				name_labels[i].add_theme_color_override("font_color", Color(0.4, 0.8, 1.0))
+			else:
+				name_labels[i].add_theme_color_override("font_color", Color(1.0, 0.5, 0.4))
 		if i < avatars.size():
 			avatars[i].visible = true
 			var role_id: String = String(fighter.role_data.get("id", ""))
@@ -238,6 +281,13 @@ func _on_fighter_defeated(_defeated_fighter: Fighter, fighter: Fighter) -> void:
 func _check_battle_state() -> void:
 	if battle_finished:
 		return
+	if battle_mode == "2v2":
+		_check_team_battle_state()
+	else:
+		_check_ffa_battle_state()
+
+
+func _check_ffa_battle_state() -> void:
 	var living: Array[Fighter] = []
 	for fighter in fighters:
 		if not fighter.is_defeated():
@@ -255,6 +305,26 @@ func _check_battle_state() -> void:
 	else:
 		title += " 1P"
 	info_label.text = "%s Wins  |  Press Esc to return" % title
+
+
+func _check_team_battle_state() -> void:
+	var team0_alive: bool = false
+	var team1_alive: bool = false
+	for fighter in fighters:
+		if not fighter.is_defeated():
+			if fighter.team_id == 0:
+				team0_alive = true
+			elif fighter.team_id == 1:
+				team1_alive = true
+	if team0_alive and team1_alive:
+		return
+	battle_finished = true
+	if not team0_alive and not team1_alive:
+		info_label.text = "Draw  |  Press Esc to return"
+	elif team0_alive:
+		info_label.text = "Your Team Wins!  |  Press Esc to return"
+	else:
+		info_label.text = "Enemy Team Wins!  |  Press Esc to return"
 
 
 func _update_camera() -> void:

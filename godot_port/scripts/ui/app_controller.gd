@@ -360,7 +360,7 @@ func _on_main_menu_pressed(action: String) -> void:
 func _on_submenu_pressed(action: String) -> void:
 	match action:
 		"Mode2v2":
-			_show_message("2v2 mode was not implemented in the original build either.")
+			_show_role_select_2v2()
 		"Scuffle":
 			_show_role_select()
 		"TrainingDummy":
@@ -495,9 +495,21 @@ func _set_submenu_buttons(show_2v2: bool, show_scuffle: bool, show_placeholder_a
 
 
 var _pending_training_dummy: bool = false
+var _pending_2v2: bool = false
 
 func _show_role_select(training_dummy: bool = false) -> void:
 	_pending_training_dummy = training_dummy
+	_pending_2v2 = false
+	role_select.visible = true
+	submenu_panel.visible = false
+	_selected_role_index = 0
+	_active_menu = "role_select"
+	_update_role_selection()
+
+
+func _show_role_select_2v2() -> void:
+	_pending_training_dummy = false
+	_pending_2v2 = true
 	role_select.visible = true
 	submenu_panel.visible = false
 	_selected_role_index = 0
@@ -518,13 +530,19 @@ func _on_next_role() -> void:
 func _on_confirm_role() -> void:
 	role_select.visible = false
 	_active_menu = "none"
-	_start_battle(_role_ids[_selected_role_index], _pending_training_dummy)
-	_pending_training_dummy = false
+	var role_id: String = _role_ids[_selected_role_index]
+	if _pending_2v2:
+		_pending_2v2 = false
+		_start_battle_2v2(role_id)
+	else:
+		_start_battle(role_id, _pending_training_dummy)
+		_pending_training_dummy = false
 
 
 func _on_cancel_role() -> void:
 	role_select.visible = false
 	_pending_training_dummy = false
+	_pending_2v2 = false
 	submenu_panel.visible = true
 	_activate_menu("submenu")
 
@@ -590,6 +608,31 @@ func _start_battle(player_role_id: String, training_dummy: bool = false) -> void
 		"player_role_id": player_role_id,
 		"cpu_role_ids": cpu_roles,
 		"training_dummy": training_dummy,
+	})
+	$MenuLayer.visible = false
+
+
+func _start_battle_2v2(player_role_id: String) -> void:
+	_pause_demo_battle()
+	main_menu.visible = false
+	submenu_panel.visible = false
+	logo.visible = false
+	# Pick 1 random partner + 2 random enemies from remaining roles
+	var others: Array[String] = []
+	for role_id in _role_ids:
+		if role_id != player_role_id:
+			others.append(role_id)
+	others.shuffle()
+	var partner_id: String = others[0]
+	var enemy_ids: Array[String] = [others[1], others[2]]
+	_current_battle = BATTLE_SCENE.instantiate() as BattleScene
+	battle_host.add_child(_current_battle)
+	_current_battle.exit_requested.connect(_on_battle_exit_requested)
+	_current_battle.start_session({
+		"mode": "2v2",
+		"player_role_id": player_role_id,
+		"partner_role_id": partner_id,
+		"enemy_role_ids": enemy_ids,
 	})
 	$MenuLayer.visible = false
 
