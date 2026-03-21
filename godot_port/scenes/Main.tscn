@@ -121,11 +121,6 @@ custom_minimum_size = Vector2(180, 36)
 layout_mode = 2
 text = "4-Player Scuffle"
 
-[node name="UnusedB" type="Button" parent="MenuLayer/SubmenuPanel/Buttons" unique_id=1903701003]
-custom_minimum_size = Vector2(180, 36)
-layout_mode = 2
-text = "-"
-
 [node name="Back" type="Button" parent="MenuLayer/SubmenuPanel/Buttons" unique_id=119933371]
 custom_minimum_size = Vector2(180, 36)
 layout_mode = 2

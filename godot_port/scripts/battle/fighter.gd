@@ -1339,27 +1339,29 @@ func _start_jump_spinkick() -> void:
 
 
 func _start_jump_elbow() -> void:
-	current_attack_name = "jump_elbow_setup"
+	current_attack_name = "jump_elbow"
 	lock_action = true
 	lock_motion = true
 	hit_targets.clear()
 	_stop_x_walk()
 	_stop_y_motion()
-	velocity.z = 0.0
+	velocity.z = JUMP_SPEED
+	z_height = maxf(z_height, 1.0)
 	special_state_timer = 0.0
-	_set_state("squat", true)
+	_set_state("jump", true)
 
 
 func _start_jump_tread() -> void:
-	current_attack_name = "jump_stomp_setup"
+	current_attack_name = "jump_stomp"
 	lock_action = true
 	lock_motion = true
 	hit_targets.clear()
 	_stop_x_walk()
 	_stop_y_motion()
-	velocity.z = 0.0
+	velocity.z = JUMP_SPEED
+	z_height = maxf(z_height, 1.0)
 	special_state_timer = 0.0
-	_set_state("squat", true)
+	_set_state("jump", true)
 
 
 func _start_mach_stomp() -> void:
@@ -2850,22 +2852,6 @@ func _finish_action() -> void:
 				current_attack_name = ""
 				_set_state("jump_done", true)
 				return
-			if current_attack_name == "jump_elbow_setup":
-				current_attack_name = "jump_elbow"
-				lock_action = true
-				lock_motion = true
-				velocity.z = JUMP_SPEED
-				z_height = maxf(z_height, 1.0)
-				_set_state("jump", true)
-				return
-			if current_attack_name == "jump_stomp_setup":
-				current_attack_name = "jump_stomp"
-				lock_action = true
-				lock_motion = true
-				velocity.z = JUMP_SPEED
-				z_height = maxf(z_height, 1.0)
-				_set_state("jump", true)
-				return
 			lock_action = false
 			lock_motion = false
 			if current_attack_name == "stand_up":
@@ -3143,9 +3129,10 @@ func receive_hit(damage: int, attacker: Fighter, effect_type: String = "normal")
 	return_to_be_lift_stance_after_attack = false
 	_clear_airborne_skill_state()
 	var preserve_be_lift_prone_link: bool = effect_type in ["normal", "normal2"] and _is_be_lift_prone_state()
-	if not preserve_be_lift_prone_link:
-		_cancel_linked_combat_state()
-		_break_links()
+	if not preserve_prone_recovery_timer:
+		if not preserve_be_lift_prone_link:
+			_cancel_linked_combat_state()
+			_break_links()
 	var mitigated: int = _reduce_damage_for_state(damage)
 	last_damage_attack_name = attacker.current_attack_name if attacker != null else ""
 	match effect_type:
