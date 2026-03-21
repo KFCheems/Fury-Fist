@@ -135,10 +135,11 @@ func _spawn_fighters() -> void:
 		"mode": "human",
 		"prefix": "p1",
 	})
+	var training_dummy: bool = bool(session_data.get("training_dummy", false))
 	for role_id in session_data.get("cpu_role_ids", []):
 		roster.append({
 			"role_id": String(role_id),
-			"mode": "cpu",
+			"mode": "dummy" if training_dummy else "cpu",
 			"prefix": "",
 		})
 
@@ -160,6 +161,10 @@ func _spawn_fighters() -> void:
 			if other != fighter:
 				others.append(other)
 		fighter.set_opponents(others)
+		if fighter.control_mode == "dummy":
+			fighter.max_hp = 999999
+			fighter.hp = fighter.max_hp
+			fighter.hp_changed.emit(fighter.hp, fighter.max_hp)
 
 	var mid_x: float = stage_rect.position.x + stage_rect.size.x / 2.0
 	var base_y: float = stage_rect.position.y + stage_rect.size.y / 2.0

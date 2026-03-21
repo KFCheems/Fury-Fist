@@ -1,32 +1,32 @@
 [gd_scene format=3 uid="uid://d3tqfg0xmqyow"]
 
-[ext_resource type="Script" path="res://scripts/ui/app_controller.gd" id="1_3wkn5"]
+[ext_resource type="Script" uid="uid://c453b6xgfqpyp" path="res://scripts/ui/app_controller.gd" id="1_3wkn5"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0x3c2"]
 bg_color = Color(0.054902, 0.054902, 0.0823529, 0.92)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.937255, 0.760784, 0.215686, 0.7)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_l8r8n"]
 bg_color = Color(0.101961, 0.12549, 0.180392, 0.94)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.929412, 0.760784, 0.219608, 0.85)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
 
-[node name="Main" type="Control"]
+[node name="Main" type="Control" unique_id=644232566]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -35,7 +35,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_3wkn5")
 
-[node name="Background" type="TextureRect" parent="."]
+[node name="Background" type="TextureRect" parent="." unique_id=650787037]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -44,115 +44,112 @@ grow_horizontal = 2
 grow_vertical = 2
 stretch_mode = 1
 
-[node name="BattleHost" type="Node2D" parent="."]
-visible = false
+[node name="BattleHost" type="Node2D" parent="." unique_id=1677827339]
 
-[node name="MenuLayer" type="Node2D" parent="."]
+[node name="MenuLayer" type="Node2D" parent="." unique_id=1575545133]
 
-[node name="Logo" type="TextureRect" parent="MenuLayer"]
-position = Vector2(42, 42)
-size = Vector2(175, 128)
+[node name="Logo" type="TextureRect" parent="MenuLayer" unique_id=1381597753]
+offset_left = 42.0
+offset_top = 42.0
+offset_right = 217.0
+offset_bottom = 170.0
 expand_mode = 1
 stretch_mode = 5
 
-[node name="MainMenu" type="VBoxContainer" parent="MenuLayer"]
+[node name="MainMenu" type="VBoxContainer" parent="MenuLayer" unique_id=330958113]
 offset_left = 48.0
 offset_top = 210.0
 offset_right = 248.0
 offset_bottom = 470.0
 theme_override_constants/separation = 10
 
-[node name="SingleGame" type="Button" parent="MenuLayer/MainMenu"]
+[node name="SingleGame" type="Button" parent="MenuLayer/MainMenu" unique_id=201148563]
 custom_minimum_size = Vector2(180, 42)
+layout_mode = 2
 text = "Single Game"
 
-[node name="NetworkBattle" type="Button" parent="MenuLayer/MainMenu"]
+[node name="NetworkBattle" type="Button" parent="MenuLayer/MainMenu" unique_id=1936801868]
 custom_minimum_size = Vector2(180, 42)
+layout_mode = 2
 text = "Network Battle"
 
-[node name="Options" type="Button" parent="MenuLayer/MainMenu"]
+[node name="Options" type="Button" parent="MenuLayer/MainMenu" unique_id=61158007]
 custom_minimum_size = Vector2(180, 42)
+layout_mode = 2
 text = "Options"
 
-[node name="Help" type="Button" parent="MenuLayer/MainMenu"]
+[node name="Help" type="Button" parent="MenuLayer/MainMenu" unique_id=952498117]
 custom_minimum_size = Vector2(180, 42)
+layout_mode = 2
 text = "Help"
 
-[node name="Quit" type="Button" parent="MenuLayer/MainMenu"]
+[node name="Quit" type="Button" parent="MenuLayer/MainMenu" unique_id=884345248]
 custom_minimum_size = Vector2(180, 42)
+layout_mode = 2
 text = "Quit"
 
-[node name="SubmenuPanel" type="Panel" parent="MenuLayer"]
-visible = false
+[node name="SubmenuPanel" type="Panel" parent="MenuLayer" unique_id=911325038]
 offset_left = 274.0
 offset_top = 220.0
 offset_right = 506.0
-offset_bottom = 410.0
+offset_bottom = 444.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_0x3c2")
 
-[node name="Title" type="Label" parent="MenuLayer/SubmenuPanel"]
+[node name="Title" type="Label" parent="MenuLayer/SubmenuPanel" unique_id=109027493]
+layout_mode = 0
 offset_left = 16.0
 offset_top = 12.0
 offset_right = 210.0
 offset_bottom = 34.0
 text = "Single Game"
 
-[node name="Buttons" type="VBoxContainer" parent="MenuLayer/SubmenuPanel"]
+[node name="Buttons" type="VBoxContainer" parent="MenuLayer/SubmenuPanel" unique_id=808227695]
+layout_mode = 0
 offset_left = 16.0
 offset_top = 46.0
 offset_right = 216.0
 offset_bottom = 170.0
 theme_override_constants/separation = 8
 
-[node name="Mode2v2" type="Button" parent="MenuLayer/SubmenuPanel/Buttons"]
+[node name="Mode2v2" type="Button" parent="MenuLayer/SubmenuPanel/Buttons" unique_id=1665134620]
 custom_minimum_size = Vector2(180, 36)
+layout_mode = 2
 text = "2v2 Battle"
 
-[node name="Scuffle" type="Button" parent="MenuLayer/SubmenuPanel/Buttons"]
+[node name="Scuffle" type="Button" parent="MenuLayer/SubmenuPanel/Buttons" unique_id=2107785108]
 custom_minimum_size = Vector2(180, 36)
+layout_mode = 2
 text = "4-Player Scuffle"
 
-[node name="UnusedA" type="Button" parent="MenuLayer/SubmenuPanel/Buttons"]
-visible = false
+[node name="UnusedB" type="Button" parent="MenuLayer/SubmenuPanel/Buttons" unique_id=1903701003]
 custom_minimum_size = Vector2(180, 36)
+layout_mode = 2
 text = "-"
 
-[node name="UnusedB" type="Button" parent="MenuLayer/SubmenuPanel/Buttons"]
-visible = false
+[node name="Back" type="Button" parent="MenuLayer/SubmenuPanel/Buttons" unique_id=119933371]
 custom_minimum_size = Vector2(180, 36)
-text = "-"
-
-[node name="Back" type="Button" parent="MenuLayer/SubmenuPanel/Buttons"]
-custom_minimum_size = Vector2(180, 36)
+layout_mode = 2
 text = "Back"
 
-[node name="FrontWaveA" type="Sprite2D" parent="MenuLayer"]
+[node name="FrontWaveA" type="Sprite2D" parent="MenuLayer" unique_id=1483939914]
 position = Vector2(0, 515)
 centered = false
 
-[node name="FrontWaveB" type="Sprite2D" parent="MenuLayer"]
+[node name="FrontWaveB" type="Sprite2D" parent="MenuLayer" unique_id=751837223]
 position = Vector2(997, 515)
 centered = false
 
-[node name="BackWaveA" type="Sprite2D" parent="MenuLayer"]
+[node name="BackWaveA" type="Sprite2D" parent="MenuLayer" unique_id=2102803756]
 position = Vector2(0, 500)
 centered = false
 
-[node name="BackWaveB" type="Sprite2D" parent="MenuLayer"]
+[node name="BackWaveB" type="Sprite2D" parent="MenuLayer" unique_id=1439454571]
 position = Vector2(1009, 500)
 centered = false
 
-[node name="FooterLabel" type="Label" parent="MenuLayer"]
-offset_left = 0.0
-offset_top = 564.0
-offset_right = 800.0
-offset_bottom = 592.0
-horizontal_alignment = 1
-text = "Powered By LCUI"
+[node name="RoleSelectLayer" type="CanvasLayer" parent="." unique_id=678684332]
 
-[node name="RoleSelectLayer" type="CanvasLayer" parent="."]
-
-[node name="RoleSelect" type="Panel" parent="RoleSelectLayer"]
+[node name="RoleSelect" type="Panel" parent="RoleSelectLayer" unique_id=1597294508]
 visible = false
 offset_left = 160.0
 offset_top = 78.0
@@ -160,27 +157,29 @@ offset_right = 640.0
 offset_bottom = 522.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_l8r8n")
 
-[node name="Title" type="Label" parent="RoleSelectLayer/RoleSelect"]
+[node name="Title" type="Label" parent="RoleSelectLayer/RoleSelect" unique_id=2090766314]
+layout_mode = 0
 offset_left = 20.0
 offset_top = 16.0
 offset_right = 260.0
 offset_bottom = 40.0
 text = "Select Fighter"
 
-[node name="Info" type="Control" parent="RoleSelectLayer/RoleSelect"]
+[node name="Info" type="Control" parent="RoleSelectLayer/RoleSelect" unique_id=214275534]
+anchors_preset = 0
 offset_left = 18.0
 offset_top = 48.0
 offset_right = 460.0
 offset_bottom = 262.0
 
-[node name="PreviewBox" type="Panel" parent="RoleSelectLayer/RoleSelect/Info"]
-offset_left = 0.0
-offset_top = 0.0
+[node name="PreviewBox" type="Panel" parent="RoleSelectLayer/RoleSelect/Info" unique_id=1742751623]
+layout_mode = 0
 offset_right = 120.0
 offset_bottom = 150.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_0x3c2")
 
-[node name="Preview" type="TextureRect" parent="RoleSelectLayer/RoleSelect/Info/PreviewBox"]
+[node name="Preview" type="TextureRect" parent="RoleSelectLayer/RoleSelect/Info/PreviewBox" unique_id=520119867]
+layout_mode = 0
 offset_left = 10.0
 offset_top = 12.0
 offset_right = 110.0
@@ -188,86 +187,104 @@ offset_bottom = 132.0
 expand_mode = 1
 stretch_mode = 5
 
-[node name="RoleName" type="Label" parent="RoleSelectLayer/RoleSelect/Info"]
+[node name="RoleName" type="Label" parent="RoleSelectLayer/RoleSelect/Info" unique_id=102171306]
+layout_mode = 0
 offset_left = 132.0
 offset_top = 6.0
 offset_right = 320.0
 offset_bottom = 34.0
 text = "Role"
 
-[node name="StatsGrid" type="GridContainer" parent="RoleSelectLayer/RoleSelect/Info"]
+[node name="StatsGrid" type="GridContainer" parent="RoleSelectLayer/RoleSelect/Info" unique_id=423175339]
+layout_mode = 0
 offset_left = 132.0
 offset_top = 42.0
 offset_right = 430.0
 offset_bottom = 188.0
-columns = 2
 theme_override_constants/h_separation = 10
 theme_override_constants/v_separation = 6
+columns = 2
 
-[node name="HpLabel" type="Label" parent="RoleSelectLayer/RoleSelect/Info/StatsGrid"]
+[node name="HpLabel" type="Label" parent="RoleSelectLayer/RoleSelect/Info/StatsGrid" unique_id=1418412226]
+layout_mode = 2
 text = "HP"
 
-[node name="HpValue" type="Label" parent="RoleSelectLayer/RoleSelect/Info/StatsGrid"]
+[node name="HpValue" type="Label" parent="RoleSelectLayer/RoleSelect/Info/StatsGrid" unique_id=852877350]
+layout_mode = 2
 text = "0"
 
-[node name="PunchLabel" type="Label" parent="RoleSelectLayer/RoleSelect/Info/StatsGrid"]
+[node name="PunchLabel" type="Label" parent="RoleSelectLayer/RoleSelect/Info/StatsGrid" unique_id=1661032158]
+layout_mode = 2
 text = "Punch"
 
-[node name="PunchBar" type="ProgressBar" parent="RoleSelectLayer/RoleSelect/Info/StatsGrid"]
+[node name="PunchBar" type="ProgressBar" parent="RoleSelectLayer/RoleSelect/Info/StatsGrid" unique_id=1907936968]
 custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
 show_percentage = false
 
-[node name="KickLabel" type="Label" parent="RoleSelectLayer/RoleSelect/Info/StatsGrid"]
+[node name="KickLabel" type="Label" parent="RoleSelectLayer/RoleSelect/Info/StatsGrid" unique_id=213490519]
+layout_mode = 2
 text = "Kick"
 
-[node name="KickBar" type="ProgressBar" parent="RoleSelectLayer/RoleSelect/Info/StatsGrid"]
+[node name="KickBar" type="ProgressBar" parent="RoleSelectLayer/RoleSelect/Info/StatsGrid" unique_id=890025625]
 custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
 show_percentage = false
 
-[node name="DefenseLabel" type="Label" parent="RoleSelectLayer/RoleSelect/Info/StatsGrid"]
+[node name="DefenseLabel" type="Label" parent="RoleSelectLayer/RoleSelect/Info/StatsGrid" unique_id=1109334429]
+layout_mode = 2
 text = "Defense"
 
-[node name="DefenseBar" type="ProgressBar" parent="RoleSelectLayer/RoleSelect/Info/StatsGrid"]
+[node name="DefenseBar" type="ProgressBar" parent="RoleSelectLayer/RoleSelect/Info/StatsGrid" unique_id=1369664593]
 custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
 show_percentage = false
 
-[node name="ThrowLabel" type="Label" parent="RoleSelectLayer/RoleSelect/Info/StatsGrid"]
+[node name="ThrowLabel" type="Label" parent="RoleSelectLayer/RoleSelect/Info/StatsGrid" unique_id=1693035654]
+layout_mode = 2
 text = "Throw"
 
-[node name="ThrowBar" type="ProgressBar" parent="RoleSelectLayer/RoleSelect/Info/StatsGrid"]
+[node name="ThrowBar" type="ProgressBar" parent="RoleSelectLayer/RoleSelect/Info/StatsGrid" unique_id=1870509043]
 custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
 show_percentage = false
 
-[node name="SpeedLabel" type="Label" parent="RoleSelectLayer/RoleSelect/Info/StatsGrid"]
+[node name="SpeedLabel" type="Label" parent="RoleSelectLayer/RoleSelect/Info/StatsGrid" unique_id=1983522766]
+layout_mode = 2
 text = "Speed"
 
-[node name="SpeedBar" type="ProgressBar" parent="RoleSelectLayer/RoleSelect/Info/StatsGrid"]
+[node name="SpeedBar" type="ProgressBar" parent="RoleSelectLayer/RoleSelect/Info/StatsGrid" unique_id=1561698251]
 custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
 show_percentage = false
 
-[node name="Skills" type="Panel" parent="RoleSelectLayer/RoleSelect"]
+[node name="Skills" type="Panel" parent="RoleSelectLayer/RoleSelect" unique_id=347011930]
+layout_mode = 0
 offset_left = 18.0
 offset_top = 272.0
 offset_right = 462.0
 offset_bottom = 372.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_0x3c2")
 
-[node name="SkillTitle" type="Label" parent="RoleSelectLayer/RoleSelect/Skills"]
+[node name="SkillTitle" type="Label" parent="RoleSelectLayer/RoleSelect/Skills" unique_id=304899239]
+layout_mode = 0
 offset_left = 12.0
 offset_top = 10.0
 offset_right = 170.0
 offset_bottom = 30.0
 text = "Skills"
 
-[node name="SkillList" type="Label" parent="RoleSelectLayer/RoleSelect/Skills"]
+[node name="SkillList" type="Label" parent="RoleSelectLayer/RoleSelect/Skills" unique_id=2123610381]
+layout_mode = 0
 offset_left = 12.0
 offset_top = 34.0
 offset_right = 420.0
 offset_bottom = 90.0
-autowrap_mode = 2
 text = "-"
+autowrap_mode = 2
 
-[node name="Buttons" type="HBoxContainer" parent="RoleSelectLayer/RoleSelect"]
+[node name="Buttons" type="HBoxContainer" parent="RoleSelectLayer/RoleSelect" unique_id=2133493420]
+layout_mode = 0
 offset_left = 18.0
 offset_top = 388.0
 offset_right = 460.0
@@ -275,22 +292,27 @@ offset_bottom = 428.0
 theme_override_constants/separation = 8
 alignment = 1
 
-[node name="PrevButton" type="Button" parent="RoleSelectLayer/RoleSelect/Buttons"]
+[node name="PrevButton" type="Button" parent="RoleSelectLayer/RoleSelect/Buttons" unique_id=2045089548]
 custom_minimum_size = Vector2(96, 36)
+layout_mode = 2
 text = "Prev"
 
-[node name="NextButton" type="Button" parent="RoleSelectLayer/RoleSelect/Buttons"]
+[node name="NextButton" type="Button" parent="RoleSelectLayer/RoleSelect/Buttons" unique_id=992553079]
 custom_minimum_size = Vector2(96, 36)
+layout_mode = 2
 text = "Next"
 
-[node name="SelectButton" type="Button" parent="RoleSelectLayer/RoleSelect/Buttons"]
+[node name="SelectButton" type="Button" parent="RoleSelectLayer/RoleSelect/Buttons" unique_id=1672082365]
 custom_minimum_size = Vector2(96, 36)
+layout_mode = 2
 text = "Select"
 
-[node name="BackButton" type="Button" parent="RoleSelectLayer/RoleSelect/Buttons"]
+[node name="BackButton" type="Button" parent="RoleSelectLayer/RoleSelect/Buttons" unique_id=1970658701]
 custom_minimum_size = Vector2(96, 36)
+layout_mode = 2
 text = "Back"
 
-[node name="MessageDialog" type="AcceptDialog" parent="."]
+[node name="MessageDialog" type="AcceptDialog" parent="." unique_id=2029801228]
+oversampling_override = 1.0
 title = "Notice"
 size = Vector2i(360, 120)

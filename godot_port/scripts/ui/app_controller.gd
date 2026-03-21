@@ -53,25 +53,7 @@ Special:
   Esc - Exit battle
 """
 
-const ABOUT_TEXT: String = """Punch And Kick  v1.1.1
 
-A simple 2D fighting game.
-
-Original by Liu Chao (刘超)
-Godot 4 port by the community.
-
-Powered by Godot Engine and originally built with LCUI.
-
-Character sprites from Nekketsu Kakutou Densetsu.
-"""
-
-const LICENSE_TEXT: String = """License
-
-The original Punch And Kick game is licensed under GPLv2.
-This Godot port is licensed under the MIT License.
-
-See LICENSE for full details.
-"""
 
 @onready var tiled_background: TextureRect = $Background
 @onready var logo: TextureRect = $MenuLayer/Logo
@@ -79,7 +61,7 @@ See LICENSE for full details.
 @onready var submenu_panel: Panel = $MenuLayer/SubmenuPanel
 @onready var submenu_title: Label = $MenuLayer/SubmenuPanel/Title
 @onready var submenu_buttons: VBoxContainer = $MenuLayer/SubmenuPanel/Buttons
-@onready var footer_label: Label = $MenuLayer/FooterLabel
+
 @onready var front_wave_a: Sprite2D = $MenuLayer/FrontWaveA
 @onready var front_wave_b: Sprite2D = $MenuLayer/FrontWaveB
 @onready var back_wave_a: Sprite2D = $MenuLayer/BackWaveA
@@ -124,7 +106,6 @@ var _demo_battle: BattleScene = null
 func _ready() -> void:
 	_role_ids = GameData.get_role_ids()
 	tiled_background.texture = load("res://assets/extracted/main/background-image.png") as Texture2D
-	logo.texture = load("res://assets/extracted/main/main-logo.png") as Texture2D
 	front_wave_a.texture = load("res://assets/extracted/main/front-wave-img.png") as Texture2D
 	front_wave_b.texture = front_wave_a.texture
 	back_wave_a.texture = load("res://assets/extracted/main/back-wave-img.png") as Texture2D
@@ -132,7 +113,7 @@ func _ready() -> void:
 	_front_wave_width = front_wave_a.texture.get_width()
 	_back_wave_width = back_wave_a.texture.get_width()
 	_reset_waves()
-	footer_label.text = "Powered By LCUI"
+
 	role_select.visible = false
 	submenu_panel.visible = false
 	_setup_main_menu()
@@ -365,7 +346,12 @@ func _on_main_menu_pressed(action: String) -> void:
 			_current_submenu = "single"
 			submenu_title.text = "Single Game"
 			submenu_panel.visible = true
-			_set_submenu_buttons(true, true, false, false)
+			_set_submenu_buttons(true, true, true, false)
+			var training_btn: Button = _find_or_create_submenu_button("TrainingDummy", "Training Dummy")
+			training_btn.visible = true
+			var back_btn: Node = submenu_buttons.get_node_or_null("Back")
+			if back_btn != null:
+				submenu_buttons.move_child(training_btn, back_btn.get_index())
 			_activate_menu("submenu")
 		"NetworkBattle":
 			_show_message("Network battle is not implemented yet.")
@@ -383,6 +369,8 @@ func _on_submenu_pressed(action: String) -> void:
 			_show_message("2v2 mode was not implemented in the original build either.")
 		"Scuffle":
 			_show_role_select()
+		"TrainingDummy":
+			_show_role_select(true)
 		"KeyboardSettings":
 			_open_keyboard_settings()
 		"WindowToggle":
@@ -393,10 +381,6 @@ func _on_submenu_pressed(action: String) -> void:
 				DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 		"HowToPlay":
 			_show_info_window("How to Play", USAGE_TEXT)
-		"About":
-			_show_info_window("About", ABOUT_TEXT)
-		"License":
-			_show_info_window("License", LICENSE_TEXT)
 		"Back":
 			submenu_panel.visible = false
 			_current_submenu = ""
@@ -427,10 +411,6 @@ func _show_help_submenu() -> void:
 			child.visible = false
 	var btn_usage: Button = _find_or_create_submenu_button("HowToPlay", "How to Play")
 	btn_usage.visible = true
-	var btn_about: Button = _find_or_create_submenu_button("About", "About")
-	btn_about.visible = true
-	var btn_license: Button = _find_or_create_submenu_button("License", "License")
-	btn_license.visible = true
 	$MenuLayer/SubmenuPanel/Buttons/Back.visible = true
 	submenu_panel.visible = true
 	_activate_menu("submenu")
@@ -515,7 +495,10 @@ func _set_submenu_buttons(show_2v2: bool, show_scuffle: bool, show_placeholder_a
 	$MenuLayer/SubmenuPanel/Buttons/Back.visible = true
 
 
-func _show_role_select() -> void:
+var _pending_training_dummy: bool = false
+
+func _show_role_select(training_dummy: bool = false) -> void:
+	_pending_training_dummy = training_dummy
 	role_select.visible = true
 	submenu_panel.visible = false
 	_selected_role_index = 0
@@ -536,11 +519,13 @@ func _on_next_role() -> void:
 func _on_confirm_role() -> void:
 	role_select.visible = false
 	_active_menu = "none"
-	_start_battle(_role_ids[_selected_role_index])
+	_start_battle(_role_ids[_selected_role_index], _pending_training_dummy)
+	_pending_training_dummy = false
 
 
 func _on_cancel_role() -> void:
 	role_select.visible = false
+	_pending_training_dummy = false
 	submenu_panel.visible = true
 	_activate_menu("submenu")
 
@@ -588,19 +573,24 @@ func _advance_role_preview(delta: float) -> void:
 	_apply_preview_frame()
 
 
-func _start_battle(player_role_id: String) -> void:
+func _start_battle(player_role_id: String, training_dummy: bool = false) -> void:
 	_pause_demo_battle()
 	main_menu.visible = false
 	submenu_panel.visible = false
-	footer_label.visible = false
+
 	logo.visible = false
-	var cpu_roles: Array[String] = _pick_unique_cpu_roles(player_role_id, 3)
+	var cpu_roles: Array[String] = []
+	if training_dummy:
+		cpu_roles = [player_role_id]
+	else:
+		cpu_roles = _pick_unique_cpu_roles(player_role_id, 3)
 	_current_battle = BATTLE_SCENE.instantiate() as BattleScene
 	battle_host.add_child(_current_battle)
 	_current_battle.exit_requested.connect(_on_battle_exit_requested)
 	_current_battle.start_session({
 		"player_role_id": player_role_id,
 		"cpu_role_ids": cpu_roles,
+		"training_dummy": training_dummy,
 	})
 	$MenuLayer.visible = false
 
@@ -611,7 +601,7 @@ func _on_battle_exit_requested() -> void:
 		_current_battle = null
 	$MenuLayer.visible = true
 	main_menu.visible = true
-	footer_label.visible = true
+
 	logo.visible = true
 	submenu_panel.visible = false
 	role_select.visible = false
