@@ -66,6 +66,7 @@ const SHORT_REST_TIME: float = 2.0
 const LONG_REST_TIME: float = 3.0
 const WEAK_RUN_TIME: float = 2.5
 const ATTACK_CHAIN_REST_THRESHOLD: int = 4
+const SHADOW_TEXTURE: Texture2D = preload("res://assets/extracted/main/shadow.png")
 
 const BASE_SKILLS: Array[String] = [
 	"a_finalblow",
@@ -300,7 +301,7 @@ var ai_action: String = "observe"
 
 func _ready() -> void:
 	rng.randomize()
-	shadow.texture = load("res://assets/extracted/main/shadow.png") as Texture2D
+	shadow.texture = SHADOW_TEXTURE
 	shadow.position = Vector2(0.0, -4.0)
 	shadow.z_index = -1
 
@@ -485,8 +486,8 @@ func _update_ai() -> void:
 	var abs_dx: float = absf(dx)
 	var abs_dy: float = absf(dy)
 	var on_same_lane: bool = abs_dy <= 22.0
-	var attack_close: bool = abs_dx <= 92.0 and abs_dy <= 30.0
-	var sprint_close: bool = abs_dx <= 132.0 and abs_dy <= 30.0
+	var attack_close: bool = abs_dx <= 128.0 and abs_dy <= 30.0
+	var sprint_close: bool = abs_dx <= 175.0 and abs_dy <= 30.0
 
 	if current_state == "catch" and linked_fighter != null:
 		if _has_skill("hug_front_put") or _has_skill("elbow") or _has_skill("hug_jump") or _has_skill("judo") or _has_skill("spin_drill"):
@@ -563,7 +564,7 @@ func _update_ai() -> void:
 		else:
 			control_b_attack = true
 		_set_ai_horizontal(dx)
-		ai_timer = rng.randf_range(0.12, 0.24)
+		ai_timer = rng.randf_range(0.22, 0.40)
 		return
 
 	if sprint_close and on_same_lane and ai_timer <= 0.0:
@@ -582,7 +583,7 @@ func _update_ai() -> void:
 					ai_timer = 0.14
 			return
 
-	if abs_dx > 110.0:
+	if abs_dx > 140.0:
 		control_run = true
 		ai_action = "run_close"
 	else:
@@ -1646,8 +1647,6 @@ func _start_role_catch_skill(skill_name: String, _side: String, action_state: St
 		target.special_state_timer = 0.2
 		target._set_state("lying_hit", true)
 		target.velocity.x = float(facing) * 160.0
-	if target.hp <= 0:
-		target._handle_defeat(self)
 	_release_catch(false, false, false)
 
 
@@ -4031,6 +4030,8 @@ func _update_be_lift_recovery() -> void:
 		return
 	if linked_fighter == null:
 		be_lift_stand_timer = 0.0
+		if _is_be_lift_prone_state():
+			_start_stand()
 		return
 	if not _is_be_lift_state() or not _is_be_lift_prone_state():
 		be_lift_stand_timer = 0.0

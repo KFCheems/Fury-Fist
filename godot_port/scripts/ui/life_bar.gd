@@ -10,7 +10,7 @@ const BAR_COLORS: Array[Color] = [
 ]
 const SHADOW_DARKEN: float = 0.80
 const FLASH_FADE_SPEED: float = 8.0
-const SHADOW_WAIT_TICKS: int = 30
+const SHADOW_WAIT_TIME: float = 0.5
 const SHADOW_ACCEL: float = 1.0
 const BAR_HEIGHT: float = 14.0
 
@@ -20,7 +20,7 @@ var current_hp: int = 1000
 var shadow_hp: int = 1000
 var flash_alpha: float = 0.0
 var flash_hp_pos: float = 0.0
-var shadow_wait: int = 0
+var shadow_wait: float = 0.0
 var shadow_erase_speed: float = 1.0
 var _bar_width: float = 135.0
 
@@ -46,7 +46,7 @@ func setup(max_health: int, per_bar: int = 500) -> void:
 	current_hp = max_health
 	shadow_hp = max_health
 	flash_alpha = 0.0
-	shadow_wait = 0
+	shadow_wait = 0.0
 	shadow_erase_speed = 1.0
 	queue_redraw()
 
@@ -57,7 +57,7 @@ func set_health(new_hp: int) -> void:
 	if current_hp < old_hp:
 		flash_alpha = 1.0
 		flash_hp_pos = float(old_hp)
-		shadow_wait = SHADOW_WAIT_TICKS
+		shadow_wait = SHADOW_WAIT_TIME
 		shadow_erase_speed = 1.0
 	queue_redraw()
 
@@ -68,8 +68,8 @@ func _process(delta: float) -> void:
 		flash_alpha = maxf(flash_alpha - FLASH_FADE_SPEED * delta, 0.0)
 		changed = true
 	if shadow_hp > current_hp:
-		if shadow_wait > 0:
-			shadow_wait -= 1
+		if shadow_wait > 0.0:
+			shadow_wait = maxf(shadow_wait - delta, 0.0)
 		else:
 			shadow_erase_speed += SHADOW_ACCEL * delta * 60.0
 			shadow_hp = maxi(current_hp, shadow_hp - int(shadow_erase_speed))

@@ -253,20 +253,14 @@ func _start_demo_battle() -> void:
 
 func _pause_demo_battle() -> void:
 	if _demo_battle != null:
-		_demo_battle.set_process(false)
+		_demo_battle.process_mode = Node.PROCESS_MODE_DISABLED
 		_demo_battle.visible = false
 
 
 func _resume_demo_battle() -> void:
 	if _demo_battle != null:
-		_demo_battle.set_process(true)
+		_demo_battle.process_mode = Node.PROCESS_MODE_INHERIT
 		_demo_battle.visible = true
-
-
-func _free_demo_battle() -> void:
-	if _demo_battle != null:
-		_demo_battle.queue_free()
-		_demo_battle = null
 
 
 # --- Menu Keyboard Navigation ---
@@ -452,6 +446,8 @@ func _show_quit_confirm() -> void:
 	dialog.ok_button_text = "Yes"
 	dialog.cancel_button_text = "No"
 	dialog.confirmed.connect(func(): get_tree().quit())
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.close_requested.connect(dialog.queue_free)
 	add_child(dialog)
 	dialog.popup_centered()
 	_focus_accept_dialog(dialog)
@@ -462,6 +458,9 @@ func _show_info_window(title_text: String, body_text: String) -> void:
 	dialog.title = title_text
 	dialog.dialog_text = body_text
 	dialog.min_size = Vector2i(500, 400)
+	dialog.confirmed.connect(dialog.queue_free)
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.close_requested.connect(dialog.queue_free)
 	add_child(dialog)
 	dialog.popup_centered()
 	_focus_accept_dialog(dialog)
