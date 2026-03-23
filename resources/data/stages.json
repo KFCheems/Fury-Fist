@@ -1,0 +1,83 @@
+{
+  "stages": [
+	{
+	  "id": "default",
+	  "name": "Default Stage",
+	  "background": "assets/extracted/scenes/default.png",
+	  "size": [1280, 510],
+	  "land_origin": [20, 268],
+	  "land_size": [1240, 242]
+	},
+	{
+	  "id": "arena_1",
+	  "name": "Arena 1",
+	  "background": "assets/extracted/scenes/arena-1.png",
+	  "size": [992, 352],
+	  "land_origin": [16, 200],
+	  "land_size": [960, 140],
+	  "anim_frames": 1
+	},
+	{
+	  "id": "arena_2",
+	  "name": "Arena 2 - Electric",
+	  "background": "assets/extracted/scenes/arena-2.png",
+	  "size": [736, 352],
+	  "land_origin": [16, 200],
+	  "land_size": [704, 140],
+	  "anim_frames": 3,
+	  "anim_pattern": "assets/extracted/scenes/arena-2-frame-%d.png",
+	  "anim_interval": 0.28
+	},
+	{
+	  "id": "arena_3",
+	  "name": "Arena 3 - Conveyor",
+	  "background": "assets/extracted/scenes/arena-3.png",
+	  "size": [992, 352],
+	  "land_origin": [16, 200],
+	  "land_size": [960, 140],
+	  "anim_frames": 3,
+	  "anim_pattern": "assets/extracted/scenes/arena-3-frame-%d.png",
+	  "anim_interval": 0.52
+	},
+	{
+	  "id": "arena_4",
+	  "name": "Arena 4 - Mines",
+	  "background": "assets/extracted/scenes/arena-4.png",
+	  "size": [736, 352],
+	  "land_origin": [16, 200],
+	  "land_size": [704, 140],
+	  "anim_frames": 1
+	},
+	{
+	  "id": "arena_5",
+	  "name": "Arena 5",
+	  "background": "assets/extracted/scenes/arena-5.png",
+	  "size": [928, 352],
+	  "land_origin": [16, 200],
+	  "land_size": [896, 140],
+	  "anim_frames": 1
+	},
+	{
+	  "id": "arena_6",
+	  "name": "Arena 6 - Water",
+	  "background": "assets/extracted/scenes/arena-6.png",
+	  "size": [960, 352],
+	  "land_origin": [16, 200],
+	  "land_size": [928, 140],
+	  "anim_frames": 3,
+	  "anim_pattern": "assets/extracted/scenes/arena-6-frame-%d.png",
+	  "anim_interval": 0.28
+	},
+	{
+	  "id": "arena_7",
+	  "name": "Arena 7 - Bridge",
+	  "background": "assets/extracted/scenes/arena-7.png",
+	  "size": [864, 352],
+	  "land_origin": [16, 200],
+	  "land_size": [832, 140],
+	  "anim_frames": 16,
+	  "anim_pattern": "assets/extracted/scenes/arena-7-frame-%d.png",
+	  "anim_interval": 0.267
+	}
+  ]
+}
