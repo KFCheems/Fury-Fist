@@ -1,8 +1,6 @@
 extends Node2D
 class_name BattleScene
 
-const Localization = preload("res://scripts/i18n/localization.gd")
-
 signal exit_requested()
 
 const FIGHTER_SCENE: PackedScene = preload("res://scenes/battle/Fighter.tscn")
@@ -14,8 +12,8 @@ const DEMO_RESTART_DELAY: float = 0.6
 @onready var background: Sprite2D = $StageRoot/Background
 @onready var fighters_root: Node2D = $StageRoot/Fighters
 @onready var camera: Camera2D = $Camera2D
-@onready var info_label: Label = $HUD/Overlay/InfoLabel
-@onready var help_label: Label = $HUD/Overlay/HelpLabel
+@onready var info_label: Label = $HUD/Overlay/InfoBanner/InfoLabel
+@onready var help_label: Label = $HUD/Overlay/HelpBanner/HelpLabel
 @onready var name_labels: Array[Label] = [
 	$HUD/Panel/StatusRow1/Name,
 	$HUD/Panel/StatusRow2/Name,
@@ -59,16 +57,6 @@ var _result_sfx_player: AudioStreamPlayer = null
 var _mute_audio: bool = false
 var _loop_demo: bool = false
 var _demo_restart_timer: float = 0.0
-
-const STAGE_BGM_PATHS: Array[String] = [
-	"res://assets/audio/bgm/stage_1bgm.wav",
-	"res://assets/audio/bgm/stage02.wav",
-	"res://assets/audio/bgm/stage03.wav",
-	"res://assets/audio/bgm/stage04.wav",
-	"res://assets/audio/bgm/stage05.wav",
-	"res://assets/audio/bgm/stage06.wav",
-	"res://assets/audio/bgm/stage07.wav",
-]
 
 
 func _ready() -> void:
@@ -148,16 +136,16 @@ func _refresh_name_labels() -> void:
 			continue
 		hp_bars[i].visible = true
 		var fighter: Fighter = fighters[i]
-		name_labels[i].text = "%s%s" % [fighter.role_data.get("name", "Role"), _get_fighter_tag(fighter, i)]
+		name_labels[i].text = "%s%s" % [GameData.get_role_display_name(fighter.role_data), _get_fighter_tag(fighter, i)]
 		hp_bars[i].max_value = fighter.max_hp
 		hp_bars[i].value = fighter.hp
 		if battle_mode == "2v2":
 			if fighter.team_id == 0:
-				name_labels[i].add_theme_color_override("font_color", Color(0.4, 0.8, 1.0))
+				name_labels[i].add_theme_color_override("font_color", Color(0.4, 0.85, 1.0))
 			else:
-				name_labels[i].add_theme_color_override("font_color", Color(1.0, 0.5, 0.4))
+				name_labels[i].add_theme_color_override("font_color", Color(1.0, 0.6, 0.45))
 		else:
-			name_labels[i].remove_theme_color_override("font_color")
+			name_labels[i].add_theme_color_override("font_color", Color(0.96, 0.97, 1.0))
 		if i < avatars.size():
 			avatars[i].visible = true
 			var role_id: String = String(fighter.role_data.get("id", ""))
@@ -205,7 +193,7 @@ func _get_ffa_result_text() -> String:
 	if living.is_empty():
 		return _format_result_banner(Localization.text("battle.result.draw"))
 	var winner: Fighter = living[0]
-	var title: String = String(winner.role_data.get("name", "Winner"))
+	var title: String = GameData.get_role_display_name(winner.role_data)
 	if winner.control_mode == "cpu":
 		title += Localization.text("battle.tag.cpu")
 	else:
@@ -264,7 +252,7 @@ func _load_stage() -> void:
 		stage_id = _pick_random_stage()
 	stage_data = GameData.load_stage(stage_id)
 	if stage_data.is_empty():
-		stage_data = GameData.load_stage("default")
+		stage_data = GameData.load_stage("arena_1")
 	var size_values: Array = stage_data.get("size", [1280, 510])
 	var stage_size: Vector2 = Vector2(float(size_values[0]), float(size_values[1]))
 	var texture: Texture2D = load("res://%s" % stage_data.get("background", ""))
@@ -555,19 +543,19 @@ func _cleanup_dialog() -> void:
 func _pick_random_stage() -> String:
 	var all_stages: Array = GameData.get_stage_ids()
 	if all_stages.is_empty():
-		return "default"
+		return "arena_1"
 	return all_stages[randi() % all_stages.size()]
 
 
 func _start_bgm() -> void:
 	if _mute_audio:
 		return
-	if STAGE_BGM_PATHS.is_empty():
-		return
-	var path: String = STAGE_BGM_PATHS[randi() % STAGE_BGM_PATHS.size()]
+	var path: String = "res://%s" % String(stage_data.get("bgm", "assets/audio/bgm/stage01.ogg"))
 	var stream: AudioStream = load(path) as AudioStream
 	if stream == null:
 		return
+	if stream is AudioStreamOggVorbis:
+		(stream as AudioStreamOggVorbis).loop = true
 	_bgm_player.stream = stream
 	_bgm_player.play()
 

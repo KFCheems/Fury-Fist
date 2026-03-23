@@ -1,8 +1,6 @@
 extends RefCounted
 class_name GameData
 
-const Localization = preload("res://scripts/i18n/localization.gd")
-
 static var _cache: Dictionary = {}
 
 static var _role_name_fallbacks: Dictionary = {
@@ -105,7 +103,7 @@ static func load_roles() -> Dictionary:
 	return {"roles": normalized_roles}
 
 
-static func load_stage(stage_id: String = "default") -> Dictionary:
+static func load_stage(stage_id: String = "arena_1") -> Dictionary:
 	var stages: Dictionary = _load_json("res://resources/data/stages.json")
 	for stage in stages.get("stages", []):
 		if stage.get("id", "") == stage_id:

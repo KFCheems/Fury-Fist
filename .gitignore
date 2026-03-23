@@ -7,6 +7,7 @@ build/
 
 # Local tooling / editor metadata
 .claude/
+.worktrees/
 CLAUDE.md
 .vscode/
 .idea/

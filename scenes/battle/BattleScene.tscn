@@ -33,6 +33,30 @@ corner_radius_top_right = 5
 corner_radius_bottom_right = 5
 corner_radius_bottom_left = 5
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_info_banner"]
+bg_color = Color(0.0352941, 0.0509804, 0.0901961, 0.86)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.964706, 0.811765, 0.341176, 0.95)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_help_banner"]
+bg_color = Color(0.0196078, 0.027451, 0.0588235, 0.84)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.25098, 0.721569, 0.988235, 0.9)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
 [node name="BattleScene" type="Node2D" unique_id=1727988357]
 script = ExtResource("1_hn4p0")
 
@@ -162,19 +186,43 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="InfoLabel" type="Label" parent="HUD/Overlay" unique_id=1686598403]
+[node name="InfoBanner" type="Panel" parent="HUD/Overlay" unique_id=661704419]
+visible = false
 layout_mode = 0
-offset_top = 132.0
-offset_right = 800.0
-offset_bottom = 164.0
-text = "Battle"
-horizontal_alignment = 1
+offset_left = 180.0
+offset_top = 124.0
+offset_right = 620.0
+offset_bottom = 174.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_info_banner")
 
-[node name="HelpLabel" type="Label" parent="HUD/Overlay" unique_id=1746978671]
+[node name="InfoLabel" type="Label" parent="HUD/Overlay/InfoBanner" unique_id=1686598403]
 layout_mode = 0
 offset_left = 12.0
-offset_top = 560.0
-offset_right = 788.0
-offset_bottom = 592.0
+offset_top = 10.0
+offset_right = 428.0
+offset_bottom = 40.0
+theme_override_colors/font_color = Color(1, 0.972549, 0.847059, 1)
+theme_override_font_sizes/font_size = 24
+text = "Battle"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HelpBanner" type="Panel" parent="HUD/Overlay" unique_id=1301267062]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 552.0
+offset_right = 780.0
+offset_bottom = 596.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_help_banner")
+
+[node name="HelpLabel" type="Label" parent="HUD/Overlay/HelpBanner" unique_id=1746978671]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 8.0
+offset_right = 748.0
+offset_bottom = 34.0
+theme_override_colors/font_color = Color(0.94902, 0.980392, 1, 1)
+theme_override_font_sizes/font_size = 18
 text = "Controls"
 horizontal_alignment = 1
+vertical_alignment = 1

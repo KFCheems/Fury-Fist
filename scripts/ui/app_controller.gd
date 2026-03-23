@@ -1,7 +1,6 @@
 extends Control
 
 const BATTLE_SCENE: PackedScene = preload("res://scenes/battle/BattleScene.tscn")
-const Localization = preload("res://scripts/i18n/localization.gd")
 const UI_THEME: Theme = preload("res://resources/retro_arcade_theme.tres")
 
 const SPLASH_FADE_IN: float = 1.0
@@ -302,6 +301,15 @@ func _start_demo_battle() -> void:
 	battle_host.add_child(_demo_battle)
 	$BattleHost.visible = true
 	(_demo_battle.get_node("Camera2D") as Camera2D).enabled = false
+	var demo_hud: CanvasLayer = _demo_battle.get_node_or_null("HUD") as CanvasLayer
+	if demo_hud != null:
+		demo_hud.visible = false
+	var demo_overlay: CanvasItem = _demo_battle.get_node_or_null("HUD/Overlay") as CanvasItem
+	if demo_overlay != null:
+		demo_overlay.visible = false
+	var demo_panel: CanvasItem = _demo_battle.get_node_or_null("HUD/Panel") as CanvasItem
+	if demo_panel != null:
+		demo_panel.visible = false
 	# Run a muted looping CPU-vs-CPU battle behind the menu.
 	_demo_battle.start_session({
 		"player_role_id": "kunio",
@@ -310,6 +318,12 @@ func _start_demo_battle() -> void:
 		"mute_audio": true,
 		"loop_demo": true,
 	})
+	if demo_hud != null:
+		demo_hud.visible = false
+	if demo_overlay != null:
+		demo_overlay.visible = false
+	if demo_panel != null:
+		demo_panel.visible = false
 
 
 func _pause_demo_battle() -> void:
@@ -322,6 +336,9 @@ func _resume_demo_battle() -> void:
 	if _demo_battle != null:
 		_demo_battle.process_mode = Node.PROCESS_MODE_INHERIT
 		_demo_battle.visible = true
+		var demo_hud: CanvasLayer = _demo_battle.get_node_or_null("HUD") as CanvasLayer
+		if demo_hud != null:
+			demo_hud.visible = false
 
 
 func _start_menu_bgm() -> void:
@@ -612,12 +629,12 @@ func _show_quit_confirm() -> void:
 	dialog.dialog_text = Localization.text("menu.quit_confirm")
 	dialog.ok_button_text = Localization.text("menu.quit_yes")
 	dialog.cancel_button_text = Localization.text("menu.quit_no")
-	dialog.min_size = Vector2i(420, 160)
+	dialog.min_size = Vector2i(460, 180)
 	dialog.confirmed.connect(func(): get_tree().quit())
 	dialog.canceled.connect(dialog.queue_free)
 	dialog.close_requested.connect(dialog.queue_free)
 	add_child(dialog)
-	dialog.popup_centered()
+	dialog.popup_centered(Vector2i(460, 180))
 	_focus_accept_dialog(dialog)
 
 
@@ -627,12 +644,12 @@ func _show_info_window(title_text: String, body_text: String) -> void:
 	dialog.title = title_text
 	dialog.dialog_text = body_text
 	dialog.ok_button_text = Localization.text("dialog.ok")
-	dialog.min_size = Vector2i(560, 420)
+	dialog.min_size = Vector2i(660, 500)
 	dialog.confirmed.connect(dialog.queue_free)
 	dialog.canceled.connect(dialog.queue_free)
 	dialog.close_requested.connect(dialog.queue_free)
 	add_child(dialog)
-	dialog.popup_centered()
+	dialog.popup_centered(Vector2i(660, 500))
 	_focus_accept_dialog(dialog)
 
 
@@ -642,7 +659,7 @@ func _open_keyboard_settings() -> void:
 	win.theme = UI_THEME
 	win.set_script(kb_script)
 	add_child(win)
-	win.popup_centered()
+	win.popup_centered(Vector2i(520, 420))
 
 
 func _set_submenu_buttons(show_2v2: bool, show_scuffle: bool, show_placeholder_a: bool, show_placeholder_b: bool) -> void:

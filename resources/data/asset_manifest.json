@@ -63,16 +63,7 @@
 	},
 	"scenes": {
 	  "class_name": "graphics::senes",
-	  "items": [
-		{
-		  "name": "default",
-		  "size": [
-			1280,
-			510
-		  ],
-		  "path": "assets/extracted/scenes/default.png"
-		}
-	  ]
+	  "items": []
 	},
 	"font": {
 	  "class_name": "graphics::font",

@@ -2,7 +2,6 @@ extends Window
 
 signal closed()
 
-const Localization = preload("res://scripts/i18n/localization.gd")
 const GameConfigScript = preload("res://scripts/config/game_config.gd")
 const UI_THEME: Theme = preload("res://resources/retro_arcade_theme.tres")
 
@@ -33,7 +32,9 @@ var _ok_button: Button = null
 
 
 func _ready() -> void:
-	size = Vector2i(380, 340)
+	theme = UI_THEME
+	size = Vector2i(520, 420)
+	min_size = Vector2i(520, 420)
 	unresizable = true
 	close_requested.connect(_on_close)
 	_connect_language_signal()

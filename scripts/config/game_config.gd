@@ -1,7 +1,5 @@
 extends Node
 
-const Localization = preload("res://scripts/i18n/localization.gd")
-
 const CONFIG_PATH: String = "user://config.cfg"
 const DEFAULT_LANGUAGE: String = Localization.DEFAULT_LANGUAGE
 
