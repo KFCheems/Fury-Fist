@@ -240,6 +240,7 @@ const STATE_ACTION_MAP := {
 
 var control_mode: String = "human"
 var control_prefix: String = "p1"
+var ai_difficulty: String = "normal"
 var team_id: int = -1  # -1 = free-for-all, 0/1 = team
 var role_data: Dictionary = {}
 var actions: Dictionary = {}
@@ -257,6 +258,7 @@ var current_frame_index: int = 0
 var current_frame_elapsed: float = 0.0
 var current_frame_data: Dictionary = {}
 var current_attack_name: String = ""
+var _attack_sfx_hit_count: int = 0
 var pending_state_on_descend: String = ""
 var linked_fighter: Fighter = null
 var skill_target: Fighter = null
@@ -529,6 +531,19 @@ func _update_ai() -> void:
 	control_jump = false
 	control_defense = false
 
+	var aggression_scale: float = 1.0
+	var punish_scale: float = 1.0
+	var defense_scale: float = 1.0
+	match ai_difficulty:
+		"easy":
+			aggression_scale = 0.78
+			punish_scale = 0.74
+			defense_scale = 0.9
+		"hard":
+			aggression_scale = 1.22
+			punish_scale = 1.26
+			defense_scale = 1.1
+
 	var target: Fighter = _get_primary_target()
 	if target == null or is_defeated():
 		control_run = false
@@ -538,9 +553,14 @@ func _update_ai() -> void:
 	var dy: float = target.ground_position.y - ground_position.y
 	var abs_dx: float = absf(dx)
 	var abs_dy: float = absf(dy)
-	var on_same_lane: bool = abs_dy <= 22.0
-	var attack_close: bool = abs_dx <= 128.0 and abs_dy <= 30.0
-	var sprint_close: bool = abs_dx <= 175.0 and abs_dy <= 30.0
+	var lane_threshold: float = 24.0 - (3.0 * (defense_scale - 1.0))
+	var on_same_lane: bool = abs_dy <= lane_threshold
+	var attack_close: bool = abs_dx <= (128.0 * aggression_scale) and abs_dy <= 30.0
+	var walk_close: bool = abs_dx <= (156.0 * aggression_scale) and abs_dy <= 26.0
+	var sprint_close: bool = abs_dx <= (210.0 * aggression_scale) and abs_dy <= 30.0
+	var target_vulnerable: bool = target.current_state in ["rest", "lying", "lying_hit", "half_lying", "tummy", "tummy_hit"]
+	var target_is_resting: bool = target.current_state == "rest"
+	var should_space_out: bool = on_same_lane and abs_dx < (54.0 / aggression_scale) and not target_vulnerable
 
 	if current_state == "catch" and linked_fighter != null:
 		if _has_skill("hug_front_put") or _has_skill("elbow") or _has_skill("hug_jump") or _has_skill("judo") or _has_skill("spin_drill"):
@@ -563,32 +583,62 @@ func _update_ai() -> void:
 			control_b_attack = true
 		return
 
-	if target.current_state == "rest" and attack_close:
+	if target_vulnerable:
+		if abs_dx > (120.0 / punish_scale) or abs_dy > 16.0:
+			control_run = abs_dx > (96.0 / punish_scale)
+			_set_ai_horizontal(dx)
+			_set_ai_vertical(dy)
+			ai_action = "punish_close"
+			return
 		_set_ai_horizontal(dx)
-		return
-	if ["lying", "lying_hit", "rest"].has(target.current_state) and attack_close and ai_timer <= 0.0:
-		if rng.randf() > 0.55:
-			control_a_attack = true
-		else:
-			control_up_motion = true
+		if ai_timer <= 0.0:
+			if target_is_resting and _get_ground_target() != null:
+				if _has_skill("jump_tread"):
+					control_b_attack = true
+				elif _has_skill("jump_elbow") or _has_skill("mach_stomp"):
+					control_a_attack = true
+				elif _has_skill("a_finalblow") or _has_skill("b_finalblow"):
+					control_a_attack = true
+				else:
+					control_a_attack = true
+			elif ["lying", "lying_hit", "tummy", "tummy_hit", "half_lying"].has(target.current_state):
+				if _get_ground_target() != null and _has_skill("mach_stomp"):
+					control_a_attack = true
+				elif _get_ground_target() != null and _has_skill("jump_tread"):
+					control_b_attack = true
+				elif _get_ground_target() != null and _has_skill("jump_elbow"):
+					control_a_attack = true
+				elif _get_lift_target() != null:
+					control_a_attack = true
+				elif _get_ride_target() != null:
+					control_up_motion = true
+				else:
+					control_a_attack = true
+			ai_timer = rng.randf_range(0.08, 0.18) / punish_scale
+			ai_action = "ground_punish"
 		return
 
 	if current_state in ["sjump", "ssquat"]:
-		if _has_skill("jump_spinkick") and attack_close and rng.randf() > 0.7:
-			control_down_motion = true
-		elif attack_close:
-			if _has_skill("jump_mach_a_attack") and rng.randf() > 0.62:
-				control_a_attack = true
-			elif _has_skill("jump_mach_b_attack") and rng.randf() > 0.62:
+		_set_ai_horizontal(dx)
+		if on_same_lane and abs_dx <= 176.0:
+			if _has_skill("jump_spinkick") and attack_close and rng.randf() > 0.58:
+				control_down_motion = true
+			elif _has_skill("sprint_jump_b_attack"):
 				control_b_attack = true
-			elif rng.randf() > 0.5:
+			elif _has_skill("sprint_jump_a_attack"):
+				control_a_attack = true
+			elif _has_skill("jump_mach_a_attack") and rng.randf() > 0.35:
+				control_a_attack = true
+			elif _has_skill("jump_mach_b_attack") and rng.randf() > 0.35:
+				control_b_attack = true
+			elif rng.randf() > 0.45:
 				control_a_attack = true
 			else:
 				control_b_attack = true
 		return
 
 	if current_state == "jump_done" and attack_close:
-		if _has_skill("spinhit") and rng.randf() > 0.45:
+		if _has_skill("spinhit") and rng.randf() > 0.25:
 			control_a_attack = true
 		elif _has_skill("bombkick"):
 			control_b_attack = true
@@ -596,47 +646,67 @@ func _update_ai() -> void:
 		return
 
 	if velocity.z < -10.0 and attack_close:
-		if _has_skill("big_elbow") and rng.randf() > 0.6:
+		if _has_skill("big_elbow") and rng.randf() > 0.4:
 			control_a_attack = true
 			return
-		if _has_skill("guillotine") and rng.randf() > 0.6:
+		if _has_skill("guillotine") and rng.randf() > 0.4:
 			control_b_attack = true
 			return
 
-	if target.current_state in ["a_attack", "b_attack", "mach_a_attack", "mach_b_attack", "as_attack", "bs_attack"] and attack_close and rng.randf() > 0.72:
+	if target.current_state in ["a_attack", "b_attack", "mach_a_attack", "mach_b_attack", "as_attack", "bs_attack", "jump_elbow", "jump_stomp"] and attack_close and rng.randf() > (0.64 - (0.12 * defense_scale)):
 		control_defense = true
+		ai_action = "guard"
+		return
+
+	if should_space_out and ai_timer <= 0.0:
+		control_run = true
+		_set_ai_escape_direction(target, dx)
+		if not control_left_motion and not control_right_motion:
+			_set_ai_horizontal(-dx)
+		ai_action = "space_out"
 		return
 
 	if attack_close and ai_timer <= 0.0:
-		if _has_skill("mach_a_attack") and rng.randf() > 0.68:
+		if _has_skill("mach_a_attack") and rng.randf() > 0.52:
 			control_a_attack = true
-		elif _has_skill("mach_b_attack") and rng.randf() > 0.68:
+		elif _has_skill("mach_b_attack") and rng.randf() > 0.52:
 			control_b_attack = true
-		elif rng.randf() > 0.46:
+		elif rng.randf() > 0.44:
 			control_a_attack = true
 		else:
 			control_b_attack = true
 		_set_ai_horizontal(dx)
-		ai_timer = rng.randf_range(0.22, 0.40)
+		ai_timer = rng.randf_range(0.18, 0.32) / aggression_scale
+		ai_action = "close_attack"
 		return
 
-	if sprint_close and on_same_lane and ai_timer <= 0.0:
-		if abs_dx > 74.0:
-			control_run = true
-			_set_ai_horizontal(dx)
-			if rng.randf() > 0.78:
-				if _has_skill("sprint_jump_b_attack") and rng.randf() > 0.55:
-					control_jump = true
-					ai_timer = 0.12
-				elif rng.randf() > 0.5:
-					control_a_attack = true
-					ai_timer = 0.14
-				else:
-					control_b_attack = true
-					ai_timer = 0.14
-			return
+	if sprint_close and on_same_lane and ai_timer <= 0.0 and abs_dx > (88.0 / aggression_scale):
+		control_run = true
+		_set_ai_horizontal(dx)
+		if _has_skill("sprint_jump_b_attack") and rng.randf() > (0.58 - (0.1 * aggression_scale)):
+			control_jump = true
+			ai_timer = 0.12 / aggression_scale
+			ai_action = "sprint_jump"
+		elif rng.randf() > (0.5 - (0.08 * aggression_scale)):
+			control_b_attack = true
+			ai_timer = 0.12 / aggression_scale
+			ai_action = "sprint_b"
+		else:
+			control_a_attack = true
+			ai_timer = 0.12 / aggression_scale
+			ai_action = "sprint_a"
+		return
 
-	if abs_dx > 140.0:
+	if walk_close:
+		control_run = false
+		_set_ai_horizontal(dx)
+		_set_ai_vertical(dy)
+		ai_action = "walk_in"
+		if on_same_lane and abs_dx > (84.0 / aggression_scale) and abs_dx < (148.0 * aggression_scale) and rng.randf() > (0.88 - (0.08 * aggression_scale)):
+			control_jump = true
+		return
+
+	if abs_dx > (150.0 / aggression_scale):
 		control_run = true
 		ai_action = "run_close"
 	else:
@@ -645,11 +715,11 @@ func _update_ai() -> void:
 	_set_ai_horizontal(dx)
 	_set_ai_vertical(dy)
 
-	if _has_skill("bombkick") and landed_recent > 0.0 and rng.randf() > 0.75:
+	if _has_skill("bombkick") and landed_recent > 0.0 and rng.randf() > 0.62:
 		control_b_attack = true
-	elif _has_skill("spinhit") and landed_recent > 0.0 and rng.randf() > 0.75:
+	elif _has_skill("spinhit") and landed_recent > 0.0 and rng.randf() > 0.62:
 		control_a_attack = true
-	elif abs_dx > 84.0 and abs_dx < 150.0 and on_same_lane and rng.randf() > 0.9:
+	elif abs_dx > 96.0 and abs_dx < 164.0 and on_same_lane and rng.randf() > 0.78:
 		control_jump = true
 
 
@@ -659,6 +729,27 @@ func _set_ai_horizontal(dx: float) -> void:
 	if dx < -8.0:
 		control_left_motion = true
 	elif dx > 8.0:
+		control_right_motion = true
+
+
+func _set_ai_escape_direction(target: Fighter, dx: float) -> void:
+	control_left_motion = false
+	control_right_motion = false
+	if dx < -8.0:
+		control_right_motion = true
+		return
+	if dx > 8.0:
+		control_left_motion = true
+		return
+	if target != null and target.facing != 0:
+		if target.facing < 0:
+			control_right_motion = true
+		else:
+			control_left_motion = true
+		return
+	if facing < 0:
+		control_left_motion = true
+	else:
 		control_right_motion = true
 
 
@@ -673,8 +764,12 @@ func _set_ai_vertical(dy: float) -> void:
 
 func _update_facing() -> void:
 	var target: Fighter = _get_primary_target()
-	if control_mode == "cpu" and target != null and absf(target.ground_position.x - ground_position.x) > 8.0 and not lock_action:
-		facing = 1 if target.ground_position.x >= ground_position.x else -1
+	if control_mode == "cpu" and target != null and not lock_action:
+		var cpu_dx: float = target.ground_position.x - ground_position.x
+		if absf(cpu_dx) > 8.0:
+			facing = 1 if cpu_dx >= 0.0 else -1
+		elif absf(target.ground_position.y - ground_position.y) <= 18.0:
+			facing = -target.facing if target.facing != 0 else facing
 		return
 	if control_left_motion and not lock_action:
 		facing = -1
@@ -1214,6 +1309,7 @@ func _run_skill(skill_name: String) -> void:
 
 func _start_ground_attack(state_name: String, attack_name: String) -> void:
 	current_attack_name = attack_name
+	_attack_sfx_hit_count = 0
 	return_to_be_lift_stance_after_attack = current_state in ["be_lift_stance", "be_lift_squat"]
 	lock_action = true
 	lock_motion = true
@@ -1222,12 +1318,13 @@ func _start_ground_attack(state_name: String, attack_name: String) -> void:
 	_set_state(state_name, true)
 	if attack_name == "final_blow":
 		_play_sfx("final_blow")
-	else:
+	elif attack_name not in ["mach_a_attack", "mach_b_attack"]:
 		_play_sfx("attack")
 
 
 func _start_air_attack(state_name: String, attack_name: String) -> void:
 	current_attack_name = attack_name
+	_attack_sfx_hit_count = 0
 	lock_action = true
 	_set_state(state_name, true)
 	_play_sfx("attack")
@@ -1235,6 +1332,7 @@ func _start_air_attack(state_name: String, attack_name: String) -> void:
 
 func _start_sprint_attack(state_name: String, attack_name: String) -> void:
 	current_attack_name = attack_name
+	_attack_sfx_hit_count = 0
 	lock_action = true
 	lock_motion = true
 	velocity.y = 0.0
@@ -3136,6 +3234,9 @@ func _apply_frame() -> void:
 				mach_stomp_loops_left -= 1
 		if not skip_attack_frame:
 			hit_targets.clear()
+			if current_attack_name in ["mach_a_attack", "mach_b_attack"] and _attack_sfx_hit_count < 2:
+				_play_sfx("attack")
+				_attack_sfx_hit_count += 1
 	if not skip_attack_frame and (_frame_has_attack_box() or is_new_attack):
 		_try_attack()
 
@@ -3540,9 +3641,9 @@ func _get_ground_target() -> Fighter:
 	for target in _get_active_targets():
 		if target.linked_fighter != null:
 			continue
-		if absf(target.z_height - z_height) > 16.0:
+		if absf(target.z_height - z_height) > 18.0:
 			continue
-		if target.current_state in ["lying", "lying_hit", "tummy", "tummy_hit", "rest", "half_lying"] and ground_position.distance_to(target.ground_position) < 36.0:
+		if target.current_state in ["lying", "lying_hit", "tummy", "tummy_hit", "rest", "half_lying"] and ground_position.distance_to(target.ground_position) < 52.0:
 			return target
 	return null
 
@@ -3551,11 +3652,11 @@ func _get_lift_target() -> Fighter:
 	for target in _get_active_targets():
 		if target.linked_fighter != null:
 			continue
-		if absf(ground_position.x - target.ground_position.x) >= 15.0:
+		if absf(ground_position.x - target.ground_position.x) >= 22.0:
 			continue
-		if absf(ground_position.y - target.ground_position.y) > 6.0:
+		if absf(ground_position.y - target.ground_position.y) > 10.0:
 			continue
-		if absf(target.z_height - z_height) > 15.0:
+		if absf(target.z_height - z_height) > 18.0:
 			continue
 		if _is_liftable_state(target.current_state):
 			return target
@@ -3582,11 +3683,11 @@ func _get_ride_target() -> Fighter:
 	for target in _get_active_targets():
 		if target.linked_fighter != null:
 			continue
-		if absf(ground_position.x - target.ground_position.x) >= 15.0:
+		if absf(ground_position.x - target.ground_position.x) >= 22.0:
 			continue
-		if absf(ground_position.y - target.ground_position.y) > 6.0:
+		if absf(ground_position.y - target.ground_position.y) > 10.0:
 			continue
-		if absf(target.z_height - z_height) > 15.0:
+		if absf(target.z_height - z_height) > 18.0:
 			continue
 		if _is_rideable_state(target.current_state):
 			return target
@@ -3603,14 +3704,14 @@ func _get_rest_target_in_front() -> Fighter:
 			continue
 		if target.current_state != "rest":
 			continue
-		if target.z_height < z_height or target.z_height > z_height + 64.0:
+		if target.z_height < z_height or target.z_height > z_height + 72.0:
 			continue
 		var dx: float = target.ground_position.x - ground_position.x
-		if facing < 0 and (dx > -11.0 or dx < -16.0):
+		if facing < 0 and (dx > -8.0 or dx < -24.0):
 			continue
-		if facing > 0 and (dx < 11.0 or dx > 16.0):
+		if facing > 0 and (dx < 8.0 or dx > 24.0):
 			continue
-		if absf(target.ground_position.y - ground_position.y) > 6.0:
+		if absf(target.ground_position.y - ground_position.y) > 10.0:
 			continue
 		return target
 	return null

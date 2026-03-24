@@ -153,15 +153,28 @@ func _apply_layout() -> void:
 	_place_control(_slot_roots[3], Vector2(right_x, slot_height + slot_gap), Vector2(slot_width, slot_height))
 	_apply_slot_content_layout(scale, slot_height)
 
-	var center_width: float = maxf(viewport_size.x - ((slot_width + margin + (24.0 * scale)) * 2.0), 220.0 * scale)
+	var center_width: float = clampf(
+		viewport_size.x * (0.34 if _banner_is_result else 0.22),
+		(260.0 if _banner_is_result else 170.0) * scale,
+		(420.0 if _banner_is_result else 240.0) * scale
+	)
+	var center_height: float = clampf(
+		(72.0 if _banner_is_result else 52.0) * scale,
+		56.0 if _banner_is_result else 44.0,
+		90.0 if _banner_is_result else 62.0
+	)
 	_place_control(
 		center_core,
-		Vector2((viewport_size.x - center_width) * 0.5, 18.0 * scale),
-		Vector2(center_width, 84.0 * scale)
+		Vector2((viewport_size.x - center_width) * 0.5, (16.0 if _banner_is_result else 10.0) * scale),
+		Vector2(center_width, center_height)
 	)
 	_place_control(center_banner, Vector2.ZERO, center_core.size)
-	_place_control(center_label, Vector2(18.0 * scale, 10.0 * scale), Vector2(center_core.size.x - (36.0 * scale), center_core.size.y - (20.0 * scale)))
-	center_label.add_theme_font_size_override("font_size", int(roundf(clampf(24.0 * scale, 20.0, 30.0))))
+	_place_control(
+		center_label,
+		Vector2((18.0 if _banner_is_result else 12.0) * scale, (10.0 if _banner_is_result else 7.0) * scale),
+		Vector2(center_core.size.x - ((36.0 if _banner_is_result else 24.0) * scale), center_core.size.y - ((20.0 if _banner_is_result else 14.0) * scale))
+	)
+	center_label.add_theme_font_size_override("font_size", int(roundf(clampf((24.0 if _banner_is_result else 17.0) * scale, 16.0, 28.0))))
 
 	var help_height: float = clampf(36.0 * scale, 34.0, 48.0)
 	_place_control(help_strip, Vector2(20.0 * scale, viewport_size.y - help_height - (16.0 * scale)), Vector2(viewport_size.x - (40.0 * scale), help_height))

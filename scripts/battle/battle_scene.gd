@@ -45,8 +45,11 @@ var _bgm_player: AudioStreamPlayer = null
 var _result_sfx_player: AudioStreamPlayer = null
 var _mute_audio: bool = false
 var _loop_demo: bool = false
+var _menu_demo_camera: bool = false
 var _demo_restart_timer: float = 0.0
 var _last_viewport_size: Vector2 = Vector2.ZERO
+var _demo_base_zoom: float = 1.0
+var _demo_zoom: float = 1.0
 var _pause_menu_layer: CanvasLayer = null
 var _pause_menu_scrim: ColorRect = null
 var _pause_menu_panel: Panel = null
@@ -88,10 +91,14 @@ func start_session(session: Dictionary) -> void:
 		_pause_menu_layer.visible = false
 	_mute_audio = bool(session.get("mute_audio", false))
 	_loop_demo = bool(session.get("loop_demo", false))
+	_menu_demo_camera = bool(session.get("menu_demo_camera", false))
 	_demo_restart_timer = 0.0
 	_shake_amount = 0.0
 	_shake_offset = Vector2.ZERO
+	_demo_base_zoom = 1.0
+	_demo_zoom = 1.0
 	$StageRoot.position = Vector2.ZERO
+	$StageRoot.scale = Vector2.ONE
 	camera.offset = Vector2.ZERO
 	_stop_audio()
 	for child in fighters_root.get_children():
@@ -102,7 +109,10 @@ func start_session(session: Dictionary) -> void:
 	_spawn_fighters()
 	_configure_ui()
 	_start_bgm()
-	if camera.enabled:
+	if _menu_demo_camera:
+		camera.enabled = false
+		_apply_embedded_demo_camera()
+	elif camera.enabled:
 		camera.make_current()
 
 
@@ -434,6 +444,14 @@ func _fit_camera_to_stage() -> void:
 		return
 	var fit_zoom: float = (viewport_size.y / _stage_size.y) * CAMERA_STAGE_FIT_OVERSCAN
 	fit_zoom = clampf(fit_zoom, 1.12, 1.55)
+	_demo_base_zoom = fit_zoom
+	if _menu_demo_camera:
+		if _demo_zoom <= 0.0:
+			_demo_zoom = fit_zoom
+		_demo_zoom = clampf(_demo_zoom, fit_zoom * 0.78, fit_zoom * 1.22)
+		camera.zoom = Vector2(_demo_zoom, _demo_zoom)
+		_apply_embedded_demo_camera()
+		return
 	camera.zoom = Vector2(fit_zoom, fit_zoom)
 
 
@@ -454,9 +472,22 @@ func _process(delta: float) -> void:
 	if fighters.size() >= 2:
 		_update_camera()
 		_check_battle_state()
+	elif _menu_demo_camera:
+		_apply_embedded_demo_camera()
 	_update_shake(delta)
 	_update_hit_flash(delta)
 	_update_bg_anim(delta)
+
+
+func _apply_embedded_demo_camera() -> void:
+	if not _menu_demo_camera or _stage_size == Vector2.ZERO:
+		return
+	var viewport_size: Vector2 = get_viewport_rect().size
+	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
+		return
+	var zoom_value: float = maxf(_demo_zoom, 0.001)
+	$StageRoot.scale = Vector2.ONE * zoom_value
+	$StageRoot.position = (viewport_size * 0.5) - (_camera_base * zoom_value) + _shake_offset
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -524,6 +555,7 @@ func _spawn_fighters() -> void:
 	var training_dummy: bool = bool(session_data.get("training_dummy", false))
 	var player_mode: String = String(session_data.get("player_mode", "human"))
 	var player_prefix: String = "p1" if player_mode == "human" else ""
+	var ai_difficulty: String = String(session_data.get("ai_difficulty", "normal"))
 
 	if battle_mode == "2v2":
 		# Team 0: player + partner, Team 1: two enemies
@@ -557,6 +589,7 @@ func _spawn_fighters() -> void:
 		var fighter: Fighter = FIGHTER_SCENE.instantiate() as Fighter
 		fighters_root.add_child(fighter)
 		fighter.setup(GameData.load_role(entry["role_id"]), stage_rect, entry["mode"], entry["prefix"])
+		fighter.ai_difficulty = ai_difficulty if String(entry["mode"]) == "cpu" else "normal"
 		fighter.team_id = int(entry["team"])
 		fighter.hp_changed.connect(_on_fighter_hp_changed.bind(fighter))
 		fighter.defeated.connect(_on_fighter_defeated.bind(fighter))
@@ -690,6 +723,12 @@ func _update_camera() -> void:
 		min_alive_x = minf(min_alive_x, x)
 		max_alive_x = maxf(max_alive_x, x)
 	var target_x: float = (min_alive_x + max_alive_x) / 2.0
+	var follow_speed: float = 1.0 - exp(-5.0 * delta)
+	if _menu_demo_camera:
+		var spread: float = max_alive_x - min_alive_x
+		var target_zoom: float = clampf(_demo_base_zoom * (1.34 - (spread / 540.0)), _demo_base_zoom * 0.82, _demo_base_zoom * 1.18)
+		_demo_zoom = lerpf(_demo_zoom, target_zoom, 1.0 - exp(-3.6 * delta))
+		camera.zoom = Vector2(_demo_zoom, _demo_zoom)
 	var viewport_size: Vector2 = get_viewport_rect().size
 	var half_vp: float = viewport_size.x * 0.5 / maxf(camera.zoom.x, 0.001)
 	var camera_min_x: float = maxf(half_vp, stage_rect.position.x + half_vp)
@@ -698,7 +737,6 @@ func _update_camera() -> void:
 		stage_rect.position.x + stage_rect.size.x - half_vp
 	)
 	var desired_x: float = clampf(target_x, camera_min_x, maxf(camera_max_x, camera_min_x))
-	var follow_speed: float = 1.0 - exp(-5.0 * delta)
 	_camera_base.x = lerpf(_camera_base.x, desired_x, follow_speed)
 	camera.position = _camera_base
 	camera.offset = _shake_offset
@@ -708,6 +746,8 @@ func _update_camera() -> void:
 	for fighter in fighters:
 		if not fighter.is_defeated():
 			fighter.ground_position.x = clampf(fighter.ground_position.x, cam_left, cam_right)
+	if _menu_demo_camera:
+		_apply_embedded_demo_camera()
 
 
 func _update_shake(delta: float) -> void:
@@ -715,6 +755,8 @@ func _update_shake(delta: float) -> void:
 		_shake_amount = 0.0
 		_shake_offset = Vector2.ZERO
 		camera.offset = Vector2.ZERO
+		if _menu_demo_camera:
+			_apply_embedded_demo_camera()
 		return
 	_shake_amount = move_toward(_shake_amount, 0.0, SHAKE_DECAY * delta)
 	_shake_offset = Vector2(
@@ -722,6 +764,8 @@ func _update_shake(delta: float) -> void:
 		randf_range(-_shake_amount, _shake_amount)
 	)
 	camera.offset = _shake_offset
+	if _menu_demo_camera:
+		_apply_embedded_demo_camera()
 
 
 func _update_hit_flash(delta: float) -> void:

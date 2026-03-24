@@ -18,6 +18,7 @@ signal language_changed(locale: String)
 
 var windowed: bool = true
 var language: String = DEFAULT_LANGUAGE
+var ai_difficulty: String = "normal"
 var key_bindings: Dictionary = {}
 
 
@@ -37,6 +38,7 @@ func load_config() -> void:
 		return
 	windowed = bool(config.get_value("display", "windowed", true))
 	language = Localization.normalize_locale(String(config.get_value("general", "language", DEFAULT_LANGUAGE)))
+	ai_difficulty = String(config.get_value("general", "ai_difficulty", "normal"))
 	for action_name in DEFAULT_KEYS.keys():
 		var key_code: int = config.get_value("keys", action_name, int(DEFAULT_KEYS[action_name]))
 		key_bindings[action_name] = key_code
@@ -46,6 +48,7 @@ func save_config() -> void:
 	var config: ConfigFile = ConfigFile.new()
 	config.set_value("display", "windowed", windowed)
 	config.set_value("general", "language", language)
+	config.set_value("general", "ai_difficulty", ai_difficulty)
 	for action_name in key_bindings.keys():
 		config.set_value("keys", action_name, int(key_bindings[action_name]))
 	config.save(CONFIG_PATH)
@@ -60,6 +63,22 @@ func set_language(locale: String) -> void:
 
 func toggle_language() -> void:
 	set_language(Localization.get_next_locale(language))
+
+
+func set_ai_difficulty(value: String) -> void:
+	var allowed: Array[String] = ["easy", "normal", "hard"]
+	ai_difficulty = value if allowed.has(value) else "normal"
+	save_config()
+
+
+func cycle_ai_difficulty() -> void:
+	match ai_difficulty:
+		"easy":
+			set_ai_difficulty("normal")
+		"normal":
+			set_ai_difficulty("hard")
+		_:
+			set_ai_difficulty("easy")
 
 
 func set_windowed(is_windowed: bool) -> void:

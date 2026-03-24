@@ -123,6 +123,10 @@ func _ready() -> void:
 	back_wave_b.texture = back_wave_a.texture
 	_front_wave_width = float(front_wave_a.texture.get_width()) if front_wave_a.texture != null else 1.0
 	_back_wave_width = float(back_wave_a.texture.get_width()) if back_wave_a.texture != null else 1.0
+	front_wave_a.modulate = Color(1.0, 1.0, 1.0, 0.42)
+	front_wave_b.modulate = Color(1.0, 1.0, 1.0, 0.42)
+	back_wave_a.modulate = Color(1.0, 1.0, 1.0, 0.24)
+	back_wave_b.modulate = Color(1.0, 1.0, 1.0, 0.24)
 	_reset_waves()
 	_primary_logo_texture = _load_primary_logo()
 	logo.texture = _primary_logo_texture
@@ -342,7 +346,6 @@ func _start_demo_battle() -> void:
 	_demo_battle.modulate = Color(0.5, 0.5, 0.5, 0.4)
 	battle_host.add_child(_demo_battle)
 	$BattleHost.visible = true
-	(_demo_battle.get_node("Camera2D") as Camera2D).enabled = false
 	var demo_hud: CanvasLayer = _demo_battle.get_node_or_null("HUD") as CanvasLayer
 	if demo_hud != null:
 		demo_hud.visible = false
@@ -353,12 +356,18 @@ func _start_demo_battle() -> void:
 	if demo_panel != null:
 		demo_panel.visible = false
 	# Run a muted looping CPU-vs-CPU battle behind the menu.
+	var config: Node = get_node_or_null("/root/GameConfig")
+	var ai_difficulty: String = "normal"
+	if config != null:
+		ai_difficulty = String(config.get("ai_difficulty"))
 	_demo_battle.start_session({
 		"player_role_id": "kunio",
 		"player_mode": "cpu",
 		"cpu_role_ids": ["riki"],
 		"mute_audio": true,
 		"loop_demo": true,
+		"menu_demo_camera": true,
+		"ai_difficulty": ai_difficulty,
 	})
 	if demo_hud != null:
 		demo_hud.visible = false
@@ -467,16 +476,17 @@ func _apply_menu_layout() -> void:
 		0.85,
 		1.5
 	)
-	var gutter: float = roundf(30.0 * scale)
-	var gap: float = roundf((20.0 if compact else 30.0) * scale)
-	var top_margin: float = roundf(24.0 * scale)
+	var gutter: float = roundf((24.0 if compact else 44.0) * scale)
+	var gap: float = roundf((18.0 if compact else 42.0) * scale)
+	var top_margin: float = roundf((22.0 if compact else 28.0) * scale)
 	var bottom_margin: float = roundf(34.0 * scale)
 
+	var left_column_x: float = gutter if compact else roundf(clampf(viewport_size.x * 0.08, gutter, 120.0 * scale))
 	var logo_size: Vector2 = Vector2(
-		clampf(viewport_size.x * (0.38 if compact else 0.33), 300.0 * scale, 430.0 * scale),
-		clampf(viewport_size.y * (0.24 if compact else 0.21), 148.0 * scale, 196.0 * scale)
+		clampf(viewport_size.x * (0.4 if compact else 0.36), 300.0 * scale, 470.0 * scale),
+		clampf(viewport_size.y * (0.23 if compact else 0.22), 148.0 * scale, 210.0 * scale)
 	)
-	_place_control(logo_stack, Vector2(gutter, top_margin), logo_size)
+	_place_control(logo_stack, Vector2(left_column_x, top_margin), logo_size)
 	_place_control(
 		logo_slash_top,
 		Vector2(logo_size.x * 0.03, logo_size.y * 0.05),
@@ -494,15 +504,15 @@ func _apply_menu_layout() -> void:
 	)
 
 	var ticket_position: Vector2 = Vector2(
-		gutter,
-		logo_stack.position.y + logo_stack.size.y - (6.0 * scale)
+		left_column_x,
+		logo_stack.position.y + logo_stack.size.y - (2.0 * scale)
 	)
 	var ticket_size: Vector2 = Vector2(
-		clampf(viewport_size.x * (0.36 if compact else 0.31), 280.0 * scale, 370.0 * scale),
+		clampf(viewport_size.x * (0.38 if compact else 0.34), 292.0 * scale, 408.0 * scale),
 		clampf(
-			viewport_size.y - ticket_position.y - bottom_margin - (18.0 * scale),
-			352.0 * scale,
-			430.0 * scale
+			viewport_size.y - ticket_position.y - bottom_margin - (14.0 * scale),
+			348.0 * scale,
+			440.0 * scale
 		)
 	)
 	_place_control(menu_ticket, ticket_position, ticket_size)
@@ -517,30 +527,30 @@ func _apply_menu_layout() -> void:
 		Vector2(ticket_size.x * 0.72, maxf(4.0 * scale, 4.0))
 	)
 
-	var menu_margin: float = clampf(ticket_size.x * 0.08, 22.0 * scale, 34.0 * scale)
-	var menu_top: float = clampf(ticket_size.y * 0.18, 78.0 * scale, 104.0 * scale)
+	var menu_margin: float = clampf(ticket_size.x * 0.07, 20.0 * scale, 30.0 * scale)
+	var menu_top: float = clampf(ticket_size.y * 0.15, 68.0 * scale, 92.0 * scale)
 	_place_control(
 		main_menu,
 		Vector2(menu_margin, menu_top),
-		Vector2(ticket_size.x - (menu_margin * 2.0), ticket_size.y - menu_top - (24.0 * scale))
+		Vector2(ticket_size.x - (menu_margin * 2.0), ticket_size.y - menu_top - (22.0 * scale))
 	)
-	main_menu.add_theme_constant_override("separation", int(roundf(clampf(14.0 * scale, 12.0, 18.0))))
+	main_menu.add_theme_constant_override("separation", int(roundf(clampf(13.0 * scale, 11.0, 17.0))))
 
 	if hero_poster != null:
 		hero_poster.visible = false
 	_place_control(hero_poster, Vector2.ZERO, Vector2.ZERO)
 
 	var submenu_size: Vector2 = Vector2(
-		clampf(ticket_size.x * 0.98, 252.0 * scale, 320.0 * scale),
-		clampf(ticket_size.y - (20.0 * scale), 250.0 * scale, 330.0 * scale)
+		clampf(ticket_size.x * (0.94 if compact else 0.9), 246.0 * scale, 312.0 * scale),
+		clampf(ticket_size.y - (28.0 * scale), 246.0 * scale, 324.0 * scale)
 	)
-	var submenu_x: float = minf(
-		menu_ticket.position.x + menu_ticket.size.x + (gap * 0.35),
-		viewport_size.x - submenu_size.x - gutter
-	)
+	var submenu_x: float = menu_ticket.position.x + menu_ticket.size.x + gap
+	if not compact:
+		submenu_x = maxf(submenu_x, viewport_size.x * 0.6 - (submenu_size.x * 0.5))
+	submenu_x = minf(submenu_x, viewport_size.x - submenu_size.x - gutter)
 	_place_control(
 		submenu_panel,
-		Vector2(submenu_x, menu_ticket.position.y + (8.0 * scale)),
+		Vector2(submenu_x, menu_ticket.position.y + (10.0 * scale)),
 		submenu_size
 	)
 	_place_control(
@@ -569,16 +579,16 @@ func _place_control(node: Control, position: Vector2, size: Vector2) -> void:
 
 func _update_menu_button_sizes(scale: float) -> void:
 	var main_button_size: Vector2 = Vector2(
-		maxf(main_menu.size.x, 200.0 * scale),
-		roundf(clampf(48.0 * scale, 44.0, 58.0))
+		maxf(main_menu.size.x, 212.0 * scale),
+		roundf(clampf(46.0 * scale, 42.0, 54.0))
 	)
 	for child in main_menu.get_children():
 		if child is Button:
 			(child as Button).custom_minimum_size = main_button_size
 
 	var submenu_button_size: Vector2 = Vector2(
-		maxf(submenu_buttons.size.x, 192.0 * scale),
-		roundf(clampf(42.0 * scale, 40.0, 52.0))
+		maxf(submenu_buttons.size.x, 188.0 * scale),
+		roundf(clampf(40.0 * scale, 38.0, 48.0))
 	)
 	for child in submenu_buttons.get_children():
 		if child is Button:
@@ -992,6 +1002,11 @@ func _on_submenu_pressed(action: String) -> void:
 			else:
 				Localization.set_locale(Localization.get_next_locale(TranslationServer.get_locale()))
 				_refresh_localized_text()
+		"AiDifficultyToggle":
+			var config: Node = get_node_or_null("/root/GameConfig")
+			if config != null and config.has_method("cycle_ai_difficulty"):
+				config.call("cycle_ai_difficulty")
+			_refresh_localized_text()
 		"HowToPlay":
 			_show_info_window(Localization.text("help.title"), Localization.text("help.body"))
 		"Back":
@@ -1049,6 +1064,8 @@ func _apply_options_submenu() -> void:
 	btn_window.visible = true
 	var btn_language: Button = _find_or_create_submenu_button("LanguageToggle", _get_language_toggle_text())
 	btn_language.visible = true
+	var btn_ai: Button = _find_or_create_submenu_button("AiDifficultyToggle", _get_ai_difficulty_toggle_text())
+	btn_ai.visible = true
 	var back_btn: Button = submenu_buttons.get_node_or_null("Back") as Button
 	if back_btn != null:
 		back_btn.visible = true
@@ -1117,6 +1134,17 @@ func _get_language_toggle_text() -> String:
 	return Localization.text(
 		"menu.language_toggle",
 		[Localization.get_locale_display_name(current_locale)]
+	)
+
+
+func _get_ai_difficulty_toggle_text() -> String:
+	var config: Node = get_node_or_null("/root/GameConfig")
+	var current_difficulty: String = "normal"
+	if config != null:
+		current_difficulty = String(config.get("ai_difficulty"))
+	return Localization.text(
+		"menu.ai_difficulty_toggle",
+		[Localization.text("ai.difficulty.%s" % current_difficulty)]
 	)
 
 
@@ -1331,10 +1359,15 @@ func _start_battle(player_role_id: String, training_dummy: bool = false) -> void
 	_current_battle = BATTLE_SCENE.instantiate() as BattleScene
 	battle_host.add_child(_current_battle)
 	_current_battle.exit_requested.connect(_on_battle_exit_requested)
+	var config: Node = get_node_or_null("/root/GameConfig")
+	var ai_difficulty: String = "normal"
+	if config != null:
+		ai_difficulty = String(config.get("ai_difficulty"))
 	_current_battle.start_session({
 		"player_role_id": player_role_id,
 		"cpu_role_ids": cpu_roles,
 		"training_dummy": training_dummy,
+		"ai_difficulty": ai_difficulty,
 	})
 	_set_menu_overlay_visible(false)
 
@@ -1356,11 +1389,16 @@ func _start_battle_2v2(player_role_id: String) -> void:
 	_current_battle = BATTLE_SCENE.instantiate() as BattleScene
 	battle_host.add_child(_current_battle)
 	_current_battle.exit_requested.connect(_on_battle_exit_requested)
+	var config: Node = get_node_or_null("/root/GameConfig")
+	var ai_difficulty: String = "normal"
+	if config != null:
+		ai_difficulty = String(config.get("ai_difficulty"))
 	_current_battle.start_session({
 		"mode": "2v2",
 		"player_role_id": player_role_id,
 		"partner_role_id": partner_id,
 		"enemy_role_ids": enemy_ids,
+		"ai_difficulty": ai_difficulty,
 	})
 	_set_menu_overlay_visible(false)
 
@@ -1398,8 +1436,8 @@ func _pick_unique_cpu_roles(player_role_id: String, amount: int) -> Array[String
 
 
 func _animate_waves(delta: float) -> void:
-	var front_speed: float = 48.0 * delta
-	var back_speed: float = 18.0 * delta
+	var front_speed: float = 30.0 * delta
+	var back_speed: float = 11.0 * delta
 	front_wave_a.position.x -= front_speed
 	front_wave_b.position.x -= front_speed
 	back_wave_a.position.x -= back_speed
@@ -1415,10 +1453,15 @@ func _animate_waves(delta: float) -> void:
 
 
 func _reset_waves() -> void:
-	front_wave_a.position = Vector2(0.0, 515.0)
-	front_wave_b.position = Vector2(_front_wave_width, 515.0)
-	back_wave_a.position = Vector2(0.0, 500.0)
-	back_wave_b.position = Vector2(_back_wave_width, 500.0)
+	var viewport_size: Vector2 = get_viewport_rect().size
+	var front_texture_height: float = float(front_wave_a.texture.get_height()) if front_wave_a.texture != null else 0.0
+	var back_texture_height: float = float(back_wave_a.texture.get_height()) if back_wave_a.texture != null else 0.0
+	var front_y: float = maxf(viewport_size.y - front_texture_height, 0.0)
+	var back_y: float = maxf(viewport_size.y - back_texture_height - (14.0 * _get_layout_scale()), 0.0)
+	front_wave_a.position = Vector2(0.0, front_y)
+	front_wave_b.position = Vector2(_front_wave_width, front_y)
+	back_wave_a.position = Vector2(0.0, back_y)
+	back_wave_b.position = Vector2(_back_wave_width, back_y)
 
 
 func _show_message(text: String) -> void:

@@ -58,10 +58,12 @@
    使用 **Godot 4.6** 打开本项目。
 2. Run the main scene: `scenes/Main.tscn`
    运行主场景：`scenes/Main.tscn`
-3. Default window size: `800x600`
-   默认窗口大小：`800x600`
+3. Default window size: `1280x720`
+   默认窗口大小：`1280x720`
 4. Stretch mode: `canvas_items`
    拉伸模式：`canvas_items`
+5. Prebuilt exported binaries are not committed to this repository; export a local build if you need a standalone package.
+   本仓库不提交预构建运行包；如需独立可执行版本，请在本地自行导出。
 
 ## Controls / 操作说明
 
@@ -116,13 +118,17 @@
 
 ## Asset Notes / 资源说明
 
-This repository is intended to be **playable as-is**.
+This repository is intended to be **playable as a Godot project out of the box**.
 
-本仓库以 **开箱即玩** 为目标。
+本仓库以 **作为 Godot 工程开箱即玩** 为目标。
 
 The committed `assets/extracted/` and `resources/data/` contents are the runtime assets currently used by the game.
 
 仓库中的 `assets/extracted/` 与 `resources/data/` 是当前版本实际运行所使用的资源。
+
+Prebuilt export artifacts such as `output/windows_build/` are intentionally not tracked in this repository.
+
+诸如 `output/windows_build/` 之类的预构建导出产物不会随本仓库一并提交。
 
 `tools/build_port_assets.py` is considered a maintainer-oriented utility. Most players and regular contributors do not need to run it.
 

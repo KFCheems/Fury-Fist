@@ -6,7 +6,7 @@ export_presets.cfg
 build/
 
 # Local tooling / editor metadata
-.claude/
+.claude/worktrees/
 .worktrees/
 CLAUDE.md
 .vscode/
