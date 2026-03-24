@@ -1,30 +1,41 @@
 extends Control
 
 const BATTLE_SCENE: PackedScene = preload("res://scenes/battle/BattleScene.tscn")
-const UI_THEME: Theme = preload("res://resources/retro_arcade_theme.tres")
+const UI_THEME: Theme = preload("res://resources/fury_poster_theme.tres")
+const PRIMARY_LOGO_PATH: String = "res://assets/branding/fury_fist_logo.png"
 
 const SPLASH_FADE_IN: float = 1.0
 const SPLASH_HOLD: float = 1.0
 const SPLASH_FADE_OUT: float = 0.5
+const MENU_REFERENCE_SIZE: Vector2 = Vector2(1280.0, 720.0)
+const POSTER_COMPACT_ASPECT: float = 1.55
 const MENU_BUTTON_BASE_FONT_COLOR: Color = Color(0.94902, 0.960784, 0.988235, 1.0)
 const MENU_BUTTON_HOVER_FONT_COLOR: Color = Color(1.0, 0.94902, 0.705882, 1.0)
-const MENU_BUTTON_FOCUS_FONT_COLOR: Color = Color(1.0, 0.890196, 0.498039, 1.0)
-const MENU_BUTTON_FOCUS_HOVER_COLOR: Color = Color(1.0, 0.968627, 0.776471, 1.0)
+const MENU_BUTTON_FOCUS_FONT_COLOR: Color = Color(0.172549, 0.0470588, 0.0392157, 1.0)
+const MENU_BUTTON_FOCUS_HOVER_COLOR: Color = Color(0.231373, 0.0705882, 0.054902, 1.0)
 
 
 
 @onready var tiled_background: TextureRect = $Background
 @onready var background_shade: ColorRect = $BackgroundShade
-@onready var logo: TextureRect = $MenuLayer/Logo
-@onready var main_menu: VBoxContainer = $MenuLayer/MainMenu
+@onready var menu_layer: Node2D = $MenuLayer
+@onready var logo_stack: Control = $MenuLayer/LogoStack
+@onready var logo_slash_top: ColorRect = $MenuLayer/LogoStack/LogoSlashTop
+@onready var logo: TextureRect = $MenuLayer/LogoStack/Logo
+@onready var logo_underline: ColorRect = $MenuLayer/LogoStack/LogoUnderline
+@onready var menu_ticket: Panel = $MenuLayer/MenuTicket
+@onready var ticket_accent_top: ColorRect = $MenuLayer/MenuTicket/TicketAccentTop
+@onready var ticket_accent_glow: ColorRect = $MenuLayer/MenuTicket/TicketAccentGlow
+@onready var main_menu: VBoxContainer = $MenuLayer/MenuTicket/MainMenu
+@onready var hero_poster: Panel = $MenuLayer/HeroPoster
 @onready var submenu_panel: Panel = $MenuLayer/SubmenuPanel
 @onready var submenu_title: Label = $MenuLayer/SubmenuPanel/Title
 @onready var submenu_buttons: VBoxContainer = $MenuLayer/SubmenuPanel/Buttons
-@onready var single_game_button: Button = $MenuLayer/MainMenu/SingleGame
-@onready var network_battle_button: Button = $MenuLayer/MainMenu/NetworkBattle
-@onready var options_button: Button = $MenuLayer/MainMenu/Options
-@onready var help_button: Button = $MenuLayer/MainMenu/Help
-@onready var quit_button: Button = $MenuLayer/MainMenu/Quit
+@onready var single_game_button: Button = $MenuLayer/MenuTicket/MainMenu/SingleGame
+@onready var network_battle_button: Button = $MenuLayer/MenuTicket/MainMenu/NetworkBattle
+@onready var options_button: Button = $MenuLayer/MenuTicket/MainMenu/Options
+@onready var help_button: Button = $MenuLayer/MenuTicket/MainMenu/Help
+@onready var quit_button: Button = $MenuLayer/MenuTicket/MainMenu/Quit
 
 @onready var front_wave_a: Sprite2D = $MenuLayer/FrontWaveA
 @onready var front_wave_b: Sprite2D = $MenuLayer/FrontWaveB
@@ -32,26 +43,43 @@ const MENU_BUTTON_FOCUS_HOVER_COLOR: Color = Color(1.0, 0.968627, 0.776471, 1.0)
 @onready var back_wave_b: Sprite2D = $MenuLayer/BackWaveB
 @onready var role_select: Panel = $RoleSelectLayer/RoleSelect
 @onready var role_select_title: Label = $RoleSelectLayer/RoleSelect/Title
-@onready var role_name: Label = $RoleSelectLayer/RoleSelect/Info/RoleName
-@onready var role_preview: TextureRect = $RoleSelectLayer/RoleSelect/Info/PreviewBox/Preview
-@onready var hp_label: Label = $RoleSelectLayer/RoleSelect/Info/StatsGrid/HpLabel
-@onready var hp_value: Label = $RoleSelectLayer/RoleSelect/Info/StatsGrid/HpValue
-@onready var punch_label: Label = $RoleSelectLayer/RoleSelect/Info/StatsGrid/PunchLabel
-@onready var punch_bar: ProgressBar = $RoleSelectLayer/RoleSelect/Info/StatsGrid/PunchBar
-@onready var kick_label: Label = $RoleSelectLayer/RoleSelect/Info/StatsGrid/KickLabel
-@onready var kick_bar: ProgressBar = $RoleSelectLayer/RoleSelect/Info/StatsGrid/KickBar
-@onready var defense_label: Label = $RoleSelectLayer/RoleSelect/Info/StatsGrid/DefenseLabel
-@onready var defense_bar: ProgressBar = $RoleSelectLayer/RoleSelect/Info/StatsGrid/DefenseBar
-@onready var throw_label: Label = $RoleSelectLayer/RoleSelect/Info/StatsGrid/ThrowLabel
-@onready var throw_bar: ProgressBar = $RoleSelectLayer/RoleSelect/Info/StatsGrid/ThrowBar
-@onready var speed_label: Label = $RoleSelectLayer/RoleSelect/Info/StatsGrid/SpeedLabel
-@onready var speed_bar: ProgressBar = $RoleSelectLayer/RoleSelect/Info/StatsGrid/SpeedBar
-@onready var skill_title: Label = $RoleSelectLayer/RoleSelect/Skills/SkillTitle
-@onready var skill_list: RichTextLabel = $RoleSelectLayer/RoleSelect/Skills/SkillList
-@onready var prev_role_button: Button = $RoleSelectLayer/RoleSelect/Buttons/PrevButton
-@onready var next_role_button: Button = $RoleSelectLayer/RoleSelect/Buttons/NextButton
-@onready var select_role_button: Button = $RoleSelectLayer/RoleSelect/Buttons/SelectButton
-@onready var back_role_button: Button = $RoleSelectLayer/RoleSelect/Buttons/BackButton
+@onready var role_select_subtitle: Label = $RoleSelectLayer/RoleSelect/Subtitle
+@onready var role_select_info_board: Panel = $RoleSelectLayer/RoleSelect/InfoBoard
+@onready var role_select_info: Control = $RoleSelectLayer/RoleSelect/InfoBoard/Info
+@onready var role_preview_box: Panel = $RoleSelectLayer/RoleSelect/InfoBoard/Info/PreviewBox
+@onready var role_name: Label = $RoleSelectLayer/RoleSelect/InfoBoard/Info/RoleName
+@onready var role_preview: TextureRect = $RoleSelectLayer/RoleSelect/InfoBoard/Info/PreviewBox/Preview
+@onready var role_stats_grid: GridContainer = $RoleSelectLayer/RoleSelect/InfoBoard/Info/StatsGrid
+@onready var hp_label: Label = $RoleSelectLayer/RoleSelect/InfoBoard/Info/StatsGrid/HpLabel
+@onready var hp_value: Label = $RoleSelectLayer/RoleSelect/InfoBoard/Info/StatsGrid/HpValue
+@onready var punch_label: Label = $RoleSelectLayer/RoleSelect/InfoBoard/Info/StatsGrid/PunchLabel
+@onready var punch_bar: ProgressBar = $RoleSelectLayer/RoleSelect/InfoBoard/Info/StatsGrid/PunchBar
+@onready var kick_label: Label = $RoleSelectLayer/RoleSelect/InfoBoard/Info/StatsGrid/KickLabel
+@onready var kick_bar: ProgressBar = $RoleSelectLayer/RoleSelect/InfoBoard/Info/StatsGrid/KickBar
+@onready var defense_label: Label = $RoleSelectLayer/RoleSelect/InfoBoard/Info/StatsGrid/DefenseLabel
+@onready var defense_bar: ProgressBar = $RoleSelectLayer/RoleSelect/InfoBoard/Info/StatsGrid/DefenseBar
+@onready var throw_label: Label = $RoleSelectLayer/RoleSelect/InfoBoard/Info/StatsGrid/ThrowLabel
+@onready var throw_bar: ProgressBar = $RoleSelectLayer/RoleSelect/InfoBoard/Info/StatsGrid/ThrowBar
+@onready var speed_label: Label = $RoleSelectLayer/RoleSelect/InfoBoard/Info/StatsGrid/SpeedLabel
+@onready var speed_bar: ProgressBar = $RoleSelectLayer/RoleSelect/InfoBoard/Info/StatsGrid/SpeedBar
+@onready var skill_panel: Panel = $RoleSelectLayer/RoleSelect/InfoBoard/Skills
+@onready var skill_title: Label = $RoleSelectLayer/RoleSelect/InfoBoard/Skills/SkillTitle
+@onready var skill_list: RichTextLabel = $RoleSelectLayer/RoleSelect/InfoBoard/Skills/SkillList
+@onready var role_select_poster: Panel = $RoleSelectLayer/RoleSelect/HeroPoster
+@onready var role_select_poster_slash: ColorRect = $RoleSelectLayer/RoleSelect/HeroPoster/PosterSlash
+@onready var role_select_poster_name: Label = $RoleSelectLayer/RoleSelect/HeroPoster/PosterName
+@onready var role_select_poster_tagline: Label = $RoleSelectLayer/RoleSelect/HeroPoster/PosterTagline
+@onready var role_select_poster_frame: Panel = $RoleSelectLayer/RoleSelect/HeroPoster/PreviewFrame
+@onready var role_select_poster_preview: TextureRect = $RoleSelectLayer/RoleSelect/HeroPoster/PreviewFrame/Preview
+@onready var role_select_poster_stamp: TextureRect = $RoleSelectLayer/RoleSelect/HeroPoster/Stamp
+@onready var role_select_roster_strip: Panel = $RoleSelectLayer/RoleSelect/RosterStrip
+@onready var role_select_roster_label: Label = $RoleSelectLayer/RoleSelect/RosterStrip/StripLabel
+@onready var role_select_roster_cards: HBoxContainer = $RoleSelectLayer/RoleSelect/RosterStrip/Cards
+@onready var role_select_buttons: HBoxContainer = $RoleSelectLayer/RoleSelect/RosterStrip/Buttons
+@onready var prev_role_button: Button = $RoleSelectLayer/RoleSelect/RosterStrip/Buttons/PrevButton
+@onready var next_role_button: Button = $RoleSelectLayer/RoleSelect/RosterStrip/Buttons/NextButton
+@onready var select_role_button: Button = $RoleSelectLayer/RoleSelect/RosterStrip/Buttons/SelectButton
+@onready var back_role_button: Button = $RoleSelectLayer/RoleSelect/RosterStrip/Buttons/BackButton
 @onready var message_dialog: AcceptDialog = $MessageDialog
 @onready var battle_host: Node = $BattleHost
 
@@ -64,11 +92,15 @@ var _front_wave_width: float = 0.0
 var _back_wave_width: float = 0.0
 var _current_submenu: String = ""
 var _current_battle: BattleScene
+var _role_card_panels: Array[Panel] = []
+var _role_card_number_labels: Array[Label] = []
+var _role_card_name_labels: Array[Label] = []
 
 # Splash state
 var _splash_phase: int = -1  # -1=not started, 0=fade_in, 1=hold, 2=fade_out, 3=done
 var _splash_timer: float = 0.0
 var _splash_logo: TextureRect = null
+var _primary_logo_texture: Texture2D = null
 
 # Menu focus
 var _menu_focus_index: int = 0
@@ -99,13 +131,16 @@ func _ready() -> void:
 	_front_wave_width = front_wave_a.texture.get_width()
 	_back_wave_width = back_wave_a.texture.get_width()
 	_reset_waves()
-	logo.texture = load("res://assets/branding/fury_fist_logo.svg") as Texture2D
+	_primary_logo_texture = _load_primary_logo()
+	logo.texture = _primary_logo_texture
 
 	role_select.visible = false
 	submenu_panel.visible = false
 	_setup_main_menu()
 	_setup_role_select()
 	_refresh_localized_text()
+	_apply_menu_layout()
+	_apply_role_select_layout()
 	_menu_bgm_player = AudioStreamPlayer.new()
 	_menu_bgm_player.bus = "Master"
 	_menu_bgm_player.volume_db = -6.0
@@ -136,6 +171,9 @@ func _input(event: InputEvent) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_WINDOW_FOCUS_IN:
 		_update_menu_focus()
+	elif what == NOTIFICATION_RESIZED:
+		_apply_menu_layout()
+		_apply_role_select_layout()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -167,14 +205,15 @@ func _setup_main_menu() -> void:
 
 
 func _setup_role_select() -> void:
-	$RoleSelectLayer/RoleSelect/Buttons/PrevButton.pressed.connect(_on_prev_role)
-	$RoleSelectLayer/RoleSelect/Buttons/NextButton.pressed.connect(_on_next_role)
-	$RoleSelectLayer/RoleSelect/Buttons/SelectButton.pressed.connect(_on_confirm_role)
-	$RoleSelectLayer/RoleSelect/Buttons/BackButton.pressed.connect(_on_cancel_role)
+	prev_role_button.pressed.connect(_on_prev_role)
+	next_role_button.pressed.connect(_on_next_role)
+	select_role_button.pressed.connect(_on_confirm_role)
+	back_role_button.pressed.connect(_on_cancel_role)
 	for button in [prev_role_button, next_role_button, select_role_button, back_role_button]:
 		_apply_menu_button_theme(button)
 	for bar in [punch_bar, kick_bar, defense_bar, throw_bar, speed_bar]:
 		bar.max_value = 300
+	_build_role_roster_cards()
 	_update_role_selection()
 
 
@@ -184,6 +223,7 @@ func _apply_menu_button_theme(button: Button) -> void:
 	button.theme = UI_THEME
 	button.focus_mode = Control.FOCUS_NONE
 	button.flat = false
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 
 func _connect_language_signal() -> void:
@@ -207,6 +247,7 @@ func _refresh_localized_text() -> void:
 	message_dialog.title = Localization.text("menu.notice")
 	message_dialog.ok_button_text = Localization.text("dialog.ok")
 	role_select_title.text = Localization.text("menu.role_select")
+	role_select_subtitle.text = "FIGHTER DOSSIER / 热血阵容"
 	hp_label.text = Localization.text("role.stats.hp")
 	punch_label.text = Localization.text("role.stats.punch")
 	kick_label.text = Localization.text("role.stats.kick")
@@ -214,11 +255,15 @@ func _refresh_localized_text() -> void:
 	throw_label.text = Localization.text("role.stats.throw")
 	speed_label.text = Localization.text("role.stats.speed")
 	skill_title.text = Localization.text("role.skills")
+	role_select_roster_label.text = "ROSTER / 阵容"
 	prev_role_button.text = Localization.text("role.prev")
 	next_role_button.text = Localization.text("role.next")
 	select_role_button.text = Localization.text("role.select")
 	back_role_button.text = Localization.text("menu.back")
 	_refresh_submenu_text()
+	_refresh_role_roster_cards()
+	_apply_menu_layout()
+	_apply_role_select_layout()
 	if role_select.visible:
 		_update_role_selection()
 
@@ -248,12 +293,12 @@ func _refresh_submenu_text() -> void:
 func _start_splash() -> void:
 	_set_menu_overlay_visible(false)
 	_splash_logo = TextureRect.new()
-	_splash_logo.texture = load("res://assets/branding/fury_fist_logo.svg") as Texture2D
-	_splash_logo.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-	_splash_logo.anchor_right = 1.0
-	_splash_logo.anchor_bottom = 1.0
+	_splash_logo.texture = _primary_logo_texture
+	_splash_logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_splash_logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_splash_logo.modulate = Color(1.0, 1.0, 1.0, 0.0)
 	add_child(_splash_logo)
+	_layout_splash_logo()
 	logo.texture = _splash_logo.texture
 	_splash_phase = 0
 	_splash_timer = 0.0
@@ -387,18 +432,482 @@ func _activate_menu(menu_name: String) -> void:
 
 
 func _update_menu_focus() -> void:
+	var focus_style: StyleBox = UI_THEME.get_stylebox("focus", "Button")
 	for i in range(_menu_buttons.size()):
 		var btn: Button = _menu_buttons[i]
 		if i == _menu_focus_index:
+			btn.add_theme_stylebox_override("normal", focus_style)
+			btn.add_theme_stylebox_override("hover", focus_style)
+			btn.add_theme_stylebox_override("pressed", focus_style)
 			btn.add_theme_color_override("font_color", MENU_BUTTON_FOCUS_FONT_COLOR)
 			btn.add_theme_color_override("font_hover_color", MENU_BUTTON_FOCUS_HOVER_COLOR)
 			btn.add_theme_color_override("font_pressed_color", MENU_BUTTON_FOCUS_FONT_COLOR)
 			btn.add_theme_color_override("font_focus_color", MENU_BUTTON_FOCUS_FONT_COLOR)
 		else:
+			btn.remove_theme_stylebox_override("normal")
+			btn.remove_theme_stylebox_override("hover")
+			btn.remove_theme_stylebox_override("pressed")
 			btn.add_theme_color_override("font_color", MENU_BUTTON_BASE_FONT_COLOR)
 			btn.add_theme_color_override("font_hover_color", MENU_BUTTON_HOVER_FONT_COLOR)
 			btn.add_theme_color_override("font_pressed_color", MENU_BUTTON_BASE_FONT_COLOR)
 			btn.add_theme_color_override("font_focus_color", MENU_BUTTON_BASE_FONT_COLOR)
+
+
+func _apply_menu_layout() -> void:
+	if not is_node_ready():
+		return
+
+	var viewport_size: Vector2 = get_viewport_rect().size
+	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
+		return
+
+	var aspect: float = viewport_size.x / maxf(viewport_size.y, 1.0)
+	var compact: bool = aspect < POSTER_COMPACT_ASPECT
+	var scale: float = clampf(
+		minf(viewport_size.x / MENU_REFERENCE_SIZE.x, viewport_size.y / MENU_REFERENCE_SIZE.y),
+		0.85,
+		1.5
+	)
+	var gutter: float = roundf(30.0 * scale)
+	var gap: float = roundf((20.0 if compact else 30.0) * scale)
+	var top_margin: float = roundf(24.0 * scale)
+	var bottom_margin: float = roundf(34.0 * scale)
+
+	var logo_size: Vector2 = Vector2(
+		clampf(viewport_size.x * (0.38 if compact else 0.33), 300.0 * scale, 430.0 * scale),
+		clampf(viewport_size.y * (0.24 if compact else 0.21), 148.0 * scale, 196.0 * scale)
+	)
+	_place_control(logo_stack, Vector2(gutter, top_margin), logo_size)
+	_place_control(
+		logo_slash_top,
+		Vector2(logo_size.x * 0.03, logo_size.y * 0.05),
+		Vector2(logo_size.x * 0.82, maxf(10.0 * scale, logo_size.y * 0.07))
+	)
+	_place_control(
+		logo,
+		Vector2(0.0, logo_size.y * 0.12),
+		Vector2(logo_size.x, logo_size.y * 0.78)
+	)
+	_place_control(
+		logo_underline,
+		Vector2(logo_size.x * 0.06, logo_size.y * 0.86),
+		Vector2(logo_size.x * 0.68, maxf(8.0 * scale, logo_size.y * 0.05))
+	)
+
+	var ticket_position: Vector2 = Vector2(
+		gutter,
+		logo_stack.position.y + logo_stack.size.y - (6.0 * scale)
+	)
+	var ticket_size: Vector2 = Vector2(
+		clampf(viewport_size.x * (0.36 if compact else 0.31), 280.0 * scale, 370.0 * scale),
+		clampf(
+			viewport_size.y - ticket_position.y - bottom_margin - (18.0 * scale),
+			352.0 * scale,
+			430.0 * scale
+		)
+	)
+	_place_control(menu_ticket, ticket_position, ticket_size)
+	_place_control(
+		ticket_accent_top,
+		Vector2(18.0 * scale, 18.0 * scale),
+		Vector2(ticket_size.x * 0.58, maxf(8.0 * scale, 8.0))
+	)
+	_place_control(
+		ticket_accent_glow,
+		Vector2(18.0 * scale, 30.0 * scale),
+		Vector2(ticket_size.x * 0.72, maxf(4.0 * scale, 4.0))
+	)
+
+	var menu_margin: float = clampf(ticket_size.x * 0.08, 22.0 * scale, 34.0 * scale)
+	var menu_top: float = clampf(ticket_size.y * 0.18, 78.0 * scale, 104.0 * scale)
+	_place_control(
+		main_menu,
+		Vector2(menu_margin, menu_top),
+		Vector2(ticket_size.x - (menu_margin * 2.0), ticket_size.y - menu_top - (24.0 * scale))
+	)
+	main_menu.add_theme_constant_override("separation", int(roundf(clampf(14.0 * scale, 12.0, 18.0))))
+
+	hero_poster.visible = false
+	_place_control(hero_poster, Vector2.ZERO, Vector2.ZERO)
+
+	var submenu_size: Vector2 = Vector2(
+		clampf(ticket_size.x * 0.98, 252.0 * scale, 320.0 * scale),
+		clampf(ticket_size.y - (20.0 * scale), 250.0 * scale, 330.0 * scale)
+	)
+	var submenu_x: float = minf(
+		menu_ticket.position.x + menu_ticket.size.x + (gap * 0.35),
+		viewport_size.x - submenu_size.x - gutter
+	)
+	_place_control(
+		submenu_panel,
+		Vector2(submenu_x, menu_ticket.position.y + (8.0 * scale)),
+		submenu_size
+	)
+	_place_control(
+		submenu_title,
+		Vector2(18.0 * scale, 16.0 * scale),
+		Vector2(submenu_size.x - (36.0 * scale), 40.0 * scale)
+	)
+	submenu_title.add_theme_font_size_override("font_size", int(roundf(clampf(24.0 * scale, 22.0, 30.0))))
+	_place_control(
+		submenu_buttons,
+		Vector2(18.0 * scale, 58.0 * scale),
+		Vector2(submenu_size.x - (36.0 * scale), submenu_size.y - (82.0 * scale))
+	)
+	submenu_buttons.add_theme_constant_override("separation", int(roundf(clampf(10.0 * scale, 10.0, 14.0))))
+
+	_update_menu_button_sizes(scale)
+	_layout_splash_logo()
+
+
+func _place_control(node: Control, position: Vector2, size: Vector2) -> void:
+	if node == null:
+		return
+	node.position = position
+	node.size = size
+
+
+func _update_menu_button_sizes(scale: float) -> void:
+	var main_button_size: Vector2 = Vector2(
+		maxf(main_menu.size.x, 200.0 * scale),
+		roundf(clampf(48.0 * scale, 44.0, 58.0))
+	)
+	for child in main_menu.get_children():
+		if child is Button:
+			(child as Button).custom_minimum_size = main_button_size
+
+	var submenu_button_size: Vector2 = Vector2(
+		maxf(submenu_buttons.size.x, 192.0 * scale),
+		roundf(clampf(42.0 * scale, 40.0, 52.0))
+	)
+	for child in submenu_buttons.get_children():
+		if child is Button:
+			(child as Button).custom_minimum_size = submenu_button_size
+
+
+func _layout_splash_logo() -> void:
+	if _splash_logo == null:
+		return
+
+	var viewport_size: Vector2 = get_viewport_rect().size
+	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
+		return
+
+	var aspect: float = viewport_size.x / maxf(viewport_size.y, 1.0)
+	var compact: bool = aspect < POSTER_COMPACT_ASPECT
+	var texture_size: Vector2 = Vector2(900.0, 360.0)
+	if _splash_logo.texture != null:
+		texture_size = _splash_logo.texture.get_size()
+	var logo_bounds: Vector2 = Vector2(
+		clampf(viewport_size.x * (0.74 if compact else 0.62), 420.0, 820.0),
+		clampf(viewport_size.y * 0.38, 160.0, 280.0)
+	)
+	var texture_ratio: float = texture_size.x / maxf(texture_size.y, 1.0)
+	var logo_size: Vector2 = logo_bounds
+	if logo_bounds.x / maxf(logo_bounds.y, 1.0) > texture_ratio:
+		logo_size.x = logo_bounds.y * texture_ratio
+	else:
+		logo_size.y = logo_bounds.x / texture_ratio
+	_place_control(
+		_splash_logo,
+		(viewport_size - logo_size) * 0.5,
+		logo_size
+	)
+
+
+func _load_primary_logo() -> Texture2D:
+	var image: Image = Image.load_from_file(ProjectSettings.globalize_path(PRIMARY_LOGO_PATH))
+	if image == null or image.is_empty():
+		return null
+	return ImageTexture.create_from_image(image)
+
+
+func _get_layout_scale() -> float:
+	var viewport_size: Vector2 = get_viewport_rect().size
+	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
+		return 1.0
+	return clampf(
+		minf(viewport_size.x / MENU_REFERENCE_SIZE.x, viewport_size.y / MENU_REFERENCE_SIZE.y),
+		0.85,
+		1.5
+	)
+
+
+func _apply_role_select_layout() -> void:
+	if not is_node_ready():
+		return
+
+	var viewport_size: Vector2 = get_viewport_rect().size
+	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
+		return
+
+	var aspect: float = viewport_size.x / maxf(viewport_size.y, 1.0)
+	var compact: bool = aspect < POSTER_COMPACT_ASPECT
+	var scale: float = _get_layout_scale()
+	var panel_size: Vector2 = Vector2(
+		clampf(viewport_size.x * (0.92 if compact else 0.84), 720.0 * scale, 1120.0),
+		clampf(viewport_size.y * 0.88, 540.0 * scale, 760.0)
+	)
+	_place_control(role_select, (viewport_size - panel_size) * 0.5, panel_size)
+	_place_control(
+		role_select_title,
+		Vector2(28.0 * scale, 18.0 * scale),
+		Vector2(panel_size.x * 0.44, 34.0 * scale)
+	)
+	role_select_title.add_theme_font_size_override("font_size", int(roundf(clampf(28.0 * scale, 24.0, 34.0))))
+	_place_control(
+		role_select_subtitle,
+		Vector2(30.0 * scale, 54.0 * scale),
+		Vector2(panel_size.x * 0.38, 18.0 * scale)
+	)
+	role_select_subtitle.add_theme_font_size_override("font_size", int(roundf(clampf(12.0 * scale, 11.0, 14.0))))
+
+	var padding: float = 22.0 * scale
+	var section_top: float = 92.0 * scale
+	var section_gap: float = 18.0 * scale
+	var roster_height: float = clampf(panel_size.y * 0.18, 102.0 * scale, 136.0 * scale)
+	var board_height: float = maxf(panel_size.y - section_top - roster_height - padding - section_gap, 320.0 * scale)
+
+	_place_control(
+		role_select_info_board,
+		Vector2(padding, section_top),
+		Vector2(panel_size.x - (padding * 2.0), board_height)
+	)
+	_place_control(
+		role_select_roster_strip,
+		Vector2(padding, section_top + board_height + section_gap),
+		Vector2(panel_size.x - (padding * 2.0), roster_height)
+	)
+	role_select_poster.visible = false
+	role_select_poster_slash.visible = false
+	role_select_poster_name.visible = false
+	role_select_poster_tagline.visible = false
+	role_select_poster_frame.visible = false
+	role_select_poster_stamp.visible = false
+	_place_control(role_select_poster, Vector2.ZERO, Vector2.ZERO)
+
+	var board_padding: float = 20.0 * scale
+	var board_content_size: Vector2 = role_select_info_board.size - Vector2(board_padding * 2.0, board_padding * 2.0)
+	var left_column_width: float = clampf(board_content_size.x * 0.22, 170.0 * scale, 240.0 * scale)
+	var column_gap: float = 20.0 * scale
+	var right_column_x: float = left_column_width + column_gap
+	var right_column_width: float = maxf(board_content_size.x - right_column_x, 250.0 * scale)
+	_place_control(
+		role_select_info,
+		Vector2(board_padding, board_padding),
+		board_content_size
+	)
+	var preview_box_size: Vector2 = Vector2(
+		left_column_width,
+		clampf(role_select_info.size.y - (48.0 * scale), 190.0 * scale, 278.0 * scale)
+	)
+	_place_control(
+		role_name,
+		Vector2.ZERO,
+		Vector2(left_column_width, 34.0 * scale)
+	)
+	role_name.add_theme_font_size_override("font_size", int(roundf(clampf(24.0 * scale, 21.0, 30.0))))
+	_place_control(role_preview_box, Vector2(0.0, 46.0 * scale), preview_box_size)
+	_place_control(
+		role_preview,
+		Vector2(10.0 * scale, 10.0 * scale),
+		preview_box_size - Vector2(20.0 * scale, 20.0 * scale)
+	)
+	var stat_label_width: float = clampf(110.0 * scale, 96.0, 128.0)
+	var stats_height: float = clampf(role_select_info.size.y * 0.4, 164.0 * scale, 220.0 * scale)
+	_place_control(
+		role_stats_grid,
+		Vector2(right_column_x, 2.0 * scale),
+		Vector2(right_column_width, stats_height)
+	)
+	role_stats_grid.add_theme_constant_override("h_separation", int(roundf(clampf(14.0 * scale, 12.0, 18.0))))
+	role_stats_grid.add_theme_constant_override("v_separation", int(roundf(clampf(11.0 * scale, 10.0, 14.0))))
+	for label in [hp_label, punch_label, kick_label, defense_label, throw_label, speed_label]:
+		label.add_theme_font_size_override("font_size", int(roundf(clampf(17.0 * scale, 14.0, 20.0))))
+	hp_value.add_theme_font_size_override("font_size", int(roundf(clampf(20.0 * scale, 17.0, 24.0))))
+	var stat_bar_width: float = maxf(
+		role_stats_grid.size.x - stat_label_width - float(role_stats_grid.get_theme_constant("h_separation")),
+		160.0 * scale
+	)
+	for bar in [punch_bar, kick_bar, defense_bar, throw_bar, speed_bar]:
+		bar.custom_minimum_size = Vector2(stat_bar_width, roundf(clampf(20.0 * scale, 17.0, 24.0)))
+
+	var skill_panel_top: float = role_stats_grid.position.y + role_stats_grid.size.y + (16.0 * scale)
+	var skill_panel_height: float = maxf(role_select_info.size.y - skill_panel_top, 132.0 * scale)
+	_place_control(
+		skill_panel,
+		Vector2(board_padding + right_column_x, board_padding + skill_panel_top),
+		Vector2(right_column_width, skill_panel_height)
+	)
+	_place_control(
+		skill_title,
+		Vector2(14.0 * scale, 12.0 * scale),
+		Vector2(skill_panel.size.x - (28.0 * scale), 26.0 * scale)
+	)
+	skill_title.add_theme_font_size_override("font_size", int(roundf(clampf(22.0 * scale, 18.0, 24.0))))
+	_place_control(
+		skill_list,
+		Vector2(14.0 * scale, 40.0 * scale),
+		Vector2(skill_panel.size.x - (28.0 * scale), skill_panel.size.y - (54.0 * scale))
+	)
+	skill_list.scroll_active = true
+
+	_place_control(
+		role_select_roster_label,
+		Vector2(18.0 * scale, 12.0 * scale),
+		Vector2(150.0 * scale, 18.0 * scale)
+	)
+	role_select_roster_label.add_theme_font_size_override("font_size", int(roundf(clampf(12.0 * scale, 11.0, 14.0))))
+	var roster_content_top: float = 34.0 * scale
+	var roster_side_padding: float = 18.0 * scale
+	var roster_section_gap: float = 12.0 * scale
+	var action_buttons: Array[Button] = [prev_role_button, next_role_button, select_role_button, back_role_button]
+	var button_count: int = max(action_buttons.size(), 1)
+	var button_gap: float = clampf(8.0 * scale, 6.0, 10.0)
+	var card_spacing: float = clampf(8.0 * scale, 6.0, 10.0)
+	var roster_inner_width: float = role_select_roster_strip.size.x - (roster_side_padding * 2.0)
+	var button_height: float = roundf(clampf(42.0 * scale, 40.0, 52.0))
+	var button_font_size: int = int(roundf(clampf(16.0 * scale, 13.0, 18.0)))
+	var widest_button_width: float = 48.0 * scale
+	for button in action_buttons:
+		button.add_theme_font_size_override("font_size", button_font_size)
+		button.custom_minimum_size = Vector2(0.0, button_height)
+		widest_button_width = maxf(widest_button_width, button.get_combined_minimum_size().x)
+	var minimum_cards_width: float = (
+		float(max(_role_ids.size(), 1)) * (44.0 * scale)
+		+ float(max(_role_ids.size() - 1, 0)) * card_spacing
+	)
+	var buttons_width: float = maxf(
+		float(button_count) * widest_button_width + float(max(button_count - 1, 0)) * button_gap,
+		roster_inner_width * 0.34
+	)
+	var max_buttons_width: float = maxf(roster_inner_width - minimum_cards_width - roster_section_gap, buttons_width)
+	buttons_width = minf(buttons_width, max_buttons_width)
+	var cards_width: float = maxf(roster_inner_width - buttons_width - roster_section_gap, minimum_cards_width)
+	var button_width: float = widest_button_width
+	_place_control(
+		role_select_buttons,
+		Vector2(
+			role_select_roster_strip.size.x - buttons_width - roster_side_padding,
+			roster_content_top - (2.0 * scale)
+		),
+		Vector2(buttons_width, role_select_roster_strip.size.y - roster_content_top - (14.0 * scale))
+	)
+	role_select_buttons.add_theme_constant_override("separation", int(roundf(button_gap)))
+	for button in action_buttons:
+		button.custom_minimum_size = Vector2(button_width, button_height)
+	_place_control(
+		role_select_roster_cards,
+		Vector2(roster_side_padding, roster_content_top),
+		Vector2(cards_width, role_select_roster_strip.size.y - roster_content_top - (14.0 * scale))
+	)
+	role_select_roster_cards.add_theme_constant_override("separation", int(roundf(card_spacing)))
+
+	_refresh_role_roster_cards()
+
+
+func _build_role_roster_cards() -> void:
+	for child in role_select_roster_cards.get_children():
+		child.queue_free()
+	_role_card_panels.clear()
+	_role_card_number_labels.clear()
+	_role_card_name_labels.clear()
+
+	for i in range(_role_ids.size()):
+		var card: Panel = Panel.new()
+		card.theme = UI_THEME
+		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+		var content: VBoxContainer = VBoxContainer.new()
+		content.anchor_right = 1.0
+		content.anchor_bottom = 1.0
+		content.offset_left = 8.0
+		content.offset_top = 8.0
+		content.offset_right = -8.0
+		content.offset_bottom = -8.0
+		content.add_theme_constant_override("separation", 1)
+
+		var number_label: Label = Label.new()
+		number_label.text = "%02d" % (i + 1)
+		number_label.add_theme_font_size_override("font_size", 11)
+
+		var name_label: Label = Label.new()
+		name_label.text = _role_ids[i]
+		name_label.clip_text = true
+		name_label.add_theme_font_size_override("font_size", 14)
+
+		content.add_child(number_label)
+		content.add_child(name_label)
+		card.add_child(content)
+		role_select_roster_cards.add_child(card)
+
+		_role_card_panels.append(card)
+		_role_card_number_labels.append(number_label)
+		_role_card_name_labels.append(name_label)
+
+
+func _refresh_role_roster_cards() -> void:
+	if _role_card_panels.is_empty():
+		return
+
+	var scale: float = _get_layout_scale()
+	var card_count: int = max(_role_card_panels.size(), 1)
+	var card_spacing: float = clampf(8.0 * scale, 6.0, 10.0)
+	var available_width: float = maxf(
+		role_select_roster_cards.size.x - (float(card_count - 1) * card_spacing),
+		220.0 * scale
+	)
+	var base_width: float = clampf(available_width / float(card_count), 44.0 * scale, 148.0 * scale)
+	var base_height: float = clampf(role_select_roster_cards.size.y, 46.0 * scale, 74.0 * scale)
+
+	for i in range(_role_card_panels.size()):
+		var role_data: Dictionary = GameData.load_role(_role_ids[i])
+		var is_selected: bool = i == _selected_role_index
+		var card: Panel = _role_card_panels[i]
+		card.add_theme_stylebox_override("panel", _make_role_card_style(is_selected))
+		card.custom_minimum_size = Vector2(base_width, base_height)
+
+		var number_label: Label = _role_card_number_labels[i]
+		number_label.add_theme_font_size_override("font_size", int(roundf(clampf(11.0 * scale, 10.0, 13.0))))
+		number_label.add_theme_color_override(
+			"font_color",
+			MENU_BUTTON_FOCUS_FONT_COLOR if is_selected else Color(1.0, 0.823529, 0.552941, 0.76)
+		)
+
+		var name_label: Label = _role_card_name_labels[i]
+		name_label.text = GameData.get_role_display_name(role_data)
+		name_label.add_theme_font_size_override("font_size", int(roundf(clampf(14.0 * scale, 12.0, 18.0))))
+		name_label.add_theme_color_override(
+			"font_color",
+			MENU_BUTTON_FOCUS_FONT_COLOR if is_selected else MENU_BUTTON_BASE_FONT_COLOR
+		)
+
+
+func _make_role_card_style(is_selected: bool) -> StyleBoxFlat:
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.content_margin_left = 12.0
+	style.content_margin_top = 10.0
+	style.content_margin_right = 12.0
+	style.content_margin_bottom = 10.0
+	style.corner_radius_top_left = 12
+	style.corner_radius_top_right = 12
+	style.corner_radius_bottom_right = 12
+	style.corner_radius_bottom_left = 12
+	style.border_width_left = 3
+	style.border_width_top = 3
+	style.border_width_right = 3
+	style.border_width_bottom = 3
+	if is_selected:
+		style.bg_color = Color(0.996078, 0.772549, 0.411765, 1.0)
+		style.border_color = Color(1.0, 0.545098, 0.301961, 1.0)
+		style.shadow_color = Color(0.141176, 0.0352941, 0.027451, 0.35)
+		style.shadow_size = 10
+		style.shadow_offset = Vector2(0, 4)
+	else:
+		style.bg_color = Color(0.188235, 0.0823529, 0.0705882, 0.92)
+		style.border_color = Color(1.0, 0.545098, 0.301961, 0.78)
+	return style
 
 
 func _handle_menu_keys(event: InputEventKey) -> void:
@@ -580,6 +1089,13 @@ func _find_or_create_submenu_button(btn_name: String, btn_text: String) -> Butto
 		submenu_buttons.move_child(btn, back_btn.get_index())
 	else:
 		submenu_buttons.add_child(btn)
+	_update_menu_button_sizes(
+		clampf(
+			minf(get_viewport_rect().size.x / MENU_REFERENCE_SIZE.x, get_viewport_rect().size.y / MENU_REFERENCE_SIZE.y),
+			0.85,
+			1.5
+		)
+	)
 	return btn
 
 
@@ -692,6 +1208,7 @@ func _show_role_select(training_dummy: bool = false) -> void:
 	submenu_panel.visible = false
 	_selected_role_index = 0
 	_active_menu = "role_select"
+	_apply_role_select_layout()
 	_update_role_selection()
 
 
@@ -702,15 +1219,20 @@ func _show_role_select_2v2() -> void:
 	submenu_panel.visible = false
 	_selected_role_index = 0
 	_active_menu = "role_select"
+	_apply_role_select_layout()
 	_update_role_selection()
 
 
 func _on_prev_role() -> void:
+	if _role_ids.is_empty():
+		return
 	_selected_role_index = wrapi(_selected_role_index - 1, 0, _role_ids.size())
 	_update_role_selection()
 
 
 func _on_next_role() -> void:
+	if _role_ids.is_empty():
+		return
 	_selected_role_index = wrapi(_selected_role_index + 1, 0, _role_ids.size())
 	_update_role_selection()
 
@@ -751,8 +1273,11 @@ func _update_role_selection() -> void:
 	var skill_lines: Array[String] = []
 	for skill_id in role_data.get("skills", []):
 		skill_lines.append(GameData.get_skill_label(String(skill_id)))
-	skill_list.text = "\n".join(skill_lines)
+	skill_list.text = _format_skill_list(skill_lines)
 	skill_list.scroll_to_line(0)
+	role_select_poster_name.text = role_name.text
+	role_select_poster_tagline.text = _get_role_select_tagline(skill_lines)
+	_refresh_role_roster_cards()
 	_preview_frames = role_data.get("actions", {}).get("start", {}).get("frames", [])
 	_preview_index = 0
 	_preview_elapsed = 0.0
@@ -762,9 +1287,37 @@ func _update_role_selection() -> void:
 func _apply_preview_frame() -> void:
 	if _preview_frames.is_empty():
 		role_preview.texture = null
+		role_select_poster_preview.texture = null
 		return
 	var frame: Dictionary = _preview_frames[_preview_index]
-	role_preview.texture = load("res://%s" % frame.get("texture", ""))
+	var texture: Texture2D = load("res://%s" % frame.get("texture", "")) as Texture2D
+	role_preview.texture = texture
+	role_select_poster_preview.texture = null
+
+
+func _get_role_select_tagline(skill_lines: Array[String]) -> String:
+	if skill_lines.is_empty():
+		return Localization.text("role.skills")
+	return "%s / %s x%d" % [
+		skill_lines[0],
+		Localization.text("role.skills"),
+		skill_lines.size()
+	]
+
+
+func _format_skill_list(skill_lines: Array[String]) -> String:
+	if skill_lines.is_empty():
+		return "-"
+	var rows: Array[String] = []
+	var current_row: Array[String] = []
+	for skill_name in skill_lines:
+		current_row.append("• %s" % skill_name)
+		if current_row.size() == 2:
+			rows.append("    ".join(current_row))
+			current_row.clear()
+	if not current_row.is_empty():
+		rows.append("    ".join(current_row))
+	return "\n".join(rows)
 
 
 func _advance_role_preview(delta: float) -> void:
@@ -844,7 +1397,7 @@ func _on_battle_exit_requested() -> void:
 
 
 func _set_menu_overlay_visible(visible_state: bool) -> void:
-	$MenuLayer.visible = visible_state
+	menu_layer.visible = visible_state
 	background_shade.visible = visible_state
 
 

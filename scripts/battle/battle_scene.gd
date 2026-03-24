@@ -8,30 +8,12 @@ const SHAKE_DECAY: float = 8.0
 const SHAKE_INTENSITY: float = 6.0
 const MAX_DAMAGE_NUMBERS: int = 16
 const DEMO_RESTART_DELAY: float = 0.6
+const CAMERA_ZOOM: Vector2 = Vector2(0.88, 0.88)
 
 @onready var background: Sprite2D = $StageRoot/Background
 @onready var fighters_root: Node2D = $StageRoot/Fighters
 @onready var camera: Camera2D = $Camera2D
-@onready var info_label: Label = $HUD/Overlay/InfoBanner/InfoLabel
-@onready var help_label: Label = $HUD/Overlay/HelpBanner/HelpLabel
-@onready var name_labels: Array[Label] = [
-	$HUD/Panel/StatusRow1/Name,
-	$HUD/Panel/StatusRow2/Name,
-	$HUD/Panel/StatusRow3/Name,
-	$HUD/Panel/StatusRow4/Name,
-]
-@onready var hp_bars: Array[ProgressBar] = [
-	$HUD/Panel/StatusRow1/Bar,
-	$HUD/Panel/StatusRow2/Bar,
-	$HUD/Panel/StatusRow3/Bar,
-	$HUD/Panel/StatusRow4/Bar,
-]
-@onready var avatars: Array[TextureRect] = [
-	$HUD/Panel/StatusRow1/Avatar,
-	$HUD/Panel/StatusRow2/Avatar,
-	$HUD/Panel/StatusRow3/Avatar,
-	$HUD/Panel/StatusRow4/Avatar,
-]
+@onready var battle_hud: Node = $HUD/BattleHud
 
 var stage_data: Dictionary = {}
 var session_data: Dictionary = {}
@@ -116,7 +98,7 @@ func _on_language_changed(_locale: String) -> void:
 
 
 func _refresh_localized_text() -> void:
-	help_label.text = Localization.text("battle.help")
+	battle_hud.set_help_text(Localization.text("battle.help"))
 	_refresh_name_labels()
 	_refresh_info_label()
 	if _confirm_dialog != null:
@@ -127,31 +109,23 @@ func _refresh_localized_text() -> void:
 
 func _refresh_name_labels() -> void:
 	var fallback_avatar: Texture2D = load("res://assets/extracted/main/avatar-unknown.png") as Texture2D
-	for i in range(name_labels.size()):
-		if i >= fighters.size():
-			name_labels[i].text = ""
-			hp_bars[i].visible = false
-			if i < avatars.size():
-				avatars[i].visible = false
-			continue
-		hp_bars[i].visible = true
+	battle_hud.configure_slots(fighters.size())
+	for i in range(fighters.size()):
 		var fighter: Fighter = fighters[i]
-		name_labels[i].text = "%s%s" % [GameData.get_role_display_name(fighter.role_data), _get_fighter_tag(fighter, i)]
-		hp_bars[i].max_value = fighter.max_hp
-		hp_bars[i].value = fighter.hp
+		var label_tint: Color = Color(0.96, 0.97, 1.0)
 		if battle_mode == "2v2":
 			if fighter.team_id == 0:
-				name_labels[i].add_theme_color_override("font_color", Color(0.4, 0.85, 1.0))
+				label_tint = Color(0.4, 0.85, 1.0)
 			else:
-				name_labels[i].add_theme_color_override("font_color", Color(1.0, 0.6, 0.45))
-		else:
-			name_labels[i].add_theme_color_override("font_color", Color(0.96, 0.97, 1.0))
-		if i < avatars.size():
-			avatars[i].visible = true
-			var role_id: String = String(fighter.role_data.get("id", ""))
-			var avatar_path: String = "res://assets/extracted/main/avatar-%s.png" % role_id
-			var avatar_tex: Texture2D = load(avatar_path) as Texture2D
-			avatars[i].texture = avatar_tex if avatar_tex != null else fallback_avatar
+				label_tint = Color(1.0, 0.6, 0.45)
+		var label_text: String = "%s%s" % [GameData.get_role_display_name(fighter.role_data), _get_fighter_tag(fighter, i)]
+		battle_hud.set_slot_name(i, label_text, label_tint)
+		battle_hud.set_slot_hp(i, fighter.hp, fighter.max_hp)
+		battle_hud.set_slot_defeated(i, fighter.is_defeated())
+		var role_id: String = String(fighter.role_data.get("id", ""))
+		var avatar_path: String = "res://assets/extracted/main/avatar-%s.png" % role_id
+		var avatar_tex: Texture2D = load(avatar_path) as Texture2D
+		battle_hud.set_slot_avatar(i, avatar_tex if avatar_tex != null else fallback_avatar)
 
 
 func _get_fighter_tag(fighter: Fighter, fighter_index: int) -> String:
@@ -170,15 +144,17 @@ func _get_fighter_tag(fighter: Fighter, fighter_index: int) -> String:
 
 func _refresh_info_label() -> void:
 	if fighters.is_empty():
-		info_label.text = Localization.text("battle.mode.ffa")
+		battle_hud.set_center_text(Localization.text("battle.mode.ffa"))
 		return
 	if not battle_finished:
-		info_label.text = Localization.text("battle.mode.team") if battle_mode == "2v2" else Localization.text("battle.mode.ffa")
+		battle_hud.set_center_text(
+			Localization.text("battle.mode.team") if battle_mode == "2v2" else Localization.text("battle.mode.ffa")
+		)
 		return
 	if battle_mode == "2v2":
-		info_label.text = _get_team_result_text()
+		battle_hud.show_result_banner(_get_team_result_text())
 	else:
-		info_label.text = _get_ffa_result_text()
+		battle_hud.show_result_banner(_get_ffa_result_text())
 
 
 func _format_result_banner(message: String) -> String:
@@ -261,6 +237,7 @@ func _load_stage() -> void:
 	$StageRoot.position = Vector2.ZERO
 	_camera_base = Vector2(stage_size.x / 2.0, stage_size.y / 2.0)
 	camera.position = _camera_base
+	camera.zoom = CAMERA_ZOOM
 	camera.offset = Vector2.ZERO
 	stage_rect = Rect2(
 		Vector2(float(stage_data.get("land_origin", [20, 268])[0]), float(stage_data.get("land_origin", [20, 268])[1])),
@@ -346,13 +323,14 @@ func _spawn_fighters() -> void:
 
 
 func _configure_ui() -> void:
+	battle_hud.configure_slots(fighters.size())
 	_refresh_localized_text()
 
 
 func _on_fighter_hp_changed(current_hp: int, _max_hp: int, fighter: Fighter) -> void:
 	var fighter_index: int = fighters.find(fighter)
-	if fighter_index >= 0 and fighter_index < hp_bars.size():
-		hp_bars[fighter_index].value = current_hp
+	if fighter_index >= 0:
+		battle_hud.set_slot_hp(fighter_index, current_hp, fighter.max_hp)
 	# Damage number
 	var fid: int = fighter.get_instance_id()
 	var old_hp: int = int(_prev_hp.get(fid, current_hp))
@@ -360,6 +338,7 @@ func _on_fighter_hp_changed(current_hp: int, _max_hp: int, fighter: Fighter) -> 
 	var damage: int = old_hp - current_hp
 	if damage > 0:
 		_spawn_damage_number(damage, fighter.position, fid)
+		battle_hud.show_combo(damage)
 	# Hit flash
 	if damage > 0 and fighter.visual.material is ShaderMaterial:
 		(fighter.visual.material as ShaderMaterial).set_shader_parameter("flash_amount", 1.0)
@@ -370,8 +349,8 @@ func _on_fighter_hp_changed(current_hp: int, _max_hp: int, fighter: Fighter) -> 
 
 func _on_fighter_defeated(_defeated_fighter: Fighter, fighter: Fighter) -> void:
 	var fighter_index: int = fighters.find(fighter)
-	if fighter_index >= 0 and fighter_index < name_labels.size():
-		name_labels[fighter_index].modulate = Color(0.7, 0.4, 0.4, 1.0)
+	if fighter_index >= 0:
+		battle_hud.set_slot_defeated(fighter_index, true)
 
 
 func _check_battle_state() -> void:
@@ -392,14 +371,14 @@ func _check_ffa_battle_state() -> void:
 		return
 	battle_finished = true
 	if living.is_empty():
-		info_label.text = _get_ffa_result_text()
+		_refresh_info_label()
 		return
 	var winner: Fighter = living[0]
 	if winner.control_mode == "cpu":
 		_play_result_sfx("lost")
 	else:
 		_play_result_sfx("win")
-	info_label.text = _get_ffa_result_text()
+	_refresh_info_label()
 	if _loop_demo:
 		_demo_restart_timer = DEMO_RESTART_DELAY
 
@@ -420,7 +399,7 @@ func _check_team_battle_state() -> void:
 		_play_result_sfx("win")
 	elif team1_alive:
 		_play_result_sfx("lost")
-	info_label.text = _get_team_result_text()
+	_refresh_info_label()
 	if _loop_demo:
 		_demo_restart_timer = DEMO_RESTART_DELAY
 
@@ -440,7 +419,7 @@ func _update_camera() -> void:
 		max_alive_x = maxf(max_alive_x, x)
 	var target_x: float = (min_alive_x + max_alive_x) / 2.0
 	var viewport_size: Vector2 = get_viewport_rect().size
-	var half_vp: float = viewport_size.x / 2.0
+	var half_vp: float = viewport_size.x * 0.5 * camera.zoom.x
 	var camera_min_x: float = maxf(half_vp, stage_rect.position.x + half_vp)
 	var camera_max_x: float = minf(
 		float(stage_data.get("size", [1280, 510])[0]) - half_vp,
@@ -451,8 +430,9 @@ func _update_camera() -> void:
 	_camera_base.x = lerpf(_camera_base.x, desired_x, follow_speed)
 	camera.position = _camera_base
 	camera.offset = _shake_offset
-	var cam_left: float = _camera_base.x - half_vp + 24.0
-	var cam_right: float = _camera_base.x + half_vp - 24.0
+	var camera_margin: float = 24.0 * camera.zoom.x
+	var cam_left: float = _camera_base.x - half_vp + camera_margin
+	var cam_right: float = _camera_base.x + half_vp - camera_margin
 	for fighter in fighters:
 		if not fighter.is_defeated():
 			fighter.ground_position.x = clampf(fighter.ground_position.x, cam_left, cam_right)
