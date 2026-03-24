@@ -65,13 +65,6 @@ const MENU_BUTTON_FOCUS_HOVER_COLOR: Color = Color(0.231373, 0.0705882, 0.054902
 @onready var skill_panel: Panel = $RoleSelectLayer/RoleSelect/InfoBoard/Skills
 @onready var skill_title: Label = $RoleSelectLayer/RoleSelect/InfoBoard/Skills/SkillTitle
 @onready var skill_list: RichTextLabel = $RoleSelectLayer/RoleSelect/InfoBoard/Skills/SkillList
-@onready var role_select_poster: Panel = get_node_or_null("RoleSelectLayer/RoleSelect/HeroPoster") as Panel
-@onready var role_select_poster_slash: ColorRect = get_node_or_null("RoleSelectLayer/RoleSelect/HeroPoster/PosterSlash") as ColorRect
-@onready var role_select_poster_name: Label = get_node_or_null("RoleSelectLayer/RoleSelect/HeroPoster/PosterName") as Label
-@onready var role_select_poster_tagline: Label = get_node_or_null("RoleSelectLayer/RoleSelect/HeroPoster/PosterTagline") as Label
-@onready var role_select_poster_frame: Panel = get_node_or_null("RoleSelectLayer/RoleSelect/HeroPoster/PreviewFrame") as Panel
-@onready var role_select_poster_preview: TextureRect = get_node_or_null("RoleSelectLayer/RoleSelect/HeroPoster/PreviewFrame/Preview") as TextureRect
-@onready var role_select_poster_stamp: TextureRect = get_node_or_null("RoleSelectLayer/RoleSelect/HeroPoster/Stamp") as TextureRect
 @onready var role_select_roster_strip: Panel = $RoleSelectLayer/RoleSelect/RosterStrip
 @onready var role_select_roster_label: Label = $RoleSelectLayer/RoleSelect/RosterStrip/StripLabel
 @onready var role_select_roster_cards: HBoxContainer = $RoleSelectLayer/RoleSelect/RosterStrip/Cards
@@ -136,7 +129,6 @@ func _ready() -> void:
 
 	role_select.visible = false
 	submenu_panel.visible = false
-	_ensure_optional_ui_nodes()
 	_setup_main_menu()
 	_setup_role_select()
 	_refresh_localized_text()
@@ -203,23 +195,6 @@ func _setup_main_menu() -> void:
 		if child is Button:
 			child.pressed.connect(_on_submenu_pressed.bind(child.name))
 			_apply_menu_button_theme(child as Button)
-
-
-func _ensure_optional_ui_nodes() -> void:
-	if role_select_poster == null:
-		role_select_poster = Panel.new()
-	if role_select_poster_slash == null:
-		role_select_poster_slash = ColorRect.new()
-	if role_select_poster_name == null:
-		role_select_poster_name = Label.new()
-	if role_select_poster_tagline == null:
-		role_select_poster_tagline = Label.new()
-	if role_select_poster_frame == null:
-		role_select_poster_frame = Panel.new()
-	if role_select_poster_preview == null:
-		role_select_poster_preview = TextureRect.new()
-	if role_select_poster_stamp == null:
-		role_select_poster_stamp = TextureRect.new()
 
 
 func _setup_role_select() -> void:
@@ -709,20 +684,6 @@ func _apply_role_select_layout() -> void:
 		Vector2(padding, section_top + board_height + section_gap),
 		Vector2(panel_size.x - (padding * 2.0), roster_height)
 	)
-	if role_select_poster != null:
-		role_select_poster.visible = false
-	if role_select_poster_slash != null:
-		role_select_poster_slash.visible = false
-	if role_select_poster_name != null:
-		role_select_poster_name.visible = false
-	if role_select_poster_tagline != null:
-		role_select_poster_tagline.visible = false
-	if role_select_poster_frame != null:
-		role_select_poster_frame.visible = false
-	if role_select_poster_stamp != null:
-		role_select_poster_stamp.visible = false
-	_place_control(role_select_poster, Vector2.ZERO, Vector2.ZERO)
-
 	var board_padding: float = 20.0 * scale
 	var board_content_size: Vector2 = role_select_info_board.size - Vector2(board_padding * 2.0, board_padding * 2.0)
 	var left_column_width: float = clampf(board_content_size.x * 0.22, 170.0 * scale, 240.0 * scale)
@@ -1312,8 +1273,6 @@ func _update_role_selection() -> void:
 		skill_lines.append(GameData.get_skill_label(String(skill_id)))
 	skill_list.text = _format_skill_list(skill_lines)
 	skill_list.scroll_to_line(0)
-	role_select_poster_name.text = role_name.text
-	role_select_poster_tagline.text = _get_role_select_tagline(skill_lines)
 	_refresh_role_roster_cards()
 	_preview_frames = role_data.get("actions", {}).get("start", {}).get("frames", [])
 	_preview_index = 0
@@ -1324,22 +1283,10 @@ func _update_role_selection() -> void:
 func _apply_preview_frame() -> void:
 	if _preview_frames.is_empty():
 		role_preview.texture = null
-		role_select_poster_preview.texture = null
 		return
 	var frame: Dictionary = _preview_frames[_preview_index]
 	var texture: Texture2D = load("res://%s" % frame.get("texture", "")) as Texture2D
 	role_preview.texture = texture
-	role_select_poster_preview.texture = null
-
-
-func _get_role_select_tagline(skill_lines: Array[String]) -> String:
-	if skill_lines.is_empty():
-		return Localization.text("role.skills")
-	return "%s / %s x%d" % [
-		skill_lines[0],
-		Localization.text("role.skills"),
-		skill_lines.size()
-	]
 
 
 func _format_skill_list(skill_lines: Array[String]) -> String:

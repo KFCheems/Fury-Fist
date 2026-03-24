@@ -2,7 +2,6 @@ extends Control
 class_name BattleHud
 
 const UI_THEME: Theme = preload("res://resources/fury_poster_theme.tres")
-const SECONDARY_STAMP: Texture2D = preload("res://assets/branding/fury_fist_stamp.svg")
 const MENU_BUTTON_FOCUS_FONT_COLOR: Color = Color(0.172549, 0.0470588, 0.0392157, 1.0)
 
 @onready var top_row: Control = $TopRow
@@ -11,9 +10,6 @@ const MENU_BUTTON_FOCUS_FONT_COLOR: Color = Color(0.172549, 0.0470588, 0.0392157
 @onready var center_label: Label = $CenterCore/Banner/Label
 @onready var help_strip: Panel = $BottomHelp
 @onready var help_label: Label = $BottomHelp/Label
-@onready var combo_burst: Panel = $ComboBurst
-@onready var combo_stamp: TextureRect = $ComboBurst/Stamp
-@onready var combo_value: Label = $ComboBurst/Value
 
 var _slot_roots: Array[Panel] = []
 var _slot_contents: Array[HBoxContainer] = []
@@ -23,7 +19,6 @@ var _slot_name_labels: Array[Label] = []
 var _slot_avatar_rects: Array[TextureRect] = []
 var _slot_hp_bars: Array[ProgressBar] = []
 var _active_slot_indices: Array[int] = [0, 2]
-var _combo_timer: float = 0.0
 var _banner_is_result: bool = false
 
 
@@ -38,14 +33,10 @@ func _ready() -> void:
 	]
 	for slot_root in _slot_roots:
 		_build_slot_widgets(slot_root)
-	combo_stamp.texture = SECONDARY_STAMP
-	combo_burst.visible = false
 	center_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	center_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	help_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	help_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	combo_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	combo_value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_apply_surface_styles()
 	configure_slots(0)
 	_apply_layout()
@@ -55,17 +46,6 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED:
 		_apply_layout()
-
-
-func _process(delta: float) -> void:
-	if _combo_timer <= 0.0:
-		return
-	_combo_timer = maxf(_combo_timer - delta, 0.0)
-	if _combo_timer <= 0.0:
-		combo_burst.visible = false
-		return
-	var fade_window: float = minf(_combo_timer / 0.28, 1.0)
-	combo_burst.modulate = Color(1.0, 1.0, 1.0, fade_window)
 
 
 func configure_slots(slot_count: int) -> void:
@@ -145,11 +125,6 @@ func set_help_text(text: String) -> void:
 	help_label.text = text
 
 
-func show_combo(value: int) -> void:
-	combo_burst.visible = false
-	_combo_timer = 0.0
-
-
 func _apply_layout() -> void:
 	if not is_node_ready():
 		return
@@ -192,13 +167,6 @@ func _apply_layout() -> void:
 	_place_control(help_strip, Vector2(20.0 * scale, viewport_size.y - help_height - (16.0 * scale)), Vector2(viewport_size.x - (40.0 * scale), help_height))
 	_place_control(help_label, Vector2(12.0 * scale, 6.0 * scale), Vector2(help_strip.size.x - (24.0 * scale), help_strip.size.y - (12.0 * scale)))
 	help_label.add_theme_font_size_override("font_size", int(roundf(clampf(18.0 * scale, 15.0, 20.0))))
-
-	var combo_size: Vector2 = Vector2(clampf(150.0 * scale, 136.0, 192.0), clampf(74.0 * scale, 68.0, 92.0))
-	_place_control(combo_burst, Vector2(viewport_size.x - combo_size.x - (24.0 * scale), center_core.position.y + center_core.size.y + (18.0 * scale)), combo_size)
-	_place_control(combo_stamp, Vector2(10.0 * scale, 10.0 * scale), Vector2(54.0 * scale, 54.0 * scale))
-	_place_control(combo_value, Vector2(58.0 * scale, 10.0 * scale), Vector2(combo_size.x - (70.0 * scale), combo_size.y - (20.0 * scale)))
-	combo_value.add_theme_font_size_override("font_size", int(roundf(clampf(22.0 * scale, 18.0, 28.0))))
-	combo_burst.add_theme_stylebox_override("panel", _make_combo_style())
 
 	if _banner_is_result:
 		center_banner.add_theme_stylebox_override("panel", _make_banner_style(true))
@@ -417,20 +385,3 @@ func _make_help_style() -> StyleBoxFlat:
 	style.corner_radius_bottom_left = 14
 	return style
 
-
-func _make_combo_style() -> StyleBoxFlat:
-	var style: StyleBoxFlat = StyleBoxFlat.new()
-	style.bg_color = Color(0.996078, 0.772549, 0.411765, 1.0)
-	style.border_width_left = 3
-	style.border_width_top = 3
-	style.border_width_right = 3
-	style.border_width_bottom = 3
-	style.border_color = Color(1.0, 0.545098, 0.301961, 1.0)
-	style.corner_radius_top_left = 18
-	style.corner_radius_top_right = 18
-	style.corner_radius_bottom_right = 18
-	style.corner_radius_bottom_left = 18
-	style.shadow_color = Color(0.141176, 0.0352941, 0.027451, 0.35)
-	style.shadow_size = 12
-	style.shadow_offset = Vector2(0.0, 4.0)
-	return style

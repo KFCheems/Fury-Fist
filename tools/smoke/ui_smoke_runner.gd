@@ -229,10 +229,6 @@ func _check_battle_hud_layout() -> bool:
 	if battle_scene.get_node_or_null("HUD/BattleHud/CenterCore") == null:
 		return _fail("Missing node: HUD/BattleHud/CenterCore")
 
-	var combo_burst_node: Control = battle_scene.get_node_or_null("HUD/BattleHud/ComboBurst") as Control
-	if combo_burst_node == null:
-		return _fail("Missing node: HUD/BattleHud/ComboBurst")
-
 	var center_label: Label = battle_scene.get_node_or_null("HUD/BattleHud/CenterCore/Banner/Label") as Label
 	if center_label == null or center_label.text.is_empty():
 		return _fail("Battle HUD center banner text was not populated")
@@ -248,11 +244,6 @@ func _check_battle_hud_layout() -> bool:
 		return false
 	if not _require_control_inside("HUD/BattleHud/BottomHelp", battle_scene.get_node_or_null("HUD/BattleHud/BottomHelp") as Control, viewport_rect):
 		return false
-	battle_hud_control.call("show_combo", 12)
-	await process_frame
-	if combo_burst_node.visible:
-		return _fail("HUD/BattleHud/ComboBurst should stay hidden after show_combo")
-
 	for slot_path in [
 		"HUD/BattleHud/TopRow/PlayerLeft",
 		"HUD/BattleHud/TopRow/PlayerRight",

@@ -326,8 +326,10 @@ func _ready() -> void:
 	_sfx_react.bus = "Master"
 	add_child(_sfx_react)
 	shadow.texture = SHADOW_TEXTURE
-	shadow.position = Vector2(0.0, -4.0)
+	shadow.position = Vector2(0.0, 8.0)
 	shadow.z_index = -1
+	shadow.modulate = Color(0.0, 0.0, 0.0, 0.9)
+	shadow.scale = Vector2(1.5, 0.78)
 
 
 static func _load_sfx(key: String) -> AudioStream:
@@ -3141,7 +3143,13 @@ func _apply_frame() -> void:
 func _sync_scene_position() -> void:
 	position = Vector2(ground_position.x, ground_position.y - z_height)
 	z_index = int(ground_position.y)
-	shadow.scale = Vector2.ONE * lerpf(0.55, 1.0, clampf(1.0 - z_height / 220.0, 0.0, 1.0))
+	var shadow_ground_factor: float = clampf(1.0 - z_height / 260.0, 0.0, 1.0)
+	shadow.position = Vector2(0.0, z_height + 8.0)
+	shadow.scale = Vector2(
+		lerpf(0.72, 1.5, shadow_ground_factor),
+		lerpf(0.34, 0.78, shadow_ground_factor)
+	)
+	shadow.modulate = Color(0.0, 0.0, 0.0, lerpf(0.22, 0.9, shadow_ground_factor))
 
 
 func _load_texture(path: String) -> Texture2D:

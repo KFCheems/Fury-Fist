@@ -30,7 +30,6 @@ var fighters: Array[Fighter] = []
 var battle_finished: bool = false
 var battle_mode: String = "ffa"  # "ffa" or "2v2"
 var _paused: bool = false
-var _confirm_dialog: AcceptDialog = null
 var _shake_amount: float = 0.0
 var _camera_base: Vector2 = Vector2.ZERO
 var _shake_offset: Vector2 = Vector2.ZERO
@@ -123,10 +122,6 @@ func _refresh_localized_text() -> void:
 	battle_hud.set_help_text(Localization.text("battle.help"))
 	_refresh_name_labels()
 	_refresh_info_label()
-	if _confirm_dialog != null:
-		_confirm_dialog.dialog_text = Localization.text("battle.exit_confirm")
-		_confirm_dialog.ok_button_text = Localization.text("battle.exit_yes")
-		_confirm_dialog.cancel_button_text = Localization.text("battle.exit_no")
 	_refresh_pause_menu_text()
 
 
@@ -495,8 +490,6 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func request_exit_confirm() -> bool:
-	if _confirm_dialog != null:
-		return false
 	_toggle_pause_menu()
 	return true
 
@@ -618,7 +611,6 @@ func _on_fighter_hp_changed(current_hp: int, _max_hp: int, fighter: Fighter) -> 
 	var damage: int = old_hp - current_hp
 	if damage > 0:
 		_spawn_damage_number(damage, fighter.position, fid)
-		battle_hud.show_combo(damage)
 	# Hit flash
 	if damage > 0 and fighter.visual.material is ShaderMaterial:
 		(fighter.visual.material as ShaderMaterial).set_shader_parameter("flash_amount", 1.0)
@@ -764,40 +756,6 @@ func _spawn_damage_number(damage: int, world_pos: Vector2, target_id: int) -> vo
 			_damage_number_root.add_child(dn)
 			_damage_numbers.append(dn)
 	dn.show_damage(damage, world_pos, target_id)
-
-
-func _show_exit_confirm() -> void:
-	if _confirm_dialog != null:
-		return
-	_paused = true
-	get_tree().paused = true
-	_confirm_dialog = ConfirmationDialog.new()
-	_confirm_dialog.dialog_text = Localization.text("battle.exit_confirm")
-	_confirm_dialog.ok_button_text = Localization.text("battle.exit_yes")
-	_confirm_dialog.cancel_button_text = Localization.text("battle.exit_no")
-	_confirm_dialog.process_mode = Node.PROCESS_MODE_ALWAYS
-	_confirm_dialog.confirmed.connect(_on_exit_confirmed)
-	_confirm_dialog.canceled.connect(_on_exit_canceled)
-	_confirm_dialog.close_requested.connect(_on_exit_canceled)
-	add_child(_confirm_dialog)
-	_confirm_dialog.popup_centered()
-
-
-func _on_exit_confirmed() -> void:
-	_cleanup_dialog()
-	exit_requested.emit()
-
-
-func _on_exit_canceled() -> void:
-	_cleanup_dialog()
-
-
-func _cleanup_dialog() -> void:
-	get_tree().paused = false
-	_paused = false
-	if _confirm_dialog != null:
-		_confirm_dialog.queue_free()
-		_confirm_dialog = null
 
 
 func _pick_random_stage() -> String:
