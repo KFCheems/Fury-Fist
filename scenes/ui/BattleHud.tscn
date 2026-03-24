@@ -1,9 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dwsdwkchx8xir"]
 
-[ext_resource type="Script" path="res://scripts/ui/battle_hud.gd" id="1_script"]
-[ext_resource type="Theme" path="res://resources/fury_poster_theme.tres" id="2_theme"]
+[ext_resource type="Script" uid="uid://lxls4pneyynm" path="res://scripts/ui/battle_hud.gd" id="1_script"]
+[ext_resource type="Theme" uid="uid://bnc0aw2bwvnxy" path="res://resources/fury_poster_theme.tres" id="2_theme"]
 
-[node name="BattleHud" type="Control"]
+[node name="BattleHud" type="Control" unique_id=1593987181]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -13,56 +13,55 @@ grow_vertical = 2
 theme = ExtResource("2_theme")
 script = ExtResource("1_script")
 
-[node name="TopRow" type="Control" parent="."]
+[node name="TopRow" type="Control" parent="." unique_id=1144222341]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="PlayerLeft" type="Panel" parent="TopRow" unique_id=1790653740]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="PlayerLeft" type="Panel" parent="TopRow"]
+[node name="PlayerLeftSupport" type="Panel" parent="TopRow" unique_id=18312120]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="PlayerLeftSupport" type="Panel" parent="TopRow"]
+[node name="PlayerRight" type="Panel" parent="TopRow" unique_id=1045009788]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="PlayerRight" type="Panel" parent="TopRow"]
+[node name="PlayerRightSupport" type="Panel" parent="TopRow" unique_id=842750440]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="PlayerRightSupport" type="Panel" parent="TopRow"]
+[node name="CenterCore" type="Control" parent="." unique_id=366447228]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Banner" type="Panel" parent="CenterCore" unique_id=1767089392]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="CenterCore" type="Control" parent="."]
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Banner" type="Panel" parent="CenterCore"]
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Label" type="Label" parent="CenterCore/Banner"]
+[node name="Label" type="Label" parent="CenterCore/Banner" unique_id=957842732]
 layout_mode = 0
 text = "Battle"
 
-[node name="BottomHelp" type="Panel" parent="."]
+[node name="BottomHelp" type="Panel" parent="." unique_id=1358705445]
 layout_mode = 0
 mouse_filter = 2
 
-[node name="Label" type="Label" parent="BottomHelp"]
+[node name="Label" type="Label" parent="BottomHelp" unique_id=1937768969]
 layout_mode = 0
 text = "Controls"
 
-[node name="ComboBurst" type="Panel" parent="."]
+[node name="ComboBurst" type="Panel" parent="." unique_id=1615181245]
 layout_mode = 0
-visible = false
 mouse_filter = 2
 
-[node name="Stamp" type="TextureRect" parent="ComboBurst"]
+[node name="Stamp" type="TextureRect" parent="ComboBurst" unique_id=177439785]
 layout_mode = 0
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Value" type="Label" parent="ComboBurst"]
+[node name="Value" type="Label" parent="ComboBurst" unique_id=1488823840]
 layout_mode = 0
 text = "SMASH 12"

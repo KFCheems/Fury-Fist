@@ -4,11 +4,18 @@ class_name BattleScene
 signal exit_requested()
 
 const FIGHTER_SCENE: PackedScene = preload("res://scenes/battle/Fighter.tscn")
+const UI_THEME: Theme = preload("res://resources/fury_poster_theme.tres")
 const SHAKE_DECAY: float = 8.0
 const SHAKE_INTENSITY: float = 6.0
 const MAX_DAMAGE_NUMBERS: int = 16
 const DEMO_RESTART_DELAY: float = 0.6
-const CAMERA_ZOOM: Vector2 = Vector2(0.88, 0.88)
+const CAMERA_STAGE_FIT_OVERSCAN: float = 0.94
+const PAUSE_REFERENCE_SIZE: Vector2 = Vector2(1280.0, 720.0)
+const PAUSE_COMPACT_ASPECT: float = 1.55
+const MENU_BUTTON_BASE_FONT_COLOR: Color = Color(0.94902, 0.960784, 0.988235, 1.0)
+const MENU_BUTTON_HOVER_FONT_COLOR: Color = Color(1.0, 0.94902, 0.705882, 1.0)
+const MENU_BUTTON_FOCUS_FONT_COLOR: Color = Color(0.172549, 0.0470588, 0.0392157, 1.0)
+const MENU_BUTTON_FOCUS_HOVER_COLOR: Color = Color(0.231373, 0.0705882, 0.054902, 1.0)
 
 @onready var background: Sprite2D = $StageRoot/Background
 @onready var fighters_root: Node2D = $StageRoot/Fighters
@@ -18,6 +25,7 @@ const CAMERA_ZOOM: Vector2 = Vector2(0.88, 0.88)
 var stage_data: Dictionary = {}
 var session_data: Dictionary = {}
 var stage_rect: Rect2 = Rect2()
+var _stage_size: Vector2 = Vector2.ZERO
 var fighters: Array[Fighter] = []
 var battle_finished: bool = false
 var battle_mode: String = "ffa"  # "ffa" or "2v2"
@@ -39,6 +47,17 @@ var _result_sfx_player: AudioStreamPlayer = null
 var _mute_audio: bool = false
 var _loop_demo: bool = false
 var _demo_restart_timer: float = 0.0
+var _last_viewport_size: Vector2 = Vector2.ZERO
+var _pause_menu_layer: CanvasLayer = null
+var _pause_menu_scrim: ColorRect = null
+var _pause_menu_panel: Panel = null
+var _pause_menu_accent_top: ColorRect = null
+var _pause_menu_accent_glow: ColorRect = null
+var _pause_menu_title: Label = null
+var _pause_menu_subtitle: Label = null
+var _pause_menu_buttons: VBoxContainer = null
+var _pause_buttons: Array[Button] = []
+var _pause_focus_index: int = 0
 
 
 func _ready() -> void:
@@ -57,6 +76,7 @@ func _ready() -> void:
 	_result_sfx_player = AudioStreamPlayer.new()
 	_result_sfx_player.bus = "Master"
 	add_child(_result_sfx_player)
+	_ensure_pause_menu()
 	_refresh_localized_text()
 
 
@@ -64,7 +84,9 @@ func start_session(session: Dictionary) -> void:
 	session_data = session
 	battle_finished = false
 	battle_mode = String(session.get("mode", "ffa"))
-	_paused = false
+	_set_battle_paused(false)
+	if _pause_menu_layer != null:
+		_pause_menu_layer.visible = false
 	_mute_audio = bool(session.get("mute_audio", false))
 	_loop_demo = bool(session.get("loop_demo", false))
 	_demo_restart_timer = 0.0
@@ -105,10 +127,218 @@ func _refresh_localized_text() -> void:
 		_confirm_dialog.dialog_text = Localization.text("battle.exit_confirm")
 		_confirm_dialog.ok_button_text = Localization.text("battle.exit_yes")
 		_confirm_dialog.cancel_button_text = Localization.text("battle.exit_no")
+	_refresh_pause_menu_text()
+
+
+func _ensure_pause_menu() -> void:
+	if _pause_menu_layer != null:
+		return
+
+	_pause_menu_layer = CanvasLayer.new()
+	_pause_menu_layer.layer = 24
+	add_child(_pause_menu_layer)
+
+	_pause_menu_scrim = ColorRect.new()
+	_pause_menu_scrim.mouse_filter = Control.MOUSE_FILTER_STOP
+	_pause_menu_scrim.color = Color(0.03, 0.01, 0.01, 0.74)
+	_pause_menu_layer.add_child(_pause_menu_scrim)
+
+	_pause_menu_panel = Panel.new()
+	_pause_menu_panel.theme = UI_THEME
+	_pause_menu_layer.add_child(_pause_menu_panel)
+
+	_pause_menu_accent_top = ColorRect.new()
+	_pause_menu_accent_top.color = Color(0.968627, 0.4, 0.137255, 1.0)
+	_pause_menu_panel.add_child(_pause_menu_accent_top)
+
+	_pause_menu_accent_glow = ColorRect.new()
+	_pause_menu_accent_glow.color = Color(1.0, 0.85098, 0.364706, 0.92)
+	_pause_menu_panel.add_child(_pause_menu_accent_glow)
+
+	_pause_menu_title = Label.new()
+	_pause_menu_title.theme = UI_THEME
+	_pause_menu_panel.add_child(_pause_menu_title)
+
+	_pause_menu_subtitle = Label.new()
+	_pause_menu_subtitle.theme = UI_THEME
+	_pause_menu_panel.add_child(_pause_menu_subtitle)
+
+	_pause_menu_buttons = VBoxContainer.new()
+	_pause_menu_buttons.theme = UI_THEME
+	_pause_menu_panel.add_child(_pause_menu_buttons)
+
+	for button_id in ["continue", "restart", "menu"]:
+		var button: Button = Button.new()
+		button.name = button_id
+		button.theme = UI_THEME
+		button.focus_mode = Control.FOCUS_NONE
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.pressed.connect(_on_pause_menu_pressed.bind(button_id))
+		_pause_menu_buttons.add_child(button)
+		_pause_buttons.append(button)
+
+	_pause_menu_layer.visible = false
+	_refresh_pause_menu_text()
+	_layout_pause_menu()
+
+
+func _refresh_pause_menu_text() -> void:
+	if _pause_menu_title == null:
+		return
+	_pause_menu_title.text = "PAUSE MENU"
+	_pause_menu_subtitle.text = "FIGHT CARD / 暂停菜单"
+	if _pause_buttons.size() >= 3:
+		_pause_buttons[0].text = "CONTINUE / 继续  [ESC]"
+		_pause_buttons[1].text = "RESTART / 重新开始  [R]"
+		_pause_buttons[2].text = "MAIN MENU / 返回主菜单  [ENTER]"
+	_update_pause_menu_focus()
+
+
+func _show_pause_menu() -> void:
+	_ensure_pause_menu()
+	_set_battle_paused(true)
+	_pause_focus_index = 0
+	_pause_menu_layer.visible = true
+	_layout_pause_menu()
+	_update_pause_menu_focus()
+
+
+func _hide_pause_menu() -> void:
+	_set_battle_paused(false)
+	if _pause_menu_layer != null:
+		_pause_menu_layer.visible = false
+
+
+func _toggle_pause_menu() -> void:
+	if _pause_menu_layer != null and _pause_menu_layer.visible:
+		_hide_pause_menu()
+	else:
+		_show_pause_menu()
+
+
+func _set_battle_paused(paused: bool) -> void:
+	_paused = paused
+	var process_mode: int = Node.PROCESS_MODE_DISABLED if paused else Node.PROCESS_MODE_INHERIT
+	for fighter in fighters:
+		if fighter != null:
+			fighter.process_mode = process_mode
+	if fighters_root != null:
+		fighters_root.process_mode = process_mode
+	if camera != null:
+		camera.process_mode = process_mode
+	if _damage_number_root != null:
+		_damage_number_root.process_mode = process_mode
+	if _bgm_player != null:
+		_bgm_player.stream_paused = paused
+	if _result_sfx_player != null:
+		_result_sfx_player.stream_paused = paused
+
+
+func _layout_pause_menu() -> void:
+	if _pause_menu_layer == null or _pause_menu_panel == null:
+		return
+	var viewport_size: Vector2 = get_viewport_rect().size
+	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
+		return
+
+	var aspect: float = viewport_size.x / maxf(viewport_size.y, 1.0)
+	var compact: bool = aspect < PAUSE_COMPACT_ASPECT
+	var scale: float = clampf(
+		minf(viewport_size.x / PAUSE_REFERENCE_SIZE.x, viewport_size.y / PAUSE_REFERENCE_SIZE.y),
+		0.85,
+		1.4
+	)
+	_pause_menu_scrim.position = Vector2.ZERO
+	_pause_menu_scrim.size = viewport_size
+
+	var panel_size: Vector2 = Vector2(
+		clampf(viewport_size.x * (0.38 if compact else 0.32), 330.0 * scale, 460.0 * scale),
+		clampf(viewport_size.y * 0.52, 300.0 * scale, 440.0 * scale)
+	)
+	_pause_menu_panel.position = (viewport_size - panel_size) * 0.5
+	_pause_menu_panel.size = panel_size
+
+	_pause_menu_accent_top.position = Vector2(18.0 * scale, 18.0 * scale)
+	_pause_menu_accent_top.size = Vector2(panel_size.x * 0.56, maxf(9.0 * scale, 9.0))
+	_pause_menu_accent_glow.position = Vector2(18.0 * scale, 30.0 * scale)
+	_pause_menu_accent_glow.size = Vector2(panel_size.x * 0.72, maxf(4.0 * scale, 4.0))
+
+	_pause_menu_title.position = Vector2(24.0 * scale, 48.0 * scale)
+	_pause_menu_title.size = Vector2(panel_size.x - (48.0 * scale), 42.0 * scale)
+	_pause_menu_title.add_theme_font_size_override("font_size", int(roundf(clampf(28.0 * scale, 24.0, 34.0))))
+
+	_pause_menu_subtitle.position = Vector2(26.0 * scale, 84.0 * scale)
+	_pause_menu_subtitle.size = Vector2(panel_size.x - (52.0 * scale), 20.0 * scale)
+	_pause_menu_subtitle.add_theme_font_size_override("font_size", int(roundf(clampf(12.0 * scale, 11.0, 14.0))))
+
+	_pause_menu_buttons.position = Vector2(24.0 * scale, 126.0 * scale)
+	_pause_menu_buttons.size = Vector2(panel_size.x - (48.0 * scale), panel_size.y - (150.0 * scale))
+	_pause_menu_buttons.add_theme_constant_override("separation", int(roundf(clampf(12.0 * scale, 10.0, 16.0))))
+
+	var button_size: Vector2 = Vector2(
+		_pause_menu_buttons.size.x,
+		roundf(clampf(48.0 * scale, 44.0, 56.0))
+	)
+	for button in _pause_buttons:
+		button.custom_minimum_size = button_size
+
+
+func _update_pause_menu_focus() -> void:
+	if _pause_buttons.is_empty():
+		return
+	var focus_style: StyleBox = UI_THEME.get_stylebox("focus", "Button")
+	for i in range(_pause_buttons.size()):
+		var btn: Button = _pause_buttons[i]
+		if i == _pause_focus_index:
+			btn.add_theme_stylebox_override("normal", focus_style)
+			btn.add_theme_stylebox_override("hover", focus_style)
+			btn.add_theme_stylebox_override("pressed", focus_style)
+			btn.add_theme_color_override("font_color", MENU_BUTTON_FOCUS_FONT_COLOR)
+			btn.add_theme_color_override("font_hover_color", MENU_BUTTON_FOCUS_HOVER_COLOR)
+			btn.add_theme_color_override("font_pressed_color", MENU_BUTTON_FOCUS_FONT_COLOR)
+			btn.add_theme_color_override("font_focus_color", MENU_BUTTON_FOCUS_FONT_COLOR)
+		else:
+			btn.remove_theme_stylebox_override("normal")
+			btn.remove_theme_stylebox_override("hover")
+			btn.remove_theme_stylebox_override("pressed")
+			btn.add_theme_color_override("font_color", MENU_BUTTON_BASE_FONT_COLOR)
+			btn.add_theme_color_override("font_hover_color", MENU_BUTTON_HOVER_FONT_COLOR)
+			btn.add_theme_color_override("font_pressed_color", MENU_BUTTON_BASE_FONT_COLOR)
+			btn.add_theme_color_override("font_focus_color", MENU_BUTTON_BASE_FONT_COLOR)
+
+
+func _move_pause_focus(direction: int) -> void:
+	if _pause_buttons.is_empty():
+		return
+	_pause_focus_index = wrapi(_pause_focus_index + direction, 0, _pause_buttons.size())
+	_update_pause_menu_focus()
+
+
+func _activate_pause_menu_action() -> void:
+	if _pause_buttons.is_empty():
+		return
+	_on_pause_menu_pressed(_pause_buttons[_pause_focus_index].name)
+
+
+func _on_pause_menu_pressed(action: String) -> void:
+	match action:
+		"continue":
+			_hide_pause_menu()
+		"restart":
+			_hide_pause_menu()
+			start_session(session_data.duplicate(true))
+		"menu":
+			_hide_pause_menu()
+			exit_requested.emit()
+
+
+func _notification(what: int) -> void:
+	if false:
+		pass
 
 
 func _refresh_name_labels() -> void:
-	var fallback_avatar: Texture2D = load("res://assets/extracted/main/avatar-unknown.png") as Texture2D
+	var fallback_avatar: Texture2D = _load_optional_texture("res://assets/extracted/main/avatar-unknown.png")
 	battle_hud.configure_slots(fighters.size())
 	for i in range(fighters.size()):
 		var fighter: Fighter = fighters[i]
@@ -124,7 +354,7 @@ func _refresh_name_labels() -> void:
 		battle_hud.set_slot_defeated(i, fighter.is_defeated())
 		var role_id: String = String(fighter.role_data.get("id", ""))
 		var avatar_path: String = "res://assets/extracted/main/avatar-%s.png" % role_id
-		var avatar_tex: Texture2D = load(avatar_path) as Texture2D
+		var avatar_tex: Texture2D = _load_optional_texture(avatar_path)
 		battle_hud.set_slot_avatar(i, avatar_tex if avatar_tex != null else fallback_avatar)
 
 
@@ -193,7 +423,32 @@ func _get_team_result_text() -> String:
 	return _format_result_banner(Localization.text("battle.result.team_lose"))
 
 
+func _load_optional_texture(path: String) -> Texture2D:
+	if path.is_empty():
+		return null
+	if not ResourceLoader.exists(path) and not FileAccess.file_exists(ProjectSettings.globalize_path(path)):
+		return null
+	return load(path) as Texture2D
+
+
+func _fit_camera_to_stage() -> void:
+	if camera == null or _stage_size.x <= 0.0 or _stage_size.y <= 0.0:
+		return
+	var viewport_size: Vector2 = get_viewport_rect().size
+	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
+		return
+	var fit_zoom: float = (viewport_size.y / _stage_size.y) * CAMERA_STAGE_FIT_OVERSCAN
+	fit_zoom = clampf(fit_zoom, 1.12, 1.55)
+	camera.zoom = Vector2(fit_zoom, fit_zoom)
+
+
 func _process(delta: float) -> void:
+	var viewport_size: Vector2 = get_viewport_rect().size
+	if viewport_size != _last_viewport_size:
+		_last_viewport_size = viewport_size
+		_fit_camera_to_stage()
+	if _pause_menu_layer != null and _pause_menu_layer.visible:
+		_layout_pause_menu()
 	if _paused:
 		return
 	if battle_finished and _loop_demo and _demo_restart_timer > 0.0:
@@ -210,15 +465,39 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _pause_menu_layer != null and _pause_menu_layer.visible:
+		if event is InputEventKey and event.pressed and not event.echo:
+			if event.is_action_pressed("ui_up"):
+				_move_pause_focus(-1)
+				get_viewport().set_input_as_handled()
+				return
+			if event.is_action_pressed("ui_down"):
+				_move_pause_focus(1)
+				get_viewport().set_input_as_handled()
+				return
+			if event.is_action_pressed("ui_accept"):
+				_activate_pause_menu_action()
+				get_viewport().set_input_as_handled()
+				return
+			if event.is_action_pressed("ui_cancel"):
+				_hide_pause_menu()
+				get_viewport().set_input_as_handled()
+				return
+			var key_event: InputEventKey = event as InputEventKey
+			if key_event.keycode == KEY_R or key_event.physical_keycode == KEY_R:
+				_on_pause_menu_pressed("restart")
+				get_viewport().set_input_as_handled()
+				return
+		return
 	if event is InputEventKey and event.pressed and not event.echo and event.is_action_pressed("ui_cancel"):
 		if request_exit_confirm():
 			get_viewport().set_input_as_handled()
 
 
 func request_exit_confirm() -> bool:
-	if _paused or _confirm_dialog != null:
+	if _confirm_dialog != null:
 		return false
-	_show_exit_confirm()
+	_toggle_pause_menu()
 	return true
 
 
@@ -231,13 +510,14 @@ func _load_stage() -> void:
 		stage_data = GameData.load_stage("arena_1")
 	var size_values: Array = stage_data.get("size", [1280, 510])
 	var stage_size: Vector2 = Vector2(float(size_values[0]), float(size_values[1]))
-	var texture: Texture2D = load("res://%s" % stage_data.get("background", ""))
+	_stage_size = stage_size
+	var texture: Texture2D = _load_optional_texture("res://%s" % stage_data.get("background", ""))
 	background.texture = texture
 	background.position = stage_size / 2.0
 	$StageRoot.position = Vector2.ZERO
 	_camera_base = Vector2(stage_size.x / 2.0, stage_size.y / 2.0)
 	camera.position = _camera_base
-	camera.zoom = CAMERA_ZOOM
+	_fit_camera_to_stage()
 	camera.offset = Vector2.ZERO
 	stage_rect = Rect2(
 		Vector2(float(stage_data.get("land_origin", [20, 268])[0]), float(stage_data.get("land_origin", [20, 268])[1])),
@@ -419,10 +699,10 @@ func _update_camera() -> void:
 		max_alive_x = maxf(max_alive_x, x)
 	var target_x: float = (min_alive_x + max_alive_x) / 2.0
 	var viewport_size: Vector2 = get_viewport_rect().size
-	var half_vp: float = viewport_size.x * 0.5 * camera.zoom.x
+	var half_vp: float = viewport_size.x * 0.5 / maxf(camera.zoom.x, 0.001)
 	var camera_min_x: float = maxf(half_vp, stage_rect.position.x + half_vp)
 	var camera_max_x: float = minf(
-		float(stage_data.get("size", [1280, 510])[0]) - half_vp,
+		_stage_size.x - half_vp,
 		stage_rect.position.x + stage_rect.size.x - half_vp
 	)
 	var desired_x: float = clampf(target_x, camera_min_x, maxf(camera_max_x, camera_min_x))
@@ -430,7 +710,7 @@ func _update_camera() -> void:
 	_camera_base.x = lerpf(_camera_base.x, desired_x, follow_speed)
 	camera.position = _camera_base
 	camera.offset = _shake_offset
-	var camera_margin: float = 24.0 * camera.zoom.x
+	var camera_margin: float = 24.0 / maxf(camera.zoom.x, 0.001)
 	var cam_left: float = _camera_base.x - half_vp + camera_margin
 	var cam_right: float = _camera_base.x + half_vp - camera_margin
 	for fighter in fighters:

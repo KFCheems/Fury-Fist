@@ -27,7 +27,7 @@ const MENU_BUTTON_FOCUS_HOVER_COLOR: Color = Color(0.231373, 0.0705882, 0.054902
 @onready var ticket_accent_top: ColorRect = $MenuLayer/MenuTicket/TicketAccentTop
 @onready var ticket_accent_glow: ColorRect = $MenuLayer/MenuTicket/TicketAccentGlow
 @onready var main_menu: VBoxContainer = $MenuLayer/MenuTicket/MainMenu
-@onready var hero_poster: Panel = $MenuLayer/HeroPoster
+@onready var hero_poster: Panel = get_node_or_null("MenuLayer/HeroPoster") as Panel
 @onready var submenu_panel: Panel = $MenuLayer/SubmenuPanel
 @onready var submenu_title: Label = $MenuLayer/SubmenuPanel/Title
 @onready var submenu_buttons: VBoxContainer = $MenuLayer/SubmenuPanel/Buttons
@@ -65,13 +65,13 @@ const MENU_BUTTON_FOCUS_HOVER_COLOR: Color = Color(0.231373, 0.0705882, 0.054902
 @onready var skill_panel: Panel = $RoleSelectLayer/RoleSelect/InfoBoard/Skills
 @onready var skill_title: Label = $RoleSelectLayer/RoleSelect/InfoBoard/Skills/SkillTitle
 @onready var skill_list: RichTextLabel = $RoleSelectLayer/RoleSelect/InfoBoard/Skills/SkillList
-@onready var role_select_poster: Panel = $RoleSelectLayer/RoleSelect/HeroPoster
-@onready var role_select_poster_slash: ColorRect = $RoleSelectLayer/RoleSelect/HeroPoster/PosterSlash
-@onready var role_select_poster_name: Label = $RoleSelectLayer/RoleSelect/HeroPoster/PosterName
-@onready var role_select_poster_tagline: Label = $RoleSelectLayer/RoleSelect/HeroPoster/PosterTagline
-@onready var role_select_poster_frame: Panel = $RoleSelectLayer/RoleSelect/HeroPoster/PreviewFrame
-@onready var role_select_poster_preview: TextureRect = $RoleSelectLayer/RoleSelect/HeroPoster/PreviewFrame/Preview
-@onready var role_select_poster_stamp: TextureRect = $RoleSelectLayer/RoleSelect/HeroPoster/Stamp
+@onready var role_select_poster: Panel = get_node_or_null("RoleSelectLayer/RoleSelect/HeroPoster") as Panel
+@onready var role_select_poster_slash: ColorRect = get_node_or_null("RoleSelectLayer/RoleSelect/HeroPoster/PosterSlash") as ColorRect
+@onready var role_select_poster_name: Label = get_node_or_null("RoleSelectLayer/RoleSelect/HeroPoster/PosterName") as Label
+@onready var role_select_poster_tagline: Label = get_node_or_null("RoleSelectLayer/RoleSelect/HeroPoster/PosterTagline") as Label
+@onready var role_select_poster_frame: Panel = get_node_or_null("RoleSelectLayer/RoleSelect/HeroPoster/PreviewFrame") as Panel
+@onready var role_select_poster_preview: TextureRect = get_node_or_null("RoleSelectLayer/RoleSelect/HeroPoster/PreviewFrame/Preview") as TextureRect
+@onready var role_select_poster_stamp: TextureRect = get_node_or_null("RoleSelectLayer/RoleSelect/HeroPoster/Stamp") as TextureRect
 @onready var role_select_roster_strip: Panel = $RoleSelectLayer/RoleSelect/RosterStrip
 @onready var role_select_roster_label: Label = $RoleSelectLayer/RoleSelect/RosterStrip/StripLabel
 @onready var role_select_roster_cards: HBoxContainer = $RoleSelectLayer/RoleSelect/RosterStrip/Cards
@@ -123,19 +123,20 @@ const MENU_BGM_PATHS: Array[String] = [
 func _ready() -> void:
 	_role_ids = GameData.get_role_ids()
 	_connect_language_signal()
-	tiled_background.texture = load("res://assets/extracted/main/background-image.png") as Texture2D
-	front_wave_a.texture = load("res://assets/extracted/main/front-wave-img.png") as Texture2D
+	tiled_background.texture = _load_optional_texture("res://assets/extracted/main/background-image.png")
+	front_wave_a.texture = _load_optional_texture("res://assets/extracted/main/front-wave-img.png")
 	front_wave_b.texture = front_wave_a.texture
-	back_wave_a.texture = load("res://assets/extracted/main/back-wave-img.png") as Texture2D
+	back_wave_a.texture = _load_optional_texture("res://assets/extracted/main/back-wave-img.png")
 	back_wave_b.texture = back_wave_a.texture
-	_front_wave_width = front_wave_a.texture.get_width()
-	_back_wave_width = back_wave_a.texture.get_width()
+	_front_wave_width = float(front_wave_a.texture.get_width()) if front_wave_a.texture != null else 1.0
+	_back_wave_width = float(back_wave_a.texture.get_width()) if back_wave_a.texture != null else 1.0
 	_reset_waves()
 	_primary_logo_texture = _load_primary_logo()
 	logo.texture = _primary_logo_texture
 
 	role_select.visible = false
 	submenu_panel.visible = false
+	_ensure_optional_ui_nodes()
 	_setup_main_menu()
 	_setup_role_select()
 	_refresh_localized_text()
@@ -204,6 +205,23 @@ func _setup_main_menu() -> void:
 			_apply_menu_button_theme(child as Button)
 
 
+func _ensure_optional_ui_nodes() -> void:
+	if role_select_poster == null:
+		role_select_poster = Panel.new()
+	if role_select_poster_slash == null:
+		role_select_poster_slash = ColorRect.new()
+	if role_select_poster_name == null:
+		role_select_poster_name = Label.new()
+	if role_select_poster_tagline == null:
+		role_select_poster_tagline = Label.new()
+	if role_select_poster_frame == null:
+		role_select_poster_frame = Panel.new()
+	if role_select_poster_preview == null:
+		role_select_poster_preview = TextureRect.new()
+	if role_select_poster_stamp == null:
+		role_select_poster_stamp = TextureRect.new()
+
+
 func _setup_role_select() -> void:
 	prev_role_button.pressed.connect(_on_prev_role)
 	next_role_button.pressed.connect(_on_next_role)
@@ -256,16 +274,20 @@ func _refresh_localized_text() -> void:
 	speed_label.text = Localization.text("role.stats.speed")
 	skill_title.text = Localization.text("role.skills")
 	role_select_roster_label.text = "ROSTER / 阵容"
-	prev_role_button.text = Localization.text("role.prev")
-	next_role_button.text = Localization.text("role.next")
-	select_role_button.text = Localization.text("role.select")
-	back_role_button.text = Localization.text("menu.back")
+	prev_role_button.text = _with_button_hint(Localization.text("role.prev"), "A")
+	next_role_button.text = _with_button_hint(Localization.text("role.next"), "D")
+	select_role_button.text = _with_button_hint(Localization.text("role.select"), "ENTER")
+	back_role_button.text = _with_button_hint(Localization.text("menu.back"), "ESC")
 	_refresh_submenu_text()
 	_refresh_role_roster_cards()
 	_apply_menu_layout()
 	_apply_role_select_layout()
 	if role_select.visible:
 		_update_role_selection()
+
+
+func _with_button_hint(label: String, hint: String) -> String:
+	return "%s  [%s]" % [label, hint]
 
 
 func _refresh_submenu_text() -> void:
@@ -396,6 +418,8 @@ func _start_menu_bgm() -> void:
 
 func _play_menu_bgm_track() -> void:
 	var path: String = MENU_BGM_PATHS[_menu_bgm_index % MENU_BGM_PATHS.size()]
+	if not ResourceLoader.exists(path) and not FileAccess.file_exists(ProjectSettings.globalize_path(path)):
+		return
 	var stream: AudioStream = load(path) as AudioStream
 	if stream == null:
 		return
@@ -527,7 +551,8 @@ func _apply_menu_layout() -> void:
 	)
 	main_menu.add_theme_constant_override("separation", int(roundf(clampf(14.0 * scale, 12.0, 18.0))))
 
-	hero_poster.visible = false
+	if hero_poster != null:
+		hero_poster.visible = false
 	_place_control(hero_poster, Vector2.ZERO, Vector2.ZERO)
 
 	var submenu_size: Vector2 = Vector2(
@@ -622,6 +647,12 @@ func _load_primary_logo() -> Texture2D:
 	return ImageTexture.create_from_image(image)
 
 
+func _load_optional_texture(path: String) -> Texture2D:
+	if not ResourceLoader.exists(path) and not FileAccess.file_exists(ProjectSettings.globalize_path(path)):
+		return null
+	return load(path) as Texture2D
+
+
 func _get_layout_scale() -> float:
 	var viewport_size: Vector2 = get_viewport_rect().size
 	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
@@ -678,12 +709,18 @@ func _apply_role_select_layout() -> void:
 		Vector2(padding, section_top + board_height + section_gap),
 		Vector2(panel_size.x - (padding * 2.0), roster_height)
 	)
-	role_select_poster.visible = false
-	role_select_poster_slash.visible = false
-	role_select_poster_name.visible = false
-	role_select_poster_tagline.visible = false
-	role_select_poster_frame.visible = false
-	role_select_poster_stamp.visible = false
+	if role_select_poster != null:
+		role_select_poster.visible = false
+	if role_select_poster_slash != null:
+		role_select_poster_slash.visible = false
+	if role_select_poster_name != null:
+		role_select_poster_name.visible = false
+	if role_select_poster_tagline != null:
+		role_select_poster_tagline.visible = false
+	if role_select_poster_frame != null:
+		role_select_poster_frame.visible = false
+	if role_select_poster_stamp != null:
+		role_select_poster_stamp.visible = false
 	_place_control(role_select_poster, Vector2.ZERO, Vector2.ZERO)
 
 	var board_padding: float = 20.0 * scale

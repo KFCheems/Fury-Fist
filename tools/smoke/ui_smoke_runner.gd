@@ -48,7 +48,6 @@ func _check_all() -> bool:
 func _check_assets_brand() -> bool:
 	var required_assets := [
 		"res://assets/branding/fury_fist_logo.png",
-		"res://assets/branding/fury_fist_stamp.svg",
 	]
 
 	for asset_path in required_assets:
@@ -89,8 +88,6 @@ func _check_menu_layout() -> bool:
 		return _fail("Missing node: MenuLayer/MenuTicket")
 
 	var hero_poster: Node = main_scene.get_node_or_null("MenuLayer/HeroPoster")
-	if hero_poster == null:
-		return _fail("Missing node: MenuLayer/HeroPoster")
 
 	var logo_mark: TextureRect = main_scene.get_node_or_null("MenuLayer/LogoStack/Logo") as TextureRect
 	if logo_mark == null or logo_mark.texture == null:
@@ -102,7 +99,7 @@ func _check_menu_layout() -> bool:
 		return false
 	if not _require_control_inside("MenuLayer/MenuTicket", menu_ticket as Control, viewport_rect):
 		return false
-	if (hero_poster as Control).visible:
+	if hero_poster != null and (hero_poster as Control).visible:
 		return _fail("MenuLayer/HeroPoster should stay hidden on the start menu")
 
 	var main_menu: VBoxContainer = main_scene.get_node_or_null("MenuLayer/MenuTicket/MainMenu") as VBoxContainer
@@ -157,8 +154,6 @@ func _check_role_select_layout() -> bool:
 		return _fail("Missing node: RoleSelectLayer/RoleSelect/InfoBoard")
 
 	var hero_poster: Node = main_scene.get_node_or_null("RoleSelectLayer/RoleSelect/HeroPoster")
-	if hero_poster == null:
-		return _fail("Missing node: RoleSelectLayer/RoleSelect/HeroPoster")
 
 	var roster_strip: Node = main_scene.get_node_or_null("RoleSelectLayer/RoleSelect/RosterStrip")
 	if roster_strip == null:
@@ -180,7 +175,7 @@ func _check_role_select_layout() -> bool:
 	var role_select_rect: Rect2 = role_select.get_global_rect()
 	if not _require_control_inside("RoleSelectLayer/RoleSelect/InfoBoard", info_board as Control, role_select_rect):
 		return false
-	if (hero_poster as Control).visible:
+	if hero_poster != null and (hero_poster as Control).visible:
 		return _fail("RoleSelectLayer/RoleSelect/HeroPoster should be hidden in compact info layout")
 	if not _require_control_inside("RoleSelectLayer/RoleSelect/InfoBoard/Info/PreviewBox", main_scene.get_node_or_null("RoleSelectLayer/RoleSelect/InfoBoard/Info/PreviewBox") as Control, (info_board as Control).get_global_rect()):
 		return false

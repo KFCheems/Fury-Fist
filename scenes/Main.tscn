@@ -115,10 +115,10 @@ offset_bottom = 146.0
 color = Color(0.996078, 0.772549, 0.411765, 0.9)
 
 [node name="MenuTicket" type="Panel" parent="MenuLayer" unique_id=150773007]
-offset_left = 34.0
-offset_top = 170.0
-offset_right = 318.0
-offset_bottom = 546.0
+offset_left = 41.0
+offset_top = 177.0
+offset_right = 325.0
+offset_bottom = 553.0
 theme = ExtResource("2_theme")
 theme_override_styles/panel = SubResource("StyleBox_menu_ticket")
 
@@ -216,10 +216,10 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="SubmenuPanel" type="Panel" parent="MenuLayer" unique_id=374483760]
-offset_left = 330.0
-offset_top = 168.0
-offset_right = 610.0
-offset_bottom = 458.0
+offset_left = 523.0
+offset_top = 178.0
+offset_right = 803.0
+offset_bottom = 468.0
 theme = ExtResource("2_theme")
 theme_override_styles/panel = SubResource("StyleBox_submenu_ticket")
 
