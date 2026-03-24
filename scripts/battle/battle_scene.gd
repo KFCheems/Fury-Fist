@@ -10,6 +10,13 @@ const SHAKE_INTENSITY: float = 6.0
 const MAX_DAMAGE_NUMBERS: int = 16
 const DEMO_RESTART_DELAY: float = 0.6
 const CAMERA_STAGE_FIT_OVERSCAN: float = 0.94
+const MENU_DEMO_ZOOM_MIN_MULT: float = 0.94
+const MENU_DEMO_ZOOM_MAX_MULT: float = 1.42
+const MENU_DEMO_ZOOM_TARGET_BIAS: float = 1.46
+const MENU_DEMO_ZOOM_SPREAD_DIVISOR: float = 640.0
+const MENU_DEMO_CENTER_ZONE_RATIO: float = 0.66
+const MENU_DEMO_TRACK_BASE_SPEED: float = 7.2
+const MENU_DEMO_HIT_ZOOM_BOOST_SCALE: float = 0.004
 const PAUSE_REFERENCE_SIZE: Vector2 = Vector2(1280.0, 720.0)
 const PAUSE_COMPACT_ASPECT: float = 1.55
 const MENU_BUTTON_BASE_FONT_COLOR: Color = Color(0.94902, 0.960784, 0.988235, 1.0)
@@ -447,8 +454,8 @@ func _fit_camera_to_stage() -> void:
 	_demo_base_zoom = fit_zoom
 	if _menu_demo_camera:
 		if _demo_zoom <= 0.0:
-			_demo_zoom = fit_zoom
-		_demo_zoom = clampf(_demo_zoom, fit_zoom * 0.78, fit_zoom * 1.22)
+			_demo_zoom = fit_zoom * 1.08
+		_demo_zoom = clampf(_demo_zoom, fit_zoom * MENU_DEMO_ZOOM_MIN_MULT, fit_zoom * MENU_DEMO_ZOOM_MAX_MULT)
 		camera.zoom = Vector2(_demo_zoom, _demo_zoom)
 		_apply_embedded_demo_camera()
 		return
@@ -726,11 +733,17 @@ func _update_camera() -> void:
 	var follow_speed: float = 1.0 - exp(-5.0 * delta)
 	if _menu_demo_camera:
 		var spread: float = max_alive_x - min_alive_x
-		var target_zoom: float = clampf(_demo_base_zoom * (1.34 - (spread / 540.0)), _demo_base_zoom * 0.82, _demo_base_zoom * 1.18)
-		_demo_zoom = lerpf(_demo_zoom, target_zoom, 1.0 - exp(-3.6 * delta))
+		var target_zoom: float = clampf(
+			_demo_base_zoom * (MENU_DEMO_ZOOM_TARGET_BIAS - (spread / MENU_DEMO_ZOOM_SPREAD_DIVISOR)) + (_shake_amount * MENU_DEMO_HIT_ZOOM_BOOST_SCALE),
+			_demo_base_zoom * MENU_DEMO_ZOOM_MIN_MULT,
+			_demo_base_zoom * MENU_DEMO_ZOOM_MAX_MULT
+		)
+		_demo_zoom = lerpf(_demo_zoom, target_zoom, 1.0 - exp(-4.8 * delta))
 		camera.zoom = Vector2(_demo_zoom, _demo_zoom)
+		follow_speed = 1.0 - exp(-(MENU_DEMO_TRACK_BASE_SPEED + minf(spread / 180.0, 2.6)) * delta)
 	var viewport_size: Vector2 = get_viewport_rect().size
-	var half_vp: float = viewport_size.x * 0.5 / maxf(camera.zoom.x, 0.001)
+	var visible_ratio: float = MENU_DEMO_CENTER_ZONE_RATIO if _menu_demo_camera else 1.0
+	var half_vp: float = viewport_size.x * 0.5 * visible_ratio / maxf(camera.zoom.x, 0.001)
 	var camera_min_x: float = maxf(half_vp, stage_rect.position.x + half_vp)
 	var camera_max_x: float = minf(
 		_stage_size.x - half_vp,
