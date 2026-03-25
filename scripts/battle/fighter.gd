@@ -1820,11 +1820,11 @@ func _start_staged_role_catch_skill(skill_name: String, target: Fighter) -> void
 			target.facing = facing
 			_update_catch_alignment()
 		"elbow":
-			target.facing = facing
-			_place_skill_target(target, 0.0, 0.0, "hit")
+			target.facing = -facing
+			_place_skill_target(target, 28.0 * float(facing), 0.0, "hit")
 		"kneehit":
 			target.facing = facing
-			_place_skill_target(target, 0.0, 56.0, "lying")
+			_place_skill_target(target, 0.0, 56.0, "lying_hit")
 		"judo":
 			target.facing = -facing
 			_place_skill_target(target, 0.0, 0.0, "hit")
@@ -1846,7 +1846,7 @@ func _start_air_role_catch_skill(skill_name: String, target: Fighter) -> void:
 			role_skill_timer = 0.0
 		"lift_jump":
 			target.pending_throw_attacker = self
-			target._set_state("lying", true)
+			target._set_state("lying_hit", true)
 			target.airborne_script = "lift_jump_target"
 			target.airborne_script_source = self
 			_release_catch(false, false, false)
@@ -1950,7 +1950,8 @@ func _finish_staged_grapple(target: Fighter, set_rest: bool = false) -> void:
 	target.linked_fighter = null
 	target.link_mode = ""
 	target.lock_action = true
-	target.lock_motion = false
+	if not (target.airborne_script == "throw_down_slam" or target.airborne_script == "throw_up_fly"):
+		target.lock_motion = false
 	linked_fighter = null
 	link_mode = ""
 	catch_hold_timer = 0.0
@@ -2017,17 +2018,22 @@ func _update_elbow(target: Fighter, frame: int) -> void:
 		missing_hp_ratio = (max_hp_value - float(hp)) / max_hp_value
 	match frame:
 		1:
+			target.facing = -facing
+			_place_skill_target(target, 28.0 * float(facing), 0.0, "hit")
 			_deal_grapple_damage_only(target, int(round(20.0 + punch / 5.0)))
-			target._set_state("hit", true)
 		2:
-			target._set_state("hit_fly", true)
+			target.facing = -facing
+			_place_skill_target(target, 30.0 * float(facing), 8.0, "hit_fly")
 		3:
-			target._set_state("lying_hit", true)
+			target.facing = -facing
+			_place_skill_target(target, 34.0 * float(facing), 4.0, "lying_hit")
 		4:
+			target.facing = -facing
+			_place_skill_target(target, 38.0 * float(facing), 0.0, "lying_hit")
 			_deal_grapple_damage_only(target, int(round(punch * missing_hp_ratio + punch / 3.0)))
-			target._set_state("lying_hit", true)
 		5:
-			target._set_state("lying", true)
+			target.facing = -facing
+			_place_skill_target(target, 42.0 * float(facing), 0.0, "lying")
 			target.downed_timer = 0.0
 			target.be_throw_stand_timer = SHORT_REST_TIME
 			_finish_staged_grapple(target)
@@ -2051,6 +2057,7 @@ func _update_kneehit(target: Fighter, frame: int) -> void:
 			target.z_height = 24.0
 		3:
 			_deal_grapple_damage_only(target, int(round(throw_value * 0.5)))
+			target.facing = -facing
 			target.pending_throw_attacker = self
 			target._set_state("lying", true)
 			target.downed_timer = 0.0
@@ -2062,17 +2069,37 @@ func _update_kneehit(target: Fighter, frame: int) -> void:
 
 
 func _update_judo(target: Fighter, frame: int) -> void:
+	var throw_value: float = float(role_data.get("stats", {}).get("throw", 80))
+	var front_hit_offset_x: float = 24.0 * float(facing)
+	var rear_fall_offset_x: float = -42.0 * float(facing)
+	var overhead_offset_x: float = rear_fall_offset_x
+	var overhead_offset_y: float = 40.0
+	var rear_ground_offset_x: float = -46.0 * float(facing)
 	match frame:
+		0:
+			target.facing = facing
+			target.pending_throw_attacker = self
+			_place_skill_target(target, front_hit_offset_x, 0.0, "hit")
 		1:
 			target.facing = -facing
 			target.pending_throw_attacker = self
-			_place_skill_target(target, 0.0, 40.0, "tummy_hit_fly")
+			_place_skill_target(target, overhead_offset_x, overhead_offset_y, "tummy_hit_fly")
+			_deal_grapple_damage_only(target, int(round(throw_value * 0.45)))
 		2:
-			target.facing = facing
+			target.facing = -facing
 			target.pending_throw_attacker = self
-			_place_skill_target(target, -30.0 * float(facing), 0.0, "hit_fly_fall")
+			_place_skill_target(target, rear_fall_offset_x, 8.0, "hit_fly_fall")
+		3:
+			target.facing = -facing
+			target.pending_throw_attacker = self
+			_place_skill_target(target, rear_ground_offset_x, 0.0, "lying_hit")
+		4:
+			target.facing = -facing
+			target.pending_throw_attacker = self
+			_place_skill_target(target, rear_ground_offset_x, 0.0, "lying_hit")
 			target.velocity.z = 140.0
 			target.velocity.x = -float(facing) * 120.0
+			_deal_grapple_damage_only(target, int(round(throw_value * 0.35)))
 			_finish_staged_grapple(target)
 			return
 		_:
@@ -2083,11 +2110,35 @@ func _update_back_judo(target: Fighter, frame: int) -> void:
 	match frame:
 		1:
 			target._set_state("hit_fly", true)
-		3:
+		2:
+			target.facing = -facing
 			target.pending_throw_attacker = self
-			_place_skill_target(target, 0.0, 40.0, "lying_hit")
-			target.velocity.x = float(facing) * 260.0
-			target.velocity.z = 180.0
+			_place_skill_target(target, 0.0, 42.0, "hit_fly")
+		4:
+			var throw_direction: float = -float(facing)
+			var throw_release_offset: float = 12.0
+			var throw_launch_speed: float = XSPEED_THROWDOWN_FLY * 0.95
+			var throw_launch_z: float = 36.0
+			var throw_launch_height: float = 24.0
+			target.facing = -facing
+			target.linked_fighter = null
+			target.link_mode = ""
+			target.pending_throw_attacker = self
+			target.be_throw_stand_timer = 0.0
+			target.be_lift_stand_timer = 0.0
+			target.rest_timer = 0.0
+			target.lock_action = true
+			target.lock_motion = true
+			target.current_attack_name = ""
+			target.airborne_script_source = self
+			target.airborne_script = "throw_down_slam"
+			target.ground_position = Vector2(ground_position.x + throw_direction * throw_release_offset, ground_position.y)
+			target.velocity.x = throw_direction * throw_launch_speed
+			target.velocity.y = 0.0
+			target.velocity.z = throw_launch_z
+			target.z_height = maxf(z_height + throw_launch_height, throw_launch_height)
+			target.hit_targets.clear()
+			target._set_state("hit_fly", true)
 			_finish_staged_grapple(target)
 			return
 		_:
@@ -2137,10 +2188,12 @@ func _start_lift_jump_slam() -> void:
 		return
 	target.lock_action = true
 	target.lock_motion = true
+	target.ground_position = ground_position
+	target.z_height = maxf(z_height - 28.0, 0.0)
 	target.velocity.x = 0.0
 	target.velocity.y = 0.0
 	target.velocity.z = velocity.z
-	target._set_state("lying", true)
+	target._set_state("lying_hit", true)
 
 
 func _update_common_lift_jump_state() -> void:
@@ -2380,7 +2433,7 @@ func _has_action(action_name: String) -> bool:
 
 
 func _update_motion(delta: float) -> void:
-	if hitstun > 0.0:
+	if hitstun > 0.0 and current_state not in ["hit_fly", "hit_fly_fall", "fall"]:
 		velocity.x = move_toward(velocity.x, 0.0, FLOOR_FRICTION * delta)
 		velocity.y = move_toward(velocity.y, 0.0, FLOOR_FRICTION * delta)
 	elif current_state in ["catch", "ride", "ride_attack", "rest"]:
@@ -2820,7 +2873,8 @@ func _finish_lift_jump_target(attacker: Fighter) -> void:
 			_handle_defeat(attacker)
 	if is_defeated():
 		return
-	_set_state("lying", true)
+	_set_state("lying_hit", true)
+	state_script_timer = 0.12
 	downed_timer = 0.0
 	be_throw_stand_timer = SHORT_REST_TIME
 
@@ -3772,6 +3826,10 @@ func _is_be_lift_state(state_name: String = "") -> bool:
 	]
 
 
+func _is_staged_grapple_active() -> bool:
+	return current_attack_name in ["hug_front_put", "hug_back_put", "elbow", "kneehit", "judo", "back_judo"]
+
+
 func _update_linked_state(_delta: float) -> void:
 	if linked_fighter == null:
 		return
@@ -3779,7 +3837,8 @@ func _update_linked_state(_delta: float) -> void:
 		_break_links()
 		return
 	if link_mode == "catch":
-		_update_catch_alignment()
+		if not _is_staged_grapple_active():
+			_update_catch_alignment()
 	elif link_mode == "lift":
 		_update_lift_alignment()
 	elif link_mode == "ride":
@@ -3799,11 +3858,12 @@ func _update_catch_alignment() -> void:
 		return
 	var offset_x: float = 30.0 * float(facing)
 	var caught_back: bool = linked_fighter.facing == facing
+	var target_state: String = "be_catch"
 	if caught_back:
 		offset_x = 25.0 * float(facing)
-		linked_fighter._set_state("back_be_catch", true)
-	else:
-		linked_fighter._set_state("be_catch", true)
+		target_state = "back_be_catch"
+	if linked_fighter.current_state != target_state:
+		linked_fighter._set_state(target_state, true)
 	linked_fighter.ground_position = Vector2(ground_position.x + offset_x, ground_position.y)
 	linked_fighter.velocity = Vector3.ZERO
 	linked_fighter.z_height = z_height
@@ -4146,7 +4206,7 @@ func _update_throw_body_hits() -> void:
 	var attacker: Fighter = _get_throw_body_source()
 	var own_box: Dictionary = _box_to_world(current_frame_data.get("hit_box", [0, 0, 0, 32, 12, 56]), false)
 	for target in _get_active_targets():
-		if target == attacker and attacker != null and attacker.current_state == "throw":
+		if target == attacker and attacker != null:
 			continue
 		var target_key: String = str(target.get_instance_id())
 		if hit_targets.has(target_key):

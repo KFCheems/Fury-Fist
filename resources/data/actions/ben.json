@@ -3786,8 +3786,8 @@
 		{
 		  "texture": "assets/extracted/roles/ben/judo-01.png",
 		  "graph_name": "judo-01",
-		  "duration_ticks": 3,
-		  "duration_sec": 0.06,
+		  "duration_ticks": 7,
+		  "duration_sec": 0.09,
 		  "offset": [
 			0,
 			0
@@ -3814,8 +3814,8 @@
 		{
 		  "texture": "assets/extracted/roles/ben/judo-02.png",
 		  "graph_name": "judo-02",
-		  "duration_ticks": 3,
-		  "duration_sec": 0.06,
+		  "duration_ticks": 10,
+		  "duration_sec": 0.16,
 		  "offset": [
 			25,
 			0
@@ -3842,8 +3842,8 @@
 		{
 		  "texture": "assets/extracted/roles/ben/judo-03.png",
 		  "graph_name": "judo-03",
-		  "duration_ticks": 5,
-		  "duration_sec": 0.1,
+		  "duration_ticks": 12,
+		  "duration_sec": 0.22,
 		  "offset": [
 			20,
 			0
@@ -3870,8 +3870,8 @@
 		{
 		  "texture": "assets/extracted/roles/ben/judo-04.png",
 		  "graph_name": "judo-04",
-		  "duration_ticks": 8,
-		  "duration_sec": 0.16,
+		  "duration_ticks": 13,
+		  "duration_sec": 0.24,
 		  "offset": [
 			20,
 			0
@@ -3898,8 +3898,8 @@
 		{
 		  "texture": "assets/extracted/roles/ben/judo-03.png",
 		  "graph_name": "judo-03",
-		  "duration_ticks": 5,
-		  "duration_sec": 0.1,
+		  "duration_ticks": 9,
+		  "duration_sec": 0.15,
 		  "offset": [
 			20,
 			0
@@ -3926,8 +3926,8 @@
 		{
 		  "texture": "assets/extracted/roles/ben/judo-02.png",
 		  "graph_name": "judo-02",
-		  "duration_ticks": 3,
-		  "duration_sec": 0.06,
+		  "duration_ticks": 7,
+		  "duration_sec": 0.09,
 		  "offset": [
 			25,
 			0
@@ -3960,8 +3960,8 @@
 		{
 		  "texture": "assets/extracted/roles/ben/back-judo-01.png",
 		  "graph_name": "back-judo-01",
-		  "duration_ticks": 3,
-		  "duration_sec": 0.06,
+		  "duration_ticks": 5,
+		  "duration_sec": 0.08,
 		  "offset": [
 			0,
 			0
@@ -3988,8 +3988,8 @@
 		{
 		  "texture": "assets/extracted/roles/ben/back-judo-02.png",
 		  "graph_name": "back-judo-02",
-		  "duration_ticks": 3,
-		  "duration_sec": 0.06,
+		  "duration_ticks": 7,
+		  "duration_sec": 0.11,
 		  "offset": [
 			0,
 			0
@@ -4016,8 +4016,8 @@
 		{
 		  "texture": "assets/extracted/roles/ben/roll-07.png",
 		  "graph_name": "roll-07",
-		  "duration_ticks": 3,
-		  "duration_sec": 0.06,
+		  "duration_ticks": 8,
+		  "duration_sec": 0.13,
 		  "offset": [
 			15,
 			-5
@@ -4044,8 +4044,8 @@
 		{
 		  "texture": "assets/extracted/roles/ben/back-judo-03.png",
 		  "graph_name": "back-judo-03",
-		  "duration_ticks": 5,
-		  "duration_sec": 0.1,
+		  "duration_ticks": 10,
+		  "duration_sec": 0.18,
 		  "offset": [
 			20,
 			-6
@@ -4072,8 +4072,8 @@
 		{
 		  "texture": "assets/extracted/roles/ben/back-judo-04.png",
 		  "graph_name": "back-judo-04",
-		  "duration_ticks": 5,
-		  "duration_sec": 0.1,
+		  "duration_ticks": 11,
+		  "duration_sec": 0.2,
 		  "offset": [
 			25,
 			-10
@@ -4101,7 +4101,7 @@
 		  "texture": "assets/extracted/roles/ben/back-judo-05.png",
 		  "graph_name": "back-judo-05",
 		  "duration_ticks": 10,
-		  "duration_sec": 0.2,
+		  "duration_sec": 0.18,
 		  "offset": [
 			30,
 			-7

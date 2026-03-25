@@ -757,7 +757,7 @@ func _update_camera() -> void:
 	var cam_left: float = _camera_base.x - half_vp + camera_margin
 	var cam_right: float = _camera_base.x + half_vp - camera_margin
 	for fighter in fighters:
-		if not fighter.is_defeated():
+		if not fighter.is_defeated() and fighter.current_state not in ["hit_fly", "hit_fly_fall", "fall", "ride_jump", "lift_jump", "lift_fall"]:
 			fighter.ground_position.x = clampf(fighter.ground_position.x, cam_left, cam_right)
 	if _menu_demo_camera:
 		_apply_embedded_demo_camera()
