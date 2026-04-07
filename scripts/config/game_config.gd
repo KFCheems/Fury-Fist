@@ -92,8 +92,11 @@ func toggle_window_mode() -> void:
 
 
 func set_key_binding(action_name: String, key_code: int) -> void:
-	key_bindings[action_name] = key_code
-	_remap_action(action_name, key_code)
+	var planned_bindings: Dictionary = _plan_key_binding_update(action_name, key_code)
+	for planned_action in planned_bindings.keys():
+		var planned_key_code: int = int(planned_bindings[planned_action])
+		key_bindings[planned_action] = planned_key_code
+		_remap_action(String(planned_action), planned_key_code)
 	save_config()
 
 
@@ -125,6 +128,26 @@ func _remap_action(action_name: String, key_code: int) -> void:
 	var event: InputEventKey = InputEventKey.new()
 	event.keycode = key_code as Key
 	InputMap.action_add_event(action_name, event)
+
+
+func _plan_key_binding_update(action_name: String, key_code: int, source_bindings: Dictionary = {}) -> Dictionary:
+	var bindings: Dictionary = key_bindings if source_bindings.is_empty() else source_bindings
+	var previous_key_code: int = int(bindings.get(action_name, int(DEFAULT_KEYS.get(action_name, key_code))))
+	var planned_bindings: Dictionary = {action_name: key_code}
+	var conflicting_action: String = _find_action_bound_to_key(key_code, action_name, bindings)
+	if not conflicting_action.is_empty():
+		planned_bindings[conflicting_action] = previous_key_code
+	return planned_bindings
+
+
+func _find_action_bound_to_key(key_code: int, excluding_action_name: String = "", source_bindings: Dictionary = {}) -> String:
+	var bindings: Dictionary = key_bindings if source_bindings.is_empty() else source_bindings
+	for action_name in bindings.keys():
+		if action_name == excluding_action_name:
+			continue
+		if int(bindings[action_name]) == key_code:
+			return String(action_name)
+	return ""
 
 
 func _ensure_menu_actions() -> void:

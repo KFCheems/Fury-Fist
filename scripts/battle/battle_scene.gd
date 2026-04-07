@@ -197,13 +197,17 @@ func _ensure_pause_menu() -> void:
 func _refresh_pause_menu_text() -> void:
 	if _pause_menu_title == null:
 		return
-	_pause_menu_title.text = "PAUSE MENU"
-	_pause_menu_subtitle.text = "FIGHT CARD / 暂停菜单"
+	_pause_menu_title.text = Localization.text("battle.pause.title")
+	_pause_menu_subtitle.text = Localization.text("battle.pause.subtitle")
 	if _pause_buttons.size() >= 3:
-		_pause_buttons[0].text = "CONTINUE / 继续  [ESC]"
-		_pause_buttons[1].text = "RESTART / 重新开始  [R]"
-		_pause_buttons[2].text = "MAIN MENU / 返回主菜单  [ENTER]"
+		_pause_buttons[0].text = _with_button_hint(Localization.text("battle.pause.continue"), "ESC")
+		_pause_buttons[1].text = _with_button_hint(Localization.text("battle.pause.restart"), "R")
+		_pause_buttons[2].text = _with_button_hint(Localization.text("battle.pause.menu"), "ENTER")
 	_update_pause_menu_focus()
+
+
+func _with_button_hint(label: String, hint: String) -> String:
+	return "%s  [%s]" % [label, hint]
 
 
 func _show_pause_menu() -> void:
@@ -684,6 +688,8 @@ func _check_ffa_battle_state() -> void:
 	battle_finished = true
 	if living.is_empty():
 		_refresh_info_label()
+		if _loop_demo:
+			_demo_restart_timer = DEMO_RESTART_DELAY
 		return
 	var winner: Fighter = living[0]
 	if winner.control_mode == "cpu":
