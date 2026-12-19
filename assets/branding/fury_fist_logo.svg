@@ -27,9 +27,9 @@
     <text x="472" y="250" text-anchor="middle" font-family="'Arial Black','Impact',sans-serif" font-size="136" font-weight="900" letter-spacing="10" fill="#2A0907">FIST</text>
     <text x="484" y="238" text-anchor="middle" font-family="'Arial Black','Impact',sans-serif" font-size="136" font-weight="900" letter-spacing="10" fill="url(#logo_fill)" stroke="#2A0907" stroke-width="8">FIST</text>
 
-    <g transform="translate(700 54)">
-      <polygon points="0,0 136,0 108,32 -28,32" fill="#FFE38A" stroke="#2A0907" stroke-width="6"/>
-      <text x="52" y="24" text-anchor="middle" font-family="'Arial Black','Impact',sans-serif" font-size="18" font-weight="900" letter-spacing="2" fill="#2A0907">ARCADE BRAWL</text>
+    <g transform="translate(628 46)">
+      <polygon points="-14,0 242,0 214,36 -42,36" fill="#FFE38A" stroke="#2A0907" stroke-width="6"/>
+      <text x="100" y="24" text-anchor="middle" font-family="'Arial Black','Impact',sans-serif" font-size="15" font-weight="900" letter-spacing="1.5" fill="#2A0907">ARCADE BRAWL</text>
     </g>
   </g>
 </svg>

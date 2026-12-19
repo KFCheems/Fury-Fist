@@ -1,8 +1,7 @@
-# Godot
-.godot/
-*.import
-export.cfg
-export_presets.cfg
+# Web / Vite
+node_modules/
+dist/
+.vite/
 build/
 
 # Local tooling / editor metadata
