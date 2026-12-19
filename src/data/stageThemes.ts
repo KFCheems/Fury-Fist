@@ -46,6 +46,9 @@ export interface StageTheme {
   };
   conveyorGlows?: Array<{ xNorm: number; yNorm: number; color: string }>;
   innerPaddingX?: number;
+  reflectionStrength: number;
+  reflectionRipple: number;
+  reflectionTint: string;
 }
 
 export const STAGE_THEMES: Record<string, StageTheme> = {
@@ -70,6 +73,9 @@ export const STAGE_THEMES: Record<string, StageTheme> = {
       { xNorm: 0.78, width: 140, color: '#ff9652', opacity: 0.1, angle: -0.15 },
     ],
     innerPaddingX: 82,
+    reflectionStrength: 0.34,
+    reflectionRipple: 0.004,
+    reflectionTint: '#ffcf96',
   },
   arena_2: {
     id: 'arena_2',
@@ -98,6 +104,9 @@ export const STAGE_THEMES: Record<string, StageTheme> = {
       bottomY: 344,
     },
     innerPaddingX: 76,
+    reflectionStrength: 0.52,
+    reflectionRipple: 0.011,
+    reflectionTint: '#7ef9ff',
   },
   arena_3: {
     id: 'arena_3',
@@ -123,6 +132,9 @@ export const STAGE_THEMES: Record<string, StageTheme> = {
       { xNorm: 0.21, yNorm: 0.44, color: '#d26bff' },
     ],
     innerPaddingX: 38,
+    reflectionStrength: 0.26,
+    reflectionRipple: 0.006,
+    reflectionTint: '#d5a8ff',
   },
   arena_4: {
     id: 'arena_4',
@@ -151,6 +163,9 @@ export const STAGE_THEMES: Record<string, StageTheme> = {
       { x: 560, y: 309, radius: 26 },
     ],
     innerPaddingX: 84,
+    reflectionStrength: 0.2,
+    reflectionRipple: 0.003,
+    reflectionTint: '#d6e4f2',
   },
   arena_5: {
     id: 'arena_5',
@@ -172,6 +187,9 @@ export const STAGE_THEMES: Record<string, StageTheme> = {
       { xNorm: 0.62, width: 180, color: '#78ffd6', opacity: 0.09, angle: -0.1 },
     ],
     innerPaddingX: 44,
+    reflectionStrength: 0.56,
+    reflectionRipple: 0.004,
+    reflectionTint: '#a6f9ff',
   },
   arena_6: {
     id: 'arena_6',
@@ -199,6 +217,9 @@ export const STAGE_THEMES: Record<string, StageTheme> = {
       rightStreamX: 830,
     },
     innerPaddingX: 46,
+    reflectionStrength: 0.62,
+    reflectionRipple: 0.032,
+    reflectionTint: '#7ae8ff',
   },
   arena_7: {
     id: 'arena_7',
@@ -221,6 +242,9 @@ export const STAGE_THEMES: Record<string, StageTheme> = {
       { xNorm: 0.84, width: 130, color: '#ff6e38', opacity: 0.1, angle: -0.14 },
     ],
     innerPaddingX: 112,
+    reflectionStrength: 0.34,
+    reflectionRipple: 0.008,
+    reflectionTint: '#ffbe7d',
   },
 };
 

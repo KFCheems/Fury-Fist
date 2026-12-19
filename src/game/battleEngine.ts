@@ -4,16 +4,22 @@ import { gameData } from '../data/gameData';
 import { getStageTheme } from '../data/stageThemes';
 import { t } from '../i18n/localization';
 import { InputManager } from '../input/inputManager';
+import type { NetStatePacket } from '../net/netProtocol';
+import type { OnlineClient } from '../net/onlineClient';
 import type {
   BannerEvent,
   BattleHudSnapshot,
-  BattleMode,
   BattleSession,
   BattleStatsSummary,
   BattleVfxEvent,
+  DummyMode,
   FighterHudSnapshot,
+  InputSnapshot,
   MineRuntimeState,
+  MoveLogEntry,
+  RenderFighterView,
   StageDefinition,
+  TrainingTelemetry,
 } from '../types';
 import { Fighter } from './fighter';
 import { HD2DRenderer } from './renderer';
@@ -21,6 +27,19 @@ import { HD2DRenderer } from './renderer';
 const FIXED_DT = 1 / 60;
 
 export type HudListener = (snapshot: BattleHudSnapshot) => void;
+
+const EMPTY_INPUT: InputSnapshot = {
+  left: false,
+  right: false,
+  up: false,
+  down: false,
+  leftJustPressed: false,
+  rightJustPressed: false,
+  attackA: false,
+  attackB: false,
+  jump: false,
+  defense: false,
+};
 
 export class BattleEngine {
   private renderer: HD2DRenderer;
@@ -51,6 +70,36 @@ export class BattleEngine {
   private resultSummary: BattleStatsSummary | null = null;
   private pendingFightSfx = false;
   private sessionSeq = 0;
+  private loadingSession = false;
+
+  // Training mode state
+  private showHitboxes = false;
+  private showFrameData = true;
+  private dummyMode: DummyMode = 'stand';
+  private trainingComboHits = 0;
+  private trainingComboDamage = 0;
+  private trainingComboTimer = 0;
+  private trainingMaxCombo = 0;
+  private trainingLastMove = '-';
+  private moveLog: MoveLogEntry[] = [];
+  private moveLogSeq = 0;
+  private prevTrainButtons = { a: false, b: false, jump: false };
+  private fpsSamples = 0;
+  private fpsTimer = 0;
+  private currentFps = 60;
+
+  // WebSocket Online Multiplayer state
+  private onlineClient: OnlineClient | null = null;
+  private remoteGuestInput: InputSnapshot = { ...EMPTY_INPUT };
+  private remoteInputEdges = { left: false, right: false, a: false, b: false, jump: false };
+  private netSendTimer = 0;
+  private remoteViews: RenderFighterView[] = [];
+  private remoteHudFighters: FighterHudSnapshot[] = [];
+  private remoteActiveCombo: BattleHudSnapshot['activeCombo'] = null;
+  private remoteBanner: BannerEvent | null = null;
+  private remoteResult: BattleStatsSummary | null = null;
+  private remotePhase: 'intro' | 'fighting' | 'ko' | 'finished' = 'intro';
+  private remoteElapsedSec = 0;
 
   constructor(canvas: HTMLCanvasElement, onHud: HudListener) {
     this.renderer = new HD2DRenderer(canvas);
@@ -65,6 +114,137 @@ export class BattleEngine {
 
   getInputManager(): InputManager {
     return this.input;
+  }
+
+  attachOnlineClient(client: OnlineClient | null): void {
+    this.onlineClient = client;
+  }
+
+  applyRemoteInput(input: InputSnapshot): void {
+    this.remoteGuestInput = { ...input };
+    if (input.leftJustPressed) this.remoteInputEdges.left = true;
+    if (input.rightJustPressed) this.remoteInputEdges.right = true;
+    if (input.attackA) this.remoteInputEdges.a = true;
+    if (input.attackB) this.remoteInputEdges.b = true;
+    if (input.jump) this.remoteInputEdges.jump = true;
+  }
+
+  applyRemoteState(packet: NetStatePacket): void {
+    if (this.session?.onlineRole !== 'guest') return;
+    this.remotePhase = packet.phase;
+    this.phase = packet.phase;
+    this.remoteElapsedSec = packet.elapsedSec;
+    this.elapsedSec = packet.elapsedSec;
+    this.remoteHudFighters = packet.hudFighters;
+    this.remoteActiveCombo = packet.activeCombo;
+    this.remoteBanner = packet.banner;
+    this.remoteResult = packet.result;
+    this.mines = packet.mines;
+
+    this.remoteViews = packet.fighters.map((nf) => ({
+      id: nf.id,
+      accentColor: nf.accentColor,
+      controlMode: 'human',
+      controlSlot: nf.controlSlot,
+      teamId: nf.teamId,
+      groundX: nf.groundX,
+      groundY: nf.groundY,
+      zHeight: nf.zHeight,
+      facing: nf.facing,
+      squashX: nf.squashX,
+      squashY: nf.squashY,
+      tiltAngle: nf.tiltAngle,
+      hitFlash: nf.hitFlash,
+      auraStrength: nf.auraStrength,
+      invulnerableTime: nf.invulnerableTime,
+      currentFrameData: {
+        texture: nf.texture,
+        horiz_flip: nf.horizFlip,
+        offset: [nf.offsetX, nf.offsetY],
+        hit_box: nf.hitBox,
+        attack_box: nf.attackBox,
+      },
+      isDefeated: () => nf.defeated,
+    }));
+  }
+
+  applyRemoteVfx(ev: BattleVfxEvent): void {
+    if (this.session?.onlineRole !== 'guest') return;
+    if (ev.type === 'sfx') {
+      if (!this.session.muteAudio) {
+        audioEngine.playSfx(ev.key, { heavy: ev.heavy, pitchJitter: ev.pitchJitter });
+      }
+      return;
+    }
+    if (ev.type === 'electric_zap' && !this.session.muteAudio) {
+      audioEngine.playElectricZap();
+    } else if (ev.type === 'mine_explode' && !this.session.muteAudio) {
+      audioEngine.playExplosion();
+    } else if (ev.type === 'ko') {
+      audioEngine.setSlowMoDuck(true);
+    }
+    this.renderer.handleEvent(ev, this.remoteViews);
+  }
+
+  // Training helpers
+  toggleHitboxes(): boolean {
+    this.showHitboxes = !this.showHitboxes;
+    this.renderer.setShowHitboxes(this.showHitboxes);
+    this.emitHud();
+    return this.showHitboxes;
+  }
+
+  toggleFrameData(): boolean {
+    this.showFrameData = !this.showFrameData;
+    this.emitHud();
+    return this.showFrameData;
+  }
+
+  cycleDummyMode(): DummyMode {
+    const order: DummyMode[] = ['stand', 'guard', 'attack'];
+    const idx = order.indexOf(this.dummyMode);
+    this.dummyMode = order[(idx + 1) % order.length];
+    for (const f of this.fighters) {
+      if (f.controlMode === 'dummy') f.dummyBehavior = this.dummyMode;
+    }
+    this.emitHud();
+    return this.dummyMode;
+  }
+
+  resetTraining(): void {
+    if (!this.session || this.session.mode !== 'training' || !this.stage) return;
+    const theme = getStageTheme(this.stage.id);
+    const padX = theme.innerPaddingX ?? 28;
+    const stageW = Math.max(200, this.stage.size[0] - padX * 2);
+    const midX = Math.max(this.stage.land_origin[0], padX) + stageW * 0.5;
+    const baseY = this.stage.land_origin[1] + this.stage.land_size[1] * 0.52;
+    this.fighters.forEach((f, i) => {
+      f.hp = f.maxHp;
+      f.hitstun = 0;
+      f.currentCombo = 0;
+      f.vx = 0;
+      f.vy = 0;
+      f.vz = 0;
+      f.zHeight = 0;
+      f.setSpawn(i === 0 ? midX - 110 : midX + 90, baseY, i === 0 ? 1 : -1);
+    });
+    this.trainingComboHits = 0;
+    this.trainingComboDamage = 0;
+    this.trainingComboTimer = 0;
+    this.moveLog = [];
+    this.prevTrainButtons = { a: false, b: false, jump: false };
+    this.emitHud();
+  }
+
+  private pushMoveLog(label: string, damage: number, kind: MoveLogEntry['kind'], color: string): void {
+    this.moveLog.unshift({
+      id: ++this.moveLogSeq,
+      label,
+      damage,
+      kind,
+      color,
+    });
+    if (this.moveLog.length > 9) this.moveLog.pop();
   }
 
   start(): void {
@@ -82,7 +262,7 @@ export class BattleEngine {
   }
 
   setPaused(paused: boolean): void {
-    if (this.session?.isDemo) return;
+    if (this.session?.isDemo || this.session?.mode === 'online') return;
     this.paused = paused;
     audioEngine.setPaused(paused);
     this.input.setEnabled(!paused);
@@ -101,8 +281,6 @@ export class BattleEngine {
     return this.phase;
   }
 
-  private loadingSession = false;
-
   async startSession(session: BattleSession): Promise<void> {
     const mySeq = ++this.sessionSeq;
     this.loadingSession = true;
@@ -112,20 +290,34 @@ export class BattleEngine {
     audioEngine.setSlowMoDuck(false);
     this.input.setEnabled(!session.isDemo);
 
-    // Clear old session fighters immediately so demo CPU units never bleed into battle HUD
+    // Clear old session immediately so demo CPU units never bleed into battle HUD
     this.renderer.clearFighters();
+    this.renderer.setShowHitboxes(session.mode === 'training' ? this.showHitboxes : false);
     this.fighters = [];
+    this.remoteViews = [];
+    this.remoteHudFighters = [];
+    this.remoteActiveCombo = null;
+    this.remoteBanner = null;
+    this.remoteResult = null;
     this.mines = [];
     this.elapsedSec = 0;
     this.resultSummary = null;
     this.banner = null;
     this.bannerTimer = 0;
+    this.trainingComboHits = 0;
+    this.trainingComboDamage = 0;
+    this.trainingComboTimer = 0;
+    this.trainingMaxCombo = 0;
+    this.trainingLastMove = '-';
+    this.moveLog = [];
+    this.prevTrainButtons = { a: false, b: false, jump: false };
+    this.remoteGuestInput = { ...EMPTY_INPUT };
+    this.remoteInputEdges = { left: false, right: false, a: false, b: false, jump: false };
     this.emitHud();
 
     this.stage = gameData.getStage(session.stageId);
     const theme = getStageTheme(this.stage.id);
 
-    // Build roster
     const roster = this.buildRoster(session);
     await Promise.allSettled([
       this.renderer.loadStage(this.stage),
@@ -142,6 +334,17 @@ export class BattleEngine {
     this.elapsedSec = 0;
     this.demoRestartTimer = 0;
     this.resultSummary = null;
+
+    // Guest only renders streamed state & sends local input
+    if (session.mode === 'online' && session.onlineRole === 'guest') {
+      this.phase = 'intro';
+      if (!session.muteAudio) {
+        audioEngine.playSfx('start01', { gain: 0.72, pitchJitter: 0.01 });
+        void audioEngine.playBgm(this.stage.bgm, false);
+      }
+      this.emitHud();
+      return;
+    }
 
     const padX = theme.innerPaddingX ?? 28;
     const stageRect = {
@@ -166,10 +369,10 @@ export class BattleEngine {
         session.aiDifficulty,
         emit
       );
+      if (f.controlMode === 'dummy') f.dummyBehavior = this.dummyMode;
       this.fighters.push(f);
     });
 
-    // Assign opponents
     for (const f of this.fighters) {
       f.opponents = this.fighters.filter((other) => {
         if (other === f) return false;
@@ -178,7 +381,6 @@ export class BattleEngine {
       });
     }
 
-    // Spawn positions
     const midX = stageRect.x + stageRect.w * 0.5;
     const baseY = stageRect.y + stageRect.h * 0.52;
     const spawns =
@@ -198,7 +400,6 @@ export class BattleEngine {
       f.setSpawn(sp.x, sp.y, sp.facing);
     });
 
-    // Initialize Arena 4 mine states
     this.mines = (theme.mines ?? []).map((m) => ({
       x: m.x,
       y: m.y,
@@ -276,7 +477,7 @@ export class BattleEngine {
       ];
     }
 
-    if (session.mode === 'local2p') {
+    if (session.mode === 'local2p' || session.mode === 'online') {
       const p1 = session.playerRoleId;
       const p2 = session.player2RoleId ?? pickOthers([p1], 1)[0];
       return [
@@ -297,7 +498,6 @@ export class BattleEngine {
       ];
     }
 
-    // Default: 4-player scuffle (FFA)
     const p1 = session.playerRoleId;
     const cpus = session.cpuRoleIds?.length ? session.cpuRoleIds : pickOthers([p1], 3);
     return [
@@ -317,6 +517,11 @@ export class BattleEngine {
   }
 
   private handleBattleEvent(ev: BattleVfxEvent): void {
+    // Relay VFX/SFX events to remote WebSocket guest when hosting
+    if (this.session?.mode === 'online' && this.session.onlineRole === 'host' && this.onlineClient?.isConnected()) {
+      this.onlineClient.sendVfx(ev);
+    }
+
     if (ev.type === 'sfx') {
       if (!this.session?.muteAudio && !this.session?.isDemo) {
         audioEngine.playSfx(ev.key, { heavy: ev.heavy, pitchJitter: ev.pitchJitter });
@@ -335,6 +540,22 @@ export class BattleEngine {
       } else {
         this.hitstopTimer = Math.max(this.hitstopTimer, 0.032);
       }
+
+      // Training combo & move history log
+      if (this.session?.mode === 'training' && ev.attackerId === 1 && ev.damage > 0) {
+        this.trainingComboHits += 1;
+        this.trainingComboDamage += ev.damage;
+        this.trainingComboTimer = 2.4;
+        if (this.trainingComboHits > this.trainingMaxCombo) {
+          this.trainingMaxCombo = this.trainingComboHits;
+        }
+        const label = ev.attackName || 'attack';
+        this.trainingLastMove = label;
+        this.pushMoveLog(label, ev.damage, ev.isCrit || ev.isFinalBlow ? 'special' : 'hit', ev.attackerColor);
+      }
+    } else if (ev.type === 'special' && this.session?.mode === 'training' && ev.fighterId === 1) {
+      this.trainingLastMove = ev.attackName;
+      this.pushMoveLog(ev.attackName, 0, 'special', ev.color);
     } else if (ev.type === 'electric_zap') {
       this.hitstopTimer = Math.max(this.hitstopTimer, 0.075);
       if (!this.session?.muteAudio && !this.session?.isDemo) {
@@ -353,6 +574,9 @@ export class BattleEngine {
         audioEngine.setSlowMoDuck(true);
         this.showBanner({ textKey: 'banner.ko', tone: 'crimson', duration: 1.4 });
       }
+      if (this.session?.mode === 'training') {
+        this.pushMoveLog('K.O.!', 0, 'ko', '#ff5b3b');
+      }
     }
 
     this.renderer.handleEvent(ev, this.fighters);
@@ -363,8 +587,33 @@ export class BattleEngine {
     const rawDt = Math.min(0.05, Math.max(0, (ts - this.lastTs) / 1000));
     this.lastTs = ts;
 
+    // Live FPS sampler
+    this.fpsSamples += 1;
+    this.fpsTimer += rawDt;
+    if (this.fpsTimer >= 0.4) {
+      this.currentFps = Math.round(this.fpsSamples / this.fpsTimer);
+      this.fpsSamples = 0;
+      this.fpsTimer = 0;
+    }
+
+    // Guest client branch (sends local input, renders host state snapshot)
+    if (this.session?.mode === 'online' && this.session.onlineRole === 'guest') {
+      if (!this.loadingSession) {
+        const localInput = this.input.sampleSlot(1);
+        this.onlineClient?.sendInput(localInput);
+        this.input.consumeEdgeInputs();
+      }
+      this.renderer.render(rawDt, this.remoteViews, this.mines, false);
+      this.hudEmitTimer -= rawDt;
+      if (this.hudEmitTimer <= 0) {
+        this.hudEmitTimer = 0.04;
+        this.emitHud();
+      }
+      this.rafId = requestAnimationFrame(this.loop);
+      return;
+    }
+
     if (!this.paused) {
-      // Update slow-mo timer in real time
       if (this.slowMoTimer > 0) {
         this.slowMoTimer = Math.max(0, this.slowMoTimer - rawDt);
         if (this.slowMoTimer <= 0) {
@@ -373,7 +622,14 @@ export class BattleEngine {
         }
       }
 
-      // Hitstop freezes combat sim while allowing juicy camera shake & flashes to keep running!
+      if (this.trainingComboTimer > 0) {
+        this.trainingComboTimer = Math.max(0, this.trainingComboTimer - rawDt);
+        if (this.trainingComboTimer <= 0) {
+          this.trainingComboHits = 0;
+          this.trainingComboDamage = 0;
+        }
+      }
+
       if (this.hitstopTimer > 0) {
         this.hitstopTimer = Math.max(0, this.hitstopTimer - rawDt);
         for (const f of this.fighters) f.tickVisualOnly(rawDt * 0.45);
@@ -388,28 +644,75 @@ export class BattleEngine {
         this.input.consumeEdgeInputs();
       }
 
-      // Banner timer ticks in real time
       if (this.bannerTimer > 0) {
         this.bannerTimer = Math.max(0, this.bannerTimer - rawDt);
         if (this.bannerTimer <= 0) this.banner = null;
       }
 
-      // Render HD-2D scene
+      // Broadcast authoritative state to guest at ~30Hz when hosting online
+      if (this.session?.mode === 'online' && this.session.onlineRole === 'host' && !this.loadingSession) {
+        this.netSendTimer -= rawDt;
+        if (this.netSendTimer <= 0) {
+          this.netSendTimer = 1 / 30;
+          this.broadcastHostState();
+        }
+      }
+
       this.renderer.render(rawDt, this.fighters, this.mines, Boolean(this.session?.isDemo));
 
-      // Throttled HUD updates (~20-30Hz for crisp HP bar animation without DOM spam)
       this.hudEmitTimer -= rawDt;
       if (this.hudEmitTimer <= 0) {
         this.hudEmitTimer = 0.04;
         this.emitHud();
       }
     } else {
-      // Keep scene rendered softly while paused
       this.renderer.render(0, this.fighters, this.mines, false);
     }
 
     this.rafId = requestAnimationFrame(this.loop);
   };
+
+  private broadcastHostState(): void {
+    if (!this.onlineClient?.isConnected()) return;
+    const packet: NetStatePacket = {
+      type: 'state',
+      phase: this.phase,
+      elapsedSec: this.elapsedSec,
+      fighters: this.fighters.map((f) => ({
+        id: f.id,
+        roleId: f.role.id,
+        accentColor: f.accentColor,
+        teamId: f.teamId,
+        controlSlot: f.controlSlot,
+        groundX: f.groundX,
+        groundY: f.groundY,
+        zHeight: f.zHeight,
+        facing: f.facing,
+        squashX: f.squashX,
+        squashY: f.squashY,
+        tiltAngle: f.tiltAngle,
+        hitFlash: f.hitFlash,
+        auraStrength: f.auraStrength,
+        invulnerableTime: f.invulnerableTime,
+        hp: f.hp,
+        maxHp: f.maxHp,
+        defeated: f.isDefeated(),
+        state: f.currentState,
+        texture: f.currentFrameData.texture,
+        horizFlip: Boolean(f.currentFrameData.horiz_flip),
+        offsetX: f.currentFrameData.offset?.[0] ?? 0,
+        offsetY: f.currentFrameData.offset?.[1] ?? 0,
+        hitBox: f.currentFrameData.hit_box,
+        attackBox: f.currentFrameData.attack_box,
+      })),
+      hudFighters: this.buildFighterSnapshots(),
+      mines: this.mines.map((m) => ({ ...m })),
+      activeCombo: this.computeActiveCombo(),
+      banner: this.banner,
+      result: this.resultSummary,
+    };
+    this.onlineClient.sendState(packet);
+  }
 
   private fixedUpdate(dt: number): void {
     if (!this.session || !this.stage || this.loadingSession || this.fighters.length === 0) return;
@@ -446,9 +749,31 @@ export class BattleEngine {
 
     this.elapsedSec += dt;
 
-    // Sample human inputs once per fixed tick
     const p1Input = this.input.sampleSlot(1);
-    const p2Input = this.input.sampleSlot(2);
+    const isOnlineHost = this.session.mode === 'online' && this.session.onlineRole === 'host';
+    const p2Input: InputSnapshot = isOnlineHost
+      ? {
+          ...this.remoteGuestInput,
+          leftJustPressed: this.remoteInputEdges.left,
+          rightJustPressed: this.remoteInputEdges.right,
+          attackA: this.remoteInputEdges.a,
+          attackB: this.remoteInputEdges.b,
+          jump: this.remoteInputEdges.jump,
+        }
+      : this.input.sampleSlot(2);
+    if (isOnlineHost) {
+      this.remoteInputEdges = { left: false, right: false, a: false, b: false, jump: false };
+    }
+
+    // Record raw P1 button taps in training move history (rising edge only)
+    if (this.session.mode === 'training') {
+      if (p1Input.attackA && !this.prevTrainButtons.a) this.pushMoveLog('J · A', 0, 'input', '#ffe38a');
+      if (p1Input.attackB && !this.prevTrainButtons.b) this.pushMoveLog('K · B', 0, 'input', '#ff9d4d');
+      if (p1Input.jump && !this.prevTrainButtons.jump) this.pushMoveLog('SPACE', 0, 'input', '#5ce6ff');
+      this.prevTrainButtons.a = p1Input.attackA;
+      this.prevTrainButtons.b = p1Input.attackB;
+      this.prevTrainButtons.jump = p1Input.jump;
+    }
 
     for (const f of this.fighters) {
       if (f.controlMode === 'human') {
@@ -458,7 +783,6 @@ export class BattleEngine {
       }
     }
 
-    // Interactive stage hazards (Arena 2 electric rails + Arena 4 active mines)
     const hazardsOn = this.session.stageHazards ?? gameConfig.get().stageHazards;
     if (hazardsOn && this.phase === 'fighting') {
       this.updateStageHazards(dt);
@@ -471,7 +795,6 @@ export class BattleEngine {
     if (!this.stage || this.fighters.length === 0) return;
     const theme = getStageTheme(this.stage.id);
 
-    // Arena 2: Electric side walls shock fighters shoved near edges
     if (theme.electricRails) {
       const padX = theme.innerPaddingX ?? 76;
       const leftBound = padX + 16;
@@ -486,7 +809,6 @@ export class BattleEngine {
       }
     }
 
-    // Arena 4: Landmines arm when stepped on / slammed near, then detonate!
     if (this.mines.length > 0) {
       for (let i = 0; i < this.mines.length; i++) {
         const m = this.mines[i];
@@ -502,20 +824,15 @@ export class BattleEngine {
           if (triggered) {
             m.state = 'armed';
             m.timer = m.armDuration;
-            this.renderer.handleEvent(
-              { type: 'mine_arm', mineIndex: i, x: m.x, y: m.y, progress: 0 },
-              this.fighters
-            );
+            this.renderer.handleEvent({ type: 'mine_arm', mineIndex: i, x: m.x, y: m.y, progress: 0 }, this.fighters);
           }
         } else if (m.state === 'armed') {
           m.timer -= dt;
           if (m.timer <= 0) {
             m.state = 'cooldown';
             m.timer = m.cooldownDuration;
-            this.renderer.handleEvent(
-              { type: 'mine_explode', mineIndex: i, x: m.x, y: m.y },
-              this.fighters
-            );
+            const expEv: BattleVfxEvent = { type: 'mine_explode', mineIndex: i, x: m.x, y: m.y };
+            this.handleBattleEvent(expEv);
             for (const f of this.fighters) {
               if (!f.isDefeated() && f.zHeight < 68 && Math.hypot(f.groundX - m.x, f.groundY - m.y) < 88) {
                 f.applyHazardBlast(m.x, m.y, 175);
@@ -542,25 +859,16 @@ export class BattleEngine {
       const t1 = alive.some((f) => f.teamId === 1);
       if (!t0 || !t1) {
         ended = true;
-        if (!t0 && !t1) {
-          isDraw = true;
-        } else if (t0) {
-          isPlayerWin = true;
-          winner = alive.find((f) => f.teamId === 0) ?? alive[0] ?? null;
-        } else {
-          isPlayerWin = false;
-          winner = alive.find((f) => f.teamId === 1) ?? alive[0] ?? null;
-        }
+        if (!t0 && !t1) isDraw = true;
+        else if (t0) { isPlayerWin = true; winner = alive.find((f) => f.teamId === 0) ?? alive[0] ?? null; }
+        else { isPlayerWin = false; winner = alive.find((f) => f.teamId === 1) ?? alive[0] ?? null; }
       }
-    } else {
-      if (alive.length <= 1) {
-        ended = true;
-        if (alive.length === 0) {
-          isDraw = true;
-        } else {
-          winner = alive[0];
-          isPlayerWin = winner.controlMode === 'human' && winner.controlSlot === 1;
-        }
+    } else if (alive.length <= 1) {
+      ended = true;
+      if (alive.length === 0) isDraw = true;
+      else {
+        winner = alive[0];
+        isPlayerWin = winner.controlMode === 'human' && winner.controlSlot === 1;
       }
     }
 
@@ -589,10 +897,10 @@ export class BattleEngine {
 
     if (!this.session.muteAudio) {
       audioEngine.stopBgm();
-      audioEngine.playSfx(isDraw ? 'lost' : isTeam ? (isPlayerWin ? 'win' : 'lost') : winner?.controlMode === 'human' ? 'win' : 'lost', {
-        pitchJitter: 0,
-        gain: 0.9,
-      });
+      audioEngine.playSfx(
+        isDraw ? 'lost' : isTeam ? (isPlayerWin ? 'win' : 'lost') : winner?.controlMode === 'human' ? 'win' : 'lost',
+        { pitchJitter: 0, gain: 0.9 }
+      );
     }
 
     if (isDraw) {
@@ -612,6 +920,9 @@ export class BattleEngine {
       });
     }
 
+    if (this.session.mode === 'online' && this.session.onlineRole === 'host') {
+      this.broadcastHostState();
+    }
     this.emitHud();
   }
 
@@ -653,8 +964,7 @@ export class BattleEngine {
     }));
   }
 
-  private emitHud(): void {
-    if (!this.session) return;
+  private computeActiveCombo(): BattleHudSnapshot['activeCombo'] {
     let bestCombo: BattleHudSnapshot['activeCombo'] = null;
     for (const f of this.fighters) {
       if (f.currentCombo >= 2 && f.comboTimer > 0) {
@@ -669,6 +979,46 @@ export class BattleEngine {
         }
       }
     }
+    return bestCombo;
+  }
+
+  private buildTrainingTelemetry(): TrainingTelemetry | null {
+    if (this.session?.mode !== 'training') return null;
+    const p1 = this.fighters[0];
+    return {
+      showHitboxes: this.showHitboxes,
+      showFrameData: this.showFrameData,
+      dummyMode: this.dummyMode,
+      comboHits: this.trainingComboHits,
+      comboDamage: this.trainingComboDamage,
+      maxCombo: this.trainingMaxCombo,
+      lastMove: this.trainingLastMove,
+      p1State: p1 ? p1.currentState : '-',
+      p1Frame: p1 ? `${p1.currentFrameIndex + 1}/${Math.max(1, p1.currentFrames.length)}` : '0/0',
+      fps: this.currentFps,
+      moveLog: this.moveLog,
+    };
+  }
+
+  private emitHud(): void {
+    if (!this.session) return;
+    if (this.session.mode === 'online' && this.session.onlineRole === 'guest') {
+      this.onHud({
+        phase: this.remotePhase,
+        mode: 'online',
+        stageId: this.session.stageId,
+        elapsedSec: this.remoteElapsedSec,
+        paused: false,
+        isDemo: false,
+        fighters: this.remoteHudFighters,
+        activeCombo: this.remoteActiveCombo,
+        banner: this.remoteBanner,
+        result: this.remoteResult,
+        netPingMs: this.onlineClient?.getRttMs() ?? null,
+        netRole: 'guest',
+      });
+      return;
+    }
 
     this.onHud({
       phase: this.phase,
@@ -678,9 +1028,12 @@ export class BattleEngine {
       paused: this.paused,
       isDemo: Boolean(this.session.isDemo),
       fighters: this.buildFighterSnapshots(),
-      activeCombo: bestCombo,
+      activeCombo: this.computeActiveCombo(),
       banner: this.banner,
       result: this.resultSummary,
+      training: this.buildTrainingTelemetry(),
+      netPingMs: this.session.mode === 'online' ? (this.onlineClient?.getRttMs() ?? null) : null,
+      netRole: this.session.mode === 'online' ? (this.session.onlineRole ?? 'host') : null,
     });
   }
 }

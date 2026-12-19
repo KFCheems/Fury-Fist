@@ -1,5 +1,6 @@
 export type Locale = 'zh_CN' | 'en';
-export type BattleMode = 'ffa' | '2v2' | '1v1' | 'local2p' | 'training';
+export type BattleMode = 'ffa' | '2v2' | '1v1' | 'local2p' | 'training' | 'online';
+export type DummyMode = 'stand' | 'guard' | 'attack';
 export type AiDifficulty = 'easy' | 'normal' | 'hard';
 export type BloomQuality = 'high' | 'balanced' | 'off';
 export type ControlMode = 'human' | 'cpu' | 'dummy';
@@ -118,6 +119,7 @@ export interface BattleSession {
   muteAudio?: boolean;
   loopDemo?: boolean;
   stageHazards?: boolean;
+  onlineRole?: 'host' | 'guest';
 }
 
 export interface InputSnapshot {
@@ -202,6 +204,9 @@ export interface BattleHudSnapshot {
   } | null;
   banner: BannerEvent | null;
   result: BattleStatsSummary | null;
+  training?: TrainingTelemetry | null;
+  netPingMs?: number | null;
+  netRole?: 'host' | 'guest' | null;
 }
 
 export type BattleVfxEvent =
@@ -325,6 +330,48 @@ export type BattleVfxEvent =
       amount: number;
       color: string;
     };
+
+export interface MoveLogEntry {
+  id: number;
+  label: string;
+  damage: number;
+  kind: 'input' | 'hit' | 'special' | 'ko';
+  color: string;
+}
+
+export interface TrainingTelemetry {
+  showHitboxes: boolean;
+  showFrameData: boolean;
+  dummyMode: DummyMode;
+  comboHits: number;
+  comboDamage: number;
+  maxCombo: number;
+  lastMove: string;
+  p1State: string;
+  p1Frame: string;
+  fps: number;
+  moveLog: MoveLogEntry[];
+}
+
+export interface RenderFighterView {
+  id: number;
+  accentColor: string;
+  controlMode: ControlMode;
+  controlSlot: number;
+  teamId: number;
+  groundX: number;
+  groundY: number;
+  zHeight: number;
+  facing: number;
+  squashX: number;
+  squashY: number;
+  tiltAngle: number;
+  hitFlash: number;
+  auraStrength: number;
+  invulnerableTime: number;
+  currentFrameData: ActionFrameData;
+  isDefeated(): boolean;
+}
 
 export interface MineRuntimeState {
   x: number;

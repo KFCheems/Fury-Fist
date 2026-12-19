@@ -73,6 +73,7 @@ import type {
   AiDifficulty,
   BattleVfxEvent,
   ControlMode,
+  DummyMode,
   HitEffectType,
   InputSnapshot,
   LoadedRole,
@@ -123,6 +124,7 @@ export class Fighter {
   controlMode: ControlMode;
   controlSlot: number; // 1, 2, or 0
   aiDifficulty: AiDifficulty = 'normal';
+  dummyBehavior: DummyMode = 'stand';
   teamId = -1;
   opponents: Fighter[] = [];
   battleRect: StageRect;
@@ -515,6 +517,11 @@ export class Fighter {
       this.ctrlJump = false;
       this.ctrlDef = false;
       this.ctrlRun = false;
+      if (this.dummyBehavior === 'guard') {
+        this.ctrlDef = true;
+      } else if (this.dummyBehavior === 'attack') {
+        this.updateAi();
+      }
     } else if (input) {
       this.syncKeyControl(input);
     }

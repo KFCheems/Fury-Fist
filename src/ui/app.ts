@@ -5,6 +5,8 @@ import { getStageTheme } from '../data/stageThemes';
 import { FIGHTER_ACCENT_COLORS, FIGHTER_SIGNATURE_SKILLS, ROLE_ORDER } from '../game/constants';
 import { BattleEngine } from '../game/battleEngine';
 import { t } from '../i18n/localization';
+import { defaultWsUrl, type NetLobbyState } from '../net/netProtocol';
+import { OnlineClient, type OnlineStatus } from '../net/onlineClient';
 import type {
   AiDifficulty,
   BattleHudSnapshot,
@@ -12,9 +14,10 @@ import type {
   BattleSession,
   BloomQuality,
   InputAction,
+  TrainingTelemetry,
 } from '../types';
 
-type Screen = 'title' | 'select' | 'battle';
+type Screen = 'title' | 'select' | 'online' | 'battle';
 type ModalKind = 'none' | 'pause' | 'options' | 'help';
 
 export class FuryFistApp {
@@ -32,6 +35,20 @@ export class FuryFistApp {
   private pickTargetSlot: 1 | 2 = 1;
   private listeningAction: InputAction | null = null;
 
+  // WebSocket online lobby state
+  private onlineClient: OnlineClient;
+  private onlineUrl = defaultWsUrl();
+  private onlineStatus: OnlineStatus = 'disconnected';
+  private onlineError = '';
+  private onlineNotice = '';
+  private onlineJoinCode = '';
+  private onlineLobby: NetLobbyState | null = null;
+  private onlineRole: 'host' | 'guest' | null = null;
+  private onlineCopied = false;
+  private onlineCopyTimer = 0;
+  private onlinePingMs: number | null = null;
+  private lastOnlineSession: BattleSession | null = null;
+
   // Live preview animation for select screen
   private previewRaf = 0;
   private previewCanvas: HTMLCanvasElement | null = null;
@@ -46,19 +63,113 @@ export class FuryFistApp {
   private hudBuiltKey = '';
   private hudRefs: {
     timer?: HTMLElement;
+    ping?: HTMLElement;
     slots?: Map<number, { card: HTMLElement; fill: HTMLElement; lag: HTMLElement; hpNum: HTMLElement; bar: HTMLElement; koStamp: HTMLElement }>;
     comboHost?: HTMLElement;
     bannerHost?: HTMLElement;
     resultHost?: HTMLElement;
+    trainHitboxBtn?: HTMLButtonElement;
+    trainFramesBtn?: HTMLButtonElement;
+    trainDummyBtn?: HTMLButtonElement;
+    trainMetrics?: HTMLElement;
+    trainLog?: HTMLElement;
   } = {};
   private lastBannerSig = '';
   private lastResultVisible = false;
   private lastComboCount = 0;
+  private lastTrainLogSig = '';
   private lastSnapshot: BattleHudSnapshot | null = null;
 
   constructor(canvas: HTMLCanvasElement, uiRoot: HTMLElement) {
     this.root = uiRoot;
     this.engine = new BattleEngine(canvas, (snap) => this.onHudSnapshot(snap));
+    this.onlineClient = new OnlineClient({
+      onStatus: (status, err) => {
+        this.onlineStatus = status;
+        if (status === 'error' && err) {
+          this.onlineError = t('net.connect_err');
+        }
+        if (status === 'disconnected' && this.screen === 'online' && !this.onlineLobby) {
+          this.onlinePingMs = null;
+        }
+        if (this.screen === 'online') this.render();
+      },
+      onLobby: (lobby, role) => {
+        this.onlineLobby = lobby;
+        this.onlineRole = role;
+        this.onlineError = '';
+        this.onlineNotice = '';
+        if (role === 'host') {
+          this.selectedP1 = lobby.hostRole;
+          this.selectedStage = lobby.stageId;
+        } else {
+          this.selectedP1 = lobby.guestRole;
+        }
+        if (this.screen === 'online') this.render();
+      },
+      onMatchStart: (payload) => {
+        audioEngine.playUiTick('confirm');
+        this.stopPreviewLoop();
+        const session: BattleSession = {
+          mode: 'online',
+          stageId: payload.stageId,
+          playerRoleId: payload.hostRole,
+          player2RoleId: payload.guestRole,
+          aiDifficulty: gameConfig.get().aiDifficulty,
+          stageHazards: payload.hazards,
+          onlineRole: payload.role,
+        };
+        this.lastOnlineSession = session;
+        this.onlineRole = payload.role;
+        this.selectedMode = 'online';
+        this.startBattle(session);
+      },
+      onPeerLeft: () => {
+        audioEngine.playUiTick('cancel');
+        this.onlineNotice = t('net.peer_left');
+        this.onlineError = '';
+        if (this.screen === 'battle' && this.engine.getCurrentSession()?.mode === 'online') {
+          this.lastOnlineSession = null;
+          this.onlineClient.disconnect();
+          this.onlineLobby = null;
+          this.onlineRole = null;
+          this.openOnline();
+          return;
+        }
+        if (this.screen === 'online' && this.onlineLobby) {
+          this.onlineLobby = { ...this.onlineLobby, hasGuest: false };
+          if (this.onlineRole === 'guest') {
+            this.onlineClient.disconnect();
+            this.onlineLobby = null;
+            this.onlineRole = null;
+          }
+          this.render();
+        }
+      },
+      onRemoteInput: (input) => this.engine.applyRemoteInput(input),
+      onRemoteState: (pkt) => this.engine.applyRemoteState(pkt),
+      onRemoteVfx: (ev) => this.engine.applyRemoteVfx(ev),
+      onRematch: () => {
+        if (this.lastOnlineSession) {
+          audioEngine.playUiTick('confirm');
+          this.startBattle({ ...this.lastOnlineSession });
+        }
+      },
+      onPing: (rttMs) => {
+        this.onlinePingMs = rttMs;
+        const lobbyPing = this.root.querySelector('#lobby-ping') as HTMLElement | null;
+        if (lobbyPing) {
+          lobbyPing.textContent = `${t('net.ping')} ${rttMs}ms`;
+          lobbyPing.className = `net-ping-pill ${rttMs > 160 ? 'bad' : rttMs > 80 ? 'warn' : ''}`;
+        }
+      },
+      onError: (message) => {
+        audioEngine.playUiTick('cancel');
+        this.onlineError = message;
+        if (this.screen === 'online') this.render();
+      },
+    });
+    this.engine.attachOnlineClient(this.onlineClient);
 
     // Unlock audio on first interaction anywhere
     const unlockOnce = () => {
@@ -73,7 +184,7 @@ export class FuryFistApp {
     window.addEventListener('keydown', this.onGlobalKey);
     gameConfig.subscribe(() => {
       if (this.modal === 'options') this.render();
-      else if (this.screen === 'title' || this.screen === 'select') this.render();
+      else if (this.screen === 'title' || this.screen === 'select' || this.screen === 'online') this.render();
       else if (this.screen === 'battle') {
         this.hudBuiltKey = '';
         if (this.lastSnapshot) this.onHudSnapshot(this.lastSnapshot);
@@ -106,6 +217,20 @@ export class FuryFistApp {
         this.goToTitle();
         return;
       }
+      if (this.screen === 'online') {
+        e.preventDefault();
+        audioEngine.playUiTick('cancel');
+        this.leaveOnlineRoom();
+        this.goToTitle();
+        return;
+      }
+      if (this.screen === 'battle' && this.engine.getCurrentSession()?.mode === 'online') {
+        e.preventDefault();
+        audioEngine.playUiTick('cancel');
+        this.leaveOnlineRoom();
+        this.openOnline();
+        return;
+      }
       if (this.screen === 'battle' && this.engine.getPhase() !== 'finished') {
         e.preventDefault();
         const nextPaused = !this.engine.isPaused();
@@ -117,9 +242,41 @@ export class FuryFistApp {
       }
     }
 
+    // Training mode live hotkeys
+    if (this.screen === 'battle' && this.modal === 'none' && !e.repeat && this.engine.getCurrentSession()?.mode === 'training') {
+      if (e.code === 'KeyH') {
+        e.preventDefault();
+        audioEngine.playUiTick('select');
+        this.engine.toggleHitboxes();
+        return;
+      }
+      if (e.code === 'KeyT') {
+        e.preventDefault();
+        audioEngine.playUiTick('select');
+        this.engine.cycleDummyMode();
+        return;
+      }
+      if (e.code === 'KeyF') {
+        e.preventDefault();
+        audioEngine.playUiTick('select');
+        this.engine.toggleFrameData();
+        return;
+      }
+      if (e.code === 'KeyR') {
+        e.preventDefault();
+        audioEngine.playUiTick('confirm');
+        this.engine.resetTraining();
+        return;
+      }
+    }
+
     if (e.code === 'KeyR' && this.screen === 'battle' && (this.modal === 'pause' || this.engine.getPhase() === 'finished')) {
       e.preventDefault();
-      this.restartBattle();
+      if (this.engine.getCurrentSession()?.mode === 'online') {
+        this.onlineClient.requestRematch();
+      } else {
+        this.restartBattle();
+      }
       return;
     }
 
@@ -145,6 +302,7 @@ export class FuryFistApp {
 
   private goToTitle(): void {
     this.stopPreviewLoop();
+    this.leaveOnlineRoom();
     this.screen = 'title';
     this.modal = 'none';
     this.hudBuiltKey = '';
@@ -154,6 +312,7 @@ export class FuryFistApp {
 
   private openSelect(mode?: BattleMode): void {
     audioEngine.playUiTick('confirm');
+    this.leaveOnlineRoom();
     if (mode) this.selectedMode = mode;
     this.pickTargetSlot = 1;
     this.screen = 'select';
@@ -161,6 +320,31 @@ export class FuryFistApp {
     this.previewRoleId = this.selectedP1;
     this.render();
     this.startPreviewLoop();
+  }
+
+  private openOnline(): void {
+    audioEngine.playUiTick('confirm');
+    this.stopPreviewLoop();
+    this.screen = 'online';
+    this.modal = 'none';
+    this.onlineError = '';
+    this.hudBuiltKey = '';
+    this.render();
+  }
+
+  private leaveOnlineRoom(): void {
+    if (this.onlineCopyTimer) {
+      window.clearTimeout(this.onlineCopyTimer);
+      this.onlineCopyTimer = 0;
+    }
+    this.onlineCopied = false;
+    this.onlineLobby = null;
+    this.onlineRole = null;
+    this.onlinePingMs = null;
+    this.lastOnlineSession = null;
+    if (this.onlineClient.isConnected() || this.onlineClient.getStatus() === 'connecting') {
+      this.onlineClient.disconnect();
+    }
   }
 
   private launchSelectedBattle(): void {
@@ -190,6 +374,7 @@ export class FuryFistApp {
     this.hudBuiltKey = '';
     this.lastBannerSig = '';
     this.lastResultVisible = false;
+    this.lastTrainLogSig = '';
     this.lastSnapshot = null;
     this.render();
     void this.engine.startSession(session);
@@ -226,6 +411,9 @@ export class FuryFistApp {
     } else if (this.screen === 'select') {
       this.root.innerHTML = this.renderSelectHtml();
       this.bindSelectEvents();
+    } else if (this.screen === 'online') {
+      this.root.innerHTML = this.renderOnlineHtml();
+      this.bindOnlineEvents();
     } else {
       this.root.innerHTML = `<div class="battle-hud" id="battle-hud"></div><div id="modal-host"></div>`;
       this.hudBuiltKey = '';
@@ -455,6 +643,7 @@ export class FuryFistApp {
             <button class="arcade-btn primary" data-act="play"><span>${t('menu.play')}</span><span class="arrow">▶</span></button>
             <button class="arcade-btn" data-act="quick"><span>${t('menu.quick_brawl')}</span><span class="arrow">▶</span></button>
             <button class="arcade-btn" data-act="local2p"><span>${t('menu.local_2p')}</span><span class="arrow">▶</span></button>
+            <button class="arcade-btn" data-act="online"><span>${t('menu.online')}</span><span class="arrow">▶</span></button>
             <button class="arcade-btn" data-act="training"><span>${t('menu.training')}</span><span class="arrow">▶</span></button>
             <button class="arcade-btn" data-act="movelist"><span>${t('menu.movelist')}</span><span class="arrow">▶</span></button>
             <button class="arcade-btn" data-act="options"><span>${t('menu.options')}</span><span class="arrow">▶</span></button>
@@ -491,10 +680,273 @@ export class FuryFistApp {
           this.selectedStage = randStage;
           this.launchSelectedBattle();
         } else if (act === 'local2p') this.openSelect('local2p');
+        else if (act === 'online') this.openOnline();
         else if (act === 'training') this.openSelect('training');
         else if (act === 'movelist') this.openModal('help');
         else if (act === 'options') this.openModal('options');
       });
+    });
+  }
+
+  private renderOnlineHtml(): string {
+    const cfg = gameConfig.get();
+    const roles = gameData.getRoles();
+    const stages = gameData.getStages();
+    const lobby = this.onlineLobby;
+    const isHost = this.onlineRole === 'host';
+    const pingClass =
+      this.onlinePingMs == null ? '' : this.onlinePingMs > 160 ? 'bad' : this.onlinePingMs > 80 ? 'warn' : '';
+    const pingBadge =
+      this.onlinePingMs != null
+        ? `<span class="net-ping-pill ${pingClass}" id="lobby-ping">${t('net.ping')} ${this.onlinePingMs}ms</span>`
+        : `<span class="net-ping-pill" id="lobby-ping" style="opacity:0.55">${this.onlineStatus.toUpperCase()}</span>`;
+
+    const peerCard = (label: string, roleId: string | null, ready: boolean) => {
+      const c = roleId ? (FIGHTER_ACCENT_COLORS[roleId] ?? '#ff9d4d') : 'rgba(255,255,255,0.25)';
+      const name = roleId ? t(`role.name.${roleId}`) : t('net.waiting');
+      return `
+        <div class="lobby-peer ${ready ? 'ready' : ''}">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <span class="hud-tag ${label === t('net.host_tag') ? 'p1' : 'p2'}">${label}</span>
+            <span style="font-size:11px;font-weight:800;color:${ready ? '#59e28c' : 'var(--ff-muted)'}">${ready ? 'READY' : 'WAIT'}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;margin-top:4px">
+            <div class="hud-avatar-wrap" style="--av-color:${c}">
+              <span class="avatar-fallback">${roleId ? name.slice(0, 1) : '?'}</span>
+              ${roleId ? `<img class="pixelated" src="${gameData.getAvatarUrl(roleId)}" alt="" onerror="this.style.display='none'" />` : ''}
+            </div>
+            <div>
+              <div style="font-weight:800;font-size:18px;color:${ready ? '#fff8ea' : 'var(--ff-muted)'}">${name}</div>
+              ${roleId ? `<div style="font-size:12px;color:var(--ff-amber)">${t(`role.title.${roleId}`)}</div>` : ''}
+            </div>
+          </div>
+        </div>`;
+    };
+
+    const bodyHtml = !lobby
+      ? `
+        <div class="modal-panel wide" style="margin:auto;max-width:640px;width:100%">
+          <h2 class="modal-title">${t('net.title')}</h2>
+          <p class="mode-desc">${t('mode.desc.online')}</p>
+          ${this.onlineError ? `<div class="lobby-error">${this.onlineError}</div>` : ''}
+          ${this.onlineNotice ? `<div class="lobby-status">${this.onlineNotice}</div>` : ''}
+          <div class="lobby-grid">
+            <div>
+              <div class="section-label"><span>${t('net.server_url')}</span></div>
+              <input class="lobby-input" id="net-url-input" type="text" value="${this.onlineUrl}" placeholder="ws://127.0.0.1:8787" />
+            </div>
+            <div style="display:flex;gap:10px;align-items:center">
+              <button class="go-btn" style="font-size:18px;padding:10px 26px;flex:1" id="btn-net-create" ${this.onlineStatus === 'connecting' ? 'disabled' : ''}>${t('net.create')}</button>
+            </div>
+            <div style="border-top:1px solid rgba(255,227,138,0.16);padding-top:12px">
+              <div class="section-label"><span>${t('net.room_code')}</span></div>
+              <div style="display:flex;gap:10px">
+                <input class="lobby-input" id="net-code-input" type="text" maxlength="4" value="${this.onlineJoinCode}" placeholder="ABCD" style="text-transform:uppercase;letter-spacing:0.25em;text-align:center;max-width:170px" />
+                <button class="arcade-btn primary" style="flex:1;justify-content:center" id="btn-net-join" ${this.onlineStatus === 'connecting' ? 'disabled' : ''}>${t('net.join')}</button>
+              </div>
+            </div>
+            <p class="tip-line">Local relay: <code>npm run server</code> (port 8787) · Vite proxies <code>/ws</code> automatically.</p>
+          </div>
+        </div>`
+      : `
+        <div class="modal-panel wide" style="margin:auto;max-width:860px;width:100%">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:2px solid rgba(255,157,77,0.45);padding-bottom:8px">
+            <h2 class="modal-title" style="border:none;padding:0">${t('net.title')}</h2>
+            <span class="lobby-status">${isHost ? (lobby.hasGuest ? t('net.ready') : t('net.waiting')) : t('net.guest_wait')}</span>
+          </div>
+          ${this.onlineError ? `<div class="lobby-error">${this.onlineError}</div>` : ''}
+          ${this.onlineNotice ? `<div class="lobby-status">${this.onlineNotice}</div>` : ''}
+          <div class="lobby-code-card">
+            <div>
+              <div style="font-size:11px;font-weight:800;color:var(--ff-muted);letter-spacing:0.14em">${t('net.room_code')}</div>
+              <div class="lobby-code-big">${lobby.code}</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <button class="chip-btn ${this.onlineCopied ? 'active' : ''}" id="btn-net-copy">${this.onlineCopied ? t('net.copied') : t('net.copy')}</button>
+              <button class="pill-btn" id="btn-net-leave">${t('net.leave')}</button>
+            </div>
+          </div>
+          <div class="lobby-peers">
+            ${peerCard(t('net.host_tag'), lobby.hostRole, true)}
+            ${peerCard(t('net.guest_tag'), lobby.hasGuest ? lobby.guestRole : null, lobby.hasGuest)}
+          </div>
+          <div>
+            <div class="section-label"><span>${t('menu.select_fighter')} (${isHost ? t('net.host_tag') : t('net.guest_tag')})</span></div>
+            <div class="roster-grid">
+              ${roles
+                .map((r) => {
+                  const mine = (isHost ? lobby.hostRole : lobby.guestRole) === r.id;
+                  const c = FIGHTER_ACCENT_COLORS[r.id] ?? '#ff9d4d';
+                  return `<button class="fighter-card ${mine ? (isHost ? 'selected-p1' : 'selected-p2') : ''}" data-net-role="${r.id}" style="--card-accent:${c}">
+                    ${mine ? `<div class="fc-badges"><span class="fc-badge ${isHost ? '' : 'p2'}">${isHost ? '1P' : '2P'}</span></div>` : ''}
+                    <div class="avatar-box" style="--av-color:${c}">
+                      <span class="avatar-fallback">${t(`role.name.${r.id}`).slice(0, 1)}</span>
+                      <img class="pixelated" src="${gameData.getAvatarUrl(r.id)}" alt="" onerror="this.style.display='none'" />
+                    </div>
+                    <span class="fc-name">${t(`role.name.${r.id}`)}</span>
+                  </button>`;
+                })
+                .join('')}
+            </div>
+          </div>
+          <div>
+            <div class="section-label">
+              <span>${t('menu.select_stage')}</span>
+              ${isHost ? `<button class="chip-btn ${lobby.hazards ? 'active' : ''}" id="btn-net-hazards">${t('menu.hazards')}: ${t(lobby.hazards ? 'menu.on' : 'menu.off')}</button>` : `<span class="tip-line">${t('menu.hazards')}: ${t(lobby.hazards ? 'menu.on' : 'menu.off')}</span>`}
+            </div>
+            <div class="stage-grid">
+              ${stages
+                .map((st) => {
+                  const th = getStageTheme(st.id);
+                  const active = lobby.stageId === st.id;
+                  return `<button class="stage-card ${active ? 'selected' : ''}" data-net-stage="${st.id}" ${isHost ? '' : 'disabled style="opacity:0.75;cursor:default"'}>
+                    <div class="stage-thumb-wrap" style="background:linear-gradient(135deg, ${th.skyTop} 0%, ${th.skyBottom} 58%, ${th.accentColor}88 100%)">
+                      <span class="stage-thumb-fallback">${t(`stage.name.${st.id}`)}</span>
+                      <img class="stage-thumb pixelated" src="${gameData.getStagePreviewUrl(st.id)}" alt="" onerror="this.style.display='none'" />
+                    </div>
+                    <div class="stage-meta">
+                      <span class="stage-name">${t(`stage.name.${st.id}`)}</span>
+                      <span class="stage-gimmick">${t(`stage.badge.${st.id}`)}</span>
+                    </div>
+                  </button>`;
+                })
+                .join('')}
+            </div>
+          </div>
+          ${
+            isHost
+              ? `<div style="display:flex;justify-content:flex-end">
+                  <button class="go-btn" id="btn-net-start" ${lobby.hasGuest ? '' : 'disabled style="opacity:0.45;cursor:not-allowed"'}>${t('net.start')}</button>
+                </div>`
+              : ''
+          }
+        </div>`;
+
+    return `
+      <div class="select-screen">
+        <div class="select-header">
+          <button class="pill-btn" id="btn-online-back">← ${t('menu.back')}</button>
+          <div style="display:flex;align-items:center;gap:10px">
+            <span class="hud-mode-label" style="font-size:15px">${t('mode.online')}</span>
+            ${pingBadge}
+          </div>
+          <button class="pill-btn" id="btn-online-lang">${cfg.language === 'zh_CN' ? 'EN' : '中文'}</button>
+        </div>
+        <div style="flex:1;display:flex;overflow-y:auto;padding:10px 0">
+          ${bodyHtml}
+        </div>
+      </div>`;
+  }
+
+  private bindOnlineEvents(): void {
+    this.root.querySelector('#btn-online-back')?.addEventListener('click', () => {
+      audioEngine.playUiTick('cancel');
+      this.leaveOnlineRoom();
+      this.goToTitle();
+    });
+    this.root.querySelector('#btn-online-lang')?.addEventListener('click', () => {
+      audioEngine.playUiTick('select');
+      gameConfig.toggleLanguage();
+    });
+
+    const urlInp = this.root.querySelector('#net-url-input') as HTMLInputElement | null;
+    urlInp?.addEventListener('input', () => {
+      this.onlineUrl = urlInp.value.trim();
+    });
+    const codeInp = this.root.querySelector('#net-code-input') as HTMLInputElement | null;
+    codeInp?.addEventListener('input', () => {
+      this.onlineJoinCode = codeInp.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+      codeInp.value = this.onlineJoinCode;
+    });
+
+    this.root.querySelector('#btn-net-create')?.addEventListener('click', async () => {
+      audioEngine.playUiTick('confirm');
+      this.onlineError = '';
+      this.onlineNotice = '';
+      const targetUrl = (urlInp?.value || this.onlineUrl || defaultWsUrl()).trim();
+      this.onlineUrl = targetUrl;
+      try {
+        await this.onlineClient.connect(targetUrl);
+        this.onlineClient.createRoom(
+          this.selectedP1,
+          this.selectedStage === 'random' ? 'arena_1' : this.selectedStage,
+          gameConfig.get().stageHazards
+        );
+      } catch {
+        this.onlineError = t('net.connect_err');
+        if (this.screen === 'online') this.render();
+      }
+    });
+
+    this.root.querySelector('#btn-net-join')?.addEventListener('click', async () => {
+      const code = (codeInp?.value || this.onlineJoinCode).trim().toUpperCase();
+      if (code.length < 4) {
+        this.onlineError = `${t('net.room_code')} (4 chars)`;
+        this.render();
+        return;
+      }
+      audioEngine.playUiTick('confirm');
+      this.onlineError = '';
+      this.onlineNotice = '';
+      const targetUrl = (urlInp?.value || this.onlineUrl || defaultWsUrl()).trim();
+      this.onlineUrl = targetUrl;
+      try {
+        await this.onlineClient.connect(targetUrl);
+        this.onlineClient.joinRoom(code, this.selectedP1);
+      } catch {
+        this.onlineError = t('net.connect_err');
+        if (this.screen === 'online') this.render();
+      }
+    });
+
+    this.root.querySelector('#btn-net-copy')?.addEventListener('click', () => {
+      if (!this.onlineLobby) return;
+      audioEngine.playUiTick('select');
+      void navigator.clipboard?.writeText(this.onlineLobby.code).catch(() => {});
+      this.onlineCopied = true;
+      this.render();
+      if (this.onlineCopyTimer) window.clearTimeout(this.onlineCopyTimer);
+      this.onlineCopyTimer = window.setTimeout(() => {
+        this.onlineCopied = false;
+        if (this.screen === 'online') this.render();
+      }, 1500);
+    });
+
+    this.root.querySelector('#btn-net-leave')?.addEventListener('click', () => {
+      audioEngine.playUiTick('cancel');
+      this.leaveOnlineRoom();
+      this.render();
+    });
+
+    this.root.querySelectorAll<HTMLButtonElement>('[data-net-role]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const roleId = btn.dataset.netRole!;
+        audioEngine.playUiTick('select');
+        this.selectedP1 = roleId;
+        this.onlineClient.updateLobby({ roleId });
+      });
+    });
+
+    this.root.querySelectorAll<HTMLButtonElement>('[data-net-stage]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (this.onlineRole !== 'host') return;
+        const stageId = btn.dataset.netStage!;
+        audioEngine.playUiTick('select');
+        this.selectedStage = stageId;
+        this.onlineClient.updateLobby({ stageId });
+      });
+    });
+
+    this.root.querySelector('#btn-net-hazards')?.addEventListener('click', () => {
+      if (this.onlineRole !== 'host' || !this.onlineLobby) return;
+      audioEngine.playUiTick('select');
+      this.onlineClient.updateLobby({ hazards: !this.onlineLobby.hazards });
+    });
+
+    this.root.querySelector('#btn-net-start')?.addEventListener('click', () => {
+      if (this.onlineRole !== 'host' || !this.onlineLobby?.hasGuest) return;
+      audioEngine.playUiTick('confirm');
+      this.onlineClient.startMatch();
     });
   }
 
@@ -815,6 +1267,20 @@ export class FuryFistApp {
       this.hudRefs.timer.textContent = `${mm}:${String(ss).padStart(2, '0')}`;
     }
 
+    // Update online RTT ping pill
+    if (this.hudRefs.ping && snap.mode === 'online') {
+      const ping = snap.netPingMs ?? this.onlinePingMs;
+      if (ping != null) {
+        this.hudRefs.ping.textContent = `${t('net.ping')} ${ping}ms`;
+        this.hudRefs.ping.className = `net-ping-pill ${ping > 160 ? 'bad' : ping > 80 ? 'warn' : ''}`;
+      }
+    }
+
+    // Update training panel in-place
+    if (snap.mode === 'training' && snap.training) {
+      this.patchTrainingHud(snap.training);
+    }
+
     // Update fighter HP bars in place
     for (const f of snap.fighters) {
       const ref = this.hudRefs.slots?.get(f.id);
@@ -877,11 +1343,15 @@ export class FuryFistApp {
             : r.mode === '2v2'
               ? t(r.isPlayerWin ? 'banner.team_win' : 'banner.team_lose')
               : t('banner.wins', { name: r.winnerName });
+          const winColor = FIGHTER_ACCENT_COLORS[r.winnerRoleId] ?? '#ff9d4d';
           this.hudRefs.resultHost.innerHTML = `
             <div class="modal-backdrop">
               <div class="modal-panel wide">
                 <div class="result-hero">
-                  <img class="pixelated" src="${gameData.getAvatarUrl(r.winnerRoleId)}" alt="${r.winnerName}" />
+                  <div class="hud-avatar-wrap" style="width:72px;height:72px;--av-color:${winColor}">
+                    <span class="avatar-fallback" style="font-size:32px">${r.winnerName.slice(0, 1)}</span>
+                    <img class="pixelated" src="${gameData.getAvatarUrl(r.winnerRoleId)}" alt="" onerror="this.style.display='none'" />
+                  </div>
                   <div>
                     <div class="result-winner-name">${headline}</div>
                     <div class="result-sub">${t(`stage.name.${r.stageId}`)} · ${t(`mode.${r.mode}`)} · ${t('result.time')} ${timeStr}</div>
@@ -907,17 +1377,68 @@ export class FuryFistApp {
                 </div>
                 <div class="result-actions">
                   <button class="arcade-btn primary" style="justify-content:center" id="res-rematch">${t('result.rematch')} [R]</button>
-                  <button class="arcade-btn" style="justify-content:center" id="res-change">${t('result.change')}</button>
+                  <button class="arcade-btn" style="justify-content:center" id="res-change">${r.mode === 'online' ? t('net.leave') : t('result.change')}</button>
                   <button class="arcade-btn" style="justify-content:center" id="res-menu">${t('result.menu')}</button>
                 </div>
               </div>
             </div>`;
-          this.hudRefs.resultHost.querySelector('#res-rematch')?.addEventListener('click', () => this.restartBattle());
-          this.hudRefs.resultHost.querySelector('#res-change')?.addEventListener('click', () => this.openSelect(this.selectedMode));
+          this.hudRefs.resultHost.querySelector('#res-rematch')?.addEventListener('click', () => {
+            if (r.mode === 'online') {
+              audioEngine.playUiTick('confirm');
+              this.onlineClient.requestRematch();
+            } else {
+              this.restartBattle();
+            }
+          });
+          this.hudRefs.resultHost.querySelector('#res-change')?.addEventListener('click', () => {
+            if (r.mode === 'online') {
+              this.leaveOnlineRoom();
+              this.openOnline();
+            } else {
+              this.openSelect(this.selectedMode);
+            }
+          });
           this.hudRefs.resultHost.querySelector('#res-menu')?.addEventListener('click', () => this.goToTitle());
         } else {
           this.hudRefs.resultHost.innerHTML = '';
         }
+      }
+    }
+  }
+
+  private patchTrainingHud(tr: TrainingTelemetry): void {
+    if (this.hudRefs.trainHitboxBtn) {
+      this.hudRefs.trainHitboxBtn.classList.toggle('active', tr.showHitboxes);
+    }
+    if (this.hudRefs.trainFramesBtn) {
+      this.hudRefs.trainFramesBtn.classList.toggle('active', tr.showFrameData);
+    }
+    if (this.hudRefs.trainDummyBtn) {
+      this.hudRefs.trainDummyBtn.textContent = `${t('train.dummy')}: ${t(`train.dummy.${tr.dummyMode}`)}`;
+      this.hudRefs.trainDummyBtn.classList.toggle('active', tr.dummyMode !== 'stand');
+    }
+    if (this.hudRefs.trainMetrics) {
+      const frameCells = tr.showFrameData
+        ? `<div class="train-metric"><span>${t('train.state')}</span><strong style="font-size:13px">${tr.p1State}</strong></div>
+           <div class="train-metric"><span>${t('train.frame')} / FPS</span><strong style="font-size:13px">${tr.p1Frame} · ${tr.fps}</strong></div>`
+        : '';
+      this.hudRefs.trainMetrics.innerHTML = `
+        <div class="train-metric"><span>${t('train.combo_dmg')}</span><strong>${tr.comboDamage}</strong></div>
+        <div class="train-metric"><span>${t('train.max_combo')}</span><strong>${tr.maxCombo}</strong></div>
+        ${frameCells}`;
+    }
+    if (this.hudRefs.trainLog) {
+      const sig = tr.moveLog.map((m) => m.id).join(',');
+      if (sig !== this.lastTrainLogSig) {
+        this.lastTrainLogSig = sig;
+        this.hudRefs.trainLog.innerHTML = tr.moveLog
+          .map(
+            (entry) => `<div class="train-log-item ${entry.kind}" style="--log-c:${entry.color}">
+              <span>${entry.label}</span>
+              <span>${entry.damage > 0 ? `${entry.damage}` : ''}</span>
+            </div>`
+          )
+          .join('');
       }
     }
   }
@@ -958,33 +1479,83 @@ export class FuryFistApp {
           <span><span class="key-cap">${formatKeyCode(keys.attack_b)}</span>${t('hud.hints.kick')}</span>
           <span><span class="key-cap">${formatKeyCode(keys.defend)}</span>${t('hud.hints.guard')}</span>
           <span><span class="key-cap">${formatKeyCode(keys.jump)}</span>${t('hud.hints.jump')}</span>
-          <span><span class="key-cap">ESC</span>${t('hud.hints.pause')}</span>
+          <span><span class="key-cap">ESC</span>${snap.mode === 'online' ? t('net.leave') : t('hud.hints.pause')}</span>
           ${snap.mode === 'local2p' ? `<span>| ${t('hud.hints.p2_info')}</span>` : ''}
         </div>`
       : '<div></div>';
+
+    const trainingPanelHtml =
+      snap.mode === 'training'
+        ? `<div class="training-panel" id="hud-training">
+            <div class="training-head">
+              <span>${t('train.title')}</span>
+              <button class="train-btn" id="btn-train-reset" style="padding:2px 8px;font-size:11px">${t('train.reset')}</button>
+            </div>
+            <div class="train-actions">
+              <button class="train-btn" id="btn-train-hitbox">${t('train.hitbox')}</button>
+              <button class="train-btn" id="btn-train-frames">${t('train.frames')}</button>
+            </div>
+            <button class="train-btn" id="btn-train-dummy">${t('train.dummy')}</button>
+            <div class="train-metrics" id="train-metrics"></div>
+            <div class="train-head" style="border:none;padding:0;font-size:11px;color:var(--ff-muted)"><span>${t('train.log')}</span></div>
+            <div class="train-log" id="train-log"></div>
+          </div>`
+        : '';
+
+    const pingHtml =
+      snap.mode === 'online'
+        ? `<span class="net-ping-pill" id="hud-ping">${t('net.ping')} ${snap.netPingMs ?? this.onlinePingMs ?? '--'}ms</span>`
+        : '';
 
     hud.innerHTML = `
       <div class="hud-top">
         <div class="hud-side left">${leftFighters.map(renderCard).join('')}</div>
         <div class="hud-center">
-          <span class="hud-mode-label">${t(`mode.${snap.mode}`)}</span>
+          <span class="hud-mode-label">${t(`mode.${snap.mode}`)}${snap.netRole ? ` · ${snap.netRole.toUpperCase()}` : ''}</span>
           <span class="hud-timer" id="hud-timer">0:00</span>
+          ${pingHtml}
         </div>
         <div class="hud-side right">${rightFighters.map(renderCard).join('')}</div>
       </div>
+      ${trainingPanelHtml}
       <div id="hud-combo"></div>
       <div id="hud-banner"></div>
       <div id="hud-result"></div>
       ${hintsHtml}
-      <button class="hud-pause-mini" id="btn-hud-pause">ESC · ${t('hud.hints.pause')}</button>
+      <button class="hud-pause-mini" id="btn-hud-pause">ESC · ${snap.mode === 'online' ? t('net.leave') : t('hud.hints.pause')}</button>
     `;
 
     hud.querySelector('#btn-hud-pause')?.addEventListener('click', () => {
+      if (snap.mode === 'online') {
+        audioEngine.playUiTick('cancel');
+        this.leaveOnlineRoom();
+        this.openOnline();
+        return;
+      }
       if (this.engine.getPhase() === 'finished') return;
       this.engine.setPaused(true);
       this.modal = 'pause';
       this.renderModalOnly();
     });
+
+    if (snap.mode === 'training') {
+      hud.querySelector('#btn-train-hitbox')?.addEventListener('click', () => {
+        audioEngine.playUiTick('select');
+        this.engine.toggleHitboxes();
+      });
+      hud.querySelector('#btn-train-frames')?.addEventListener('click', () => {
+        audioEngine.playUiTick('select');
+        this.engine.toggleFrameData();
+      });
+      hud.querySelector('#btn-train-dummy')?.addEventListener('click', () => {
+        audioEngine.playUiTick('select');
+        this.engine.cycleDummyMode();
+      });
+      hud.querySelector('#btn-train-reset')?.addEventListener('click', () => {
+        audioEngine.playUiTick('confirm');
+        this.engine.resetTraining();
+      });
+    }
 
     const slots = new Map<number, { card: HTMLElement; fill: HTMLElement; lag: HTMLElement; hpNum: HTMLElement; bar: HTMLElement; koStamp: HTMLElement }>();
     hud.querySelectorAll<HTMLElement>('.hud-card').forEach((card) => {
@@ -1001,13 +1572,20 @@ export class FuryFistApp {
 
     this.hudRefs = {
       timer: hud.querySelector('#hud-timer') as HTMLElement,
+      ping: (hud.querySelector('#hud-ping') as HTMLElement | null) ?? undefined,
       slots,
       comboHost: hud.querySelector('#hud-combo') as HTMLElement,
       bannerHost: hud.querySelector('#hud-banner') as HTMLElement,
       resultHost: hud.querySelector('#hud-result') as HTMLElement,
+      trainHitboxBtn: (hud.querySelector('#btn-train-hitbox') as HTMLButtonElement | null) ?? undefined,
+      trainFramesBtn: (hud.querySelector('#btn-train-frames') as HTMLButtonElement | null) ?? undefined,
+      trainDummyBtn: (hud.querySelector('#btn-train-dummy') as HTMLButtonElement | null) ?? undefined,
+      trainMetrics: (hud.querySelector('#train-metrics') as HTMLElement | null) ?? undefined,
+      trainLog: (hud.querySelector('#train-log') as HTMLElement | null) ?? undefined,
     };
     this.lastBannerSig = '';
     this.lastResultVisible = false;
     this.lastComboCount = 0;
+    this.lastTrainLogSig = '';
   }
 }

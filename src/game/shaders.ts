@@ -192,6 +192,61 @@ export const SLASH_ARC_FRAGMENT_SHADER = /* glsl */ `
   }
 `;
 
+export const REFLECTION_FRAGMENT_SHADER = /* glsl */ `
+  uniform sampler2D uMap;
+  uniform float uFlipX;
+  uniform vec3 uTint;
+  uniform float uStrength;
+  uniform float uRipple;
+  uniform float uHeightFade;
+  uniform float uTime;
+  varying vec2 vUv;
+
+  void main() {
+    // Inverted mesh draws top of reflection near feet (vUv.y == 0) fading toward vUv.y == 1
+    float distFromFeet = vUv.y;
+    float wave = sin(vUv.y * 28.0 - uTime * 5.2) * uRipple * (0.3 + distFromFeet);
+    wave += sin(vUv.y * 54.0 + uTime * 7.8) * uRipple * 0.45 * distFromFeet;
+
+    vec2 uv = vec2(uFlipX > 0.5 ? (1.0 - vUv.x) : vUv.x, vUv.y);
+    uv.x += wave;
+    if (uv.x < 0.0 || uv.x > 1.0) discard;
+
+    vec4 col = texture2D(uMap, uv);
+    if (col.a < 0.15) discard;
+
+    // Fade smoothly away from the fighter's feet + soften on jumps
+    float verticalFade = pow(max(1.0 - distFromFeet, 0.0), 1.45);
+    float alpha = col.a * verticalFade * uStrength * uHeightFade;
+    if (alpha < 0.01) discard;
+
+    vec3 rgb = mix(col.rgb, uTint, 0.32);
+    // Subtle shimmering highlight streak near waterline
+    float sheen = 0.08 * exp(-pow((distFromFeet - 0.12) * 8.0, 2.0));
+    rgb += uTint * sheen;
+
+    gl_FragColor = vec4(rgb, alpha);
+  }
+`;
+
+export const FLOOR_SHIMMER_FRAGMENT_SHADER = /* glsl */ `
+  uniform vec3 uColor;
+  uniform float uTime;
+  uniform float uIntensity;
+  uniform float uRippleSpeed;
+  varying vec2 vUv;
+
+  void main() {
+    float waveA = sin(vUv.x * 26.0 + uTime * uRippleSpeed) * 0.5 + 0.5;
+    float waveB = sin(vUv.x * 42.0 - uTime * (uRippleSpeed * 1.35) + vUv.y * 18.0) * 0.5 + 0.5;
+    float caustic = pow(waveA * waveB, 2.2);
+    float edgeFade = sin(vUv.x * 3.14159265);
+    float depthFade = smoothstep(0.0, 0.2, vUv.y) * smoothstep(1.0, 0.08, vUv.y);
+    float alpha = (0.09 + caustic * 0.28) * uIntensity * edgeFade * depthFade;
+    gl_FragColor = vec4(uColor * (1.0 + caustic * 0.6), alpha);
+  }
+`;
+
 export const FURY_POST_SHADER = {
   uniforms: {
     tDiffuse: { value: null },

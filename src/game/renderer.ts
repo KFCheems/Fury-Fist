@@ -7,13 +7,14 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { gameConfig } from '../config/gameConfig';
 import { gameData } from '../data/gameData';
 import { getStageTheme, type StageTheme } from '../data/stageThemes';
-import type { BattleVfxEvent, MineRuntimeState, StageDefinition } from '../types';
-import type { Fighter } from './fighter';
+import type { BattleVfxEvent, MineRuntimeState, RenderFighterView, StageDefinition } from '../types';
 import {
   AFTERIMAGE_FRAGMENT_SHADER,
   FIGHTER_FRAGMENT_SHADER,
   FIGHTER_VERTEX_SHADER,
+  FLOOR_SHIMMER_FRAGMENT_SHADER,
   FURY_POST_SHADER,
+  REFLECTION_FRAGMENT_SHADER,
   SHAFT_FRAGMENT_SHADER,
   SHOCKWAVE_FRAGMENT_SHADER,
   SKY_FRAGMENT_SHADER,
@@ -26,8 +27,14 @@ interface FighterVisual {
   group: THREE.Group;
   mesh: THREE.Mesh;
   material: THREE.ShaderMaterial;
+  reflection: THREE.Mesh;
+  reflectionMat: THREE.ShaderMaterial;
   shadow: THREE.Mesh;
   ring: THREE.Mesh;
+  hitBoxMesh: THREE.Mesh;
+  hitBoxEdges: THREE.LineSegments;
+  atkBoxMesh: THREE.Mesh;
+  atkBoxEdges: THREE.LineSegments;
   lastTexture: THREE.Texture | null;
 }
 
@@ -165,8 +172,9 @@ export class HD2DRenderer {
   private stagePlane: THREE.Mesh;
   private stageMat: THREE.MeshBasicMaterial;
   private stageFloorGlow: THREE.Mesh;
-  private stageFloorMat: THREE.MeshBasicMaterial;
+  private stageFloorMat: THREE.ShaderMaterial;
   private shaftMeshes: THREE.Mesh[] = [];
+  private showHitboxes = false;
   private lightningLines: THREE.Line[] = [];
   private mineVisuals: MineVisual[] = [];
   private beaconMeshes: Array<{ mesh: THREE.Mesh; phase: number }> = [];
@@ -264,17 +272,24 @@ export class HD2DRenderer {
     this.stagePlane.renderOrder = -20;
     this.stageGroup.add(this.stagePlane);
 
-    // Subtle reflective lower apron beneath stage so wide camera pulls look grounded
-    this.stageFloorMat = new THREE.MeshBasicMaterial({
-      color: '#e8792f',
+    // Animated reflective floor sheen & water caustics apron beneath the arena
+    this.stageFloorMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uColor: { value: new THREE.Color('#e8792f') },
+        uTime: { value: 0 },
+        uIntensity: { value: 0.45 },
+        uRippleSpeed: { value: 1.8 },
+      },
+      vertexShader: FIGHTER_VERTEX_SHADER,
+      fragmentShader: FLOOR_SHIMMER_FRAGMENT_SHADER,
       transparent: true,
-      opacity: 0.14,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
+      side: THREE.DoubleSide,
     });
     this.stageFloorGlow = new THREE.Mesh(new THREE.PlaneGeometry(1400, 220), this.stageFloorMat);
     this.stageFloorGlow.rotation.x = -Math.PI / 2;
-    this.stageFloorGlow.position.set(0, -1, 10);
+    this.stageFloorGlow.position.set(0, -1, 18);
     this.stageFloorGlow.renderOrder = -15;
     this.stageGroup.add(this.stageFloorGlow);
 
@@ -422,9 +437,11 @@ export class HD2DRenderer {
       this.stageMat.needsUpdate = true;
     }
 
-    // Floor ambient glow apron
-    this.stageFloorMat.color.set(this.theme.floorGlowColor);
-    this.stageFloorGlow.position.set(0, -2, 8);
+    // Floor reflective sheen & animated caustic shader configured per stage
+    this.stageFloorMat.uniforms.uColor.value.set(this.theme.floorGlowColor);
+    this.stageFloorMat.uniforms.uIntensity.value = this.theme.id === 'arena_6' ? 0.95 : this.theme.id === 'arena_2' || this.theme.id === 'arena_5' ? 0.72 : 0.42;
+    this.stageFloorMat.uniforms.uRippleSpeed.value = this.theme.id === 'arena_6' ? 3.4 : this.theme.id === 'arena_2' ? 2.8 : 1.4;
+    this.stageFloorGlow.position.set(0, -2, 18);
 
     // Build volumetric god-ray light shafts
     for (let i = 0; i < this.theme.shafts.length; i++) {
@@ -637,14 +654,28 @@ export class HD2DRenderer {
     if (this.ambientMesh.instanceColor) this.ambientMesh.instanceColor.needsUpdate = true;
   }
 
+  setShowHitboxes(enabled: boolean): void {
+    this.showHitboxes = enabled;
+  }
+
   clearFighters(): void {
     for (const fv of this.fighterVisuals.values()) {
       fv.mesh.geometry.dispose();
       fv.material.dispose();
+      fv.reflection.geometry.dispose();
+      fv.reflectionMat.dispose();
       fv.shadow.geometry.dispose();
       (fv.shadow.material as THREE.Material).dispose();
       fv.ring.geometry.dispose();
       (fv.ring.material as THREE.Material).dispose();
+      fv.hitBoxMesh.geometry.dispose();
+      (fv.hitBoxMesh.material as THREE.Material).dispose();
+      fv.hitBoxEdges.geometry.dispose();
+      (fv.hitBoxEdges.material as THREE.Material).dispose();
+      fv.atkBoxMesh.geometry.dispose();
+      (fv.atkBoxMesh.material as THREE.Material).dispose();
+      fv.atkBoxEdges.geometry.dispose();
+      (fv.atkBoxEdges.material as THREE.Material).dispose();
       this.fightersGroup.remove(fv.group);
     }
     this.fighterVisuals.clear();
@@ -663,7 +694,7 @@ export class HD2DRenderer {
     this.damagePopups = [];
   }
 
-  private ensureFighterVisual(f: Fighter): FighterVisual {
+  private ensureFighterVisual(f: RenderFighterView): FighterVisual {
     const existing = this.fighterVisuals.get(f.id);
     if (existing) return existing;
 
@@ -692,6 +723,26 @@ export class HD2DRenderer {
     });
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(40, 56), mat);
     mesh.renderOrder = 10;
+
+    // Planar mirrored floor reflection mesh with stage-tailored ripple & vertical fade shader
+    const reflectionMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uMap: { value: null },
+        uFlipX: { value: 0 },
+        uTint: { value: new THREE.Color(this.theme.reflectionTint) },
+        uStrength: { value: this.theme.reflectionStrength },
+        uRipple: { value: this.theme.reflectionRipple },
+        uHeightFade: { value: 1 },
+        uTime: { value: 0 },
+      },
+      vertexShader: FIGHTER_VERTEX_SHADER,
+      fragmentShader: REFLECTION_FRAGMENT_SHADER,
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+    const reflection = new THREE.Mesh(new THREE.PlaneGeometry(40, 56), reflectionMat);
+    reflection.renderOrder = 1;
 
     // Ground contact shadow
     const shadowMat = new THREE.MeshBasicMaterial({
@@ -725,12 +776,71 @@ export class HD2DRenderer {
     const ring = new THREE.Mesh(new THREE.PlaneGeometry(52, 20), ringMat);
     ring.renderOrder = 3;
 
+    // Training Mode 3D Hitbox (emerald) & Attackbox (crimson) overlays
+    const boxGeo = new THREE.PlaneGeometry(1, 1);
+    const hitBoxMesh = new THREE.Mesh(
+      boxGeo,
+      new THREE.MeshBasicMaterial({
+        color: '#46f08c',
+        transparent: true,
+        opacity: 0.22,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      })
+    );
+    const hitBoxEdges = new THREE.LineSegments(
+      new THREE.EdgesGeometry(boxGeo),
+      new THREE.LineBasicMaterial({ color: '#59ff9c', transparent: true, opacity: 0.92 })
+    );
+    hitBoxMesh.renderOrder = 50;
+    hitBoxEdges.renderOrder = 51;
+    hitBoxMesh.visible = false;
+    hitBoxEdges.visible = false;
+
+    const atkGeo = new THREE.PlaneGeometry(1, 1);
+    const atkBoxMesh = new THREE.Mesh(
+      atkGeo,
+      new THREE.MeshBasicMaterial({
+        color: '#ff3434',
+        transparent: true,
+        opacity: 0.28,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      })
+    );
+    const atkBoxEdges = new THREE.LineSegments(
+      new THREE.EdgesGeometry(atkGeo),
+      new THREE.LineBasicMaterial({ color: '#ff5252', transparent: true, opacity: 0.96 })
+    );
+    atkBoxMesh.renderOrder = 52;
+    atkBoxEdges.renderOrder = 53;
+    atkBoxMesh.visible = false;
+    atkBoxEdges.visible = false;
+
+    group.add(reflection);
     group.add(shadow);
     group.add(ring);
     group.add(mesh);
+    group.add(hitBoxMesh);
+    group.add(hitBoxEdges);
+    group.add(atkBoxMesh);
+    group.add(atkBoxEdges);
     this.fightersGroup.add(group);
 
-    const fv: FighterVisual = { group, mesh, material: mat, shadow, ring, lastTexture: null };
+    const fv: FighterVisual = {
+      group,
+      mesh,
+      material: mat,
+      reflection,
+      reflectionMat,
+      shadow,
+      ring,
+      hitBoxMesh,
+      hitBoxEdges,
+      atkBoxMesh,
+      atkBoxEdges,
+      lastTexture: null,
+    };
     this.fighterVisuals.set(f.id, fv);
     return fv;
   }
@@ -743,7 +853,7 @@ export class HD2DRenderer {
     };
   }
 
-  handleEvent(ev: BattleVfxEvent, fighters: Fighter[]): void {
+  handleEvent(ev: BattleVfxEvent, fighters: RenderFighterView[]): void {
     switch (ev.type) {
       case 'hit': {
         const w = this.toWorld(ev.x, ev.y, ev.z);
@@ -890,7 +1000,7 @@ export class HD2DRenderer {
     this.shakeDirY = dirY;
   }
 
-  private spawnAfterimage(f: Fighter, color: string, duration: number): void {
+  private spawnAfterimage(f: RenderFighterView, color: string, duration: number): void {
     const texPath = f.currentFrameData.texture;
     if (!texPath) return;
     const info = gameData.getTextureSync(texPath);
@@ -1155,9 +1265,10 @@ export class HD2DRenderer {
     return THREE.MathUtils.clamp(Math.min(heightFitDist, Math.max(widthFitDist, heightFitDist * 0.82)), 440, 680);
   }
 
-  render(dt: number, fighters: Fighter[], mines: MineRuntimeState[], isDemo: boolean): void {
+  render(dt: number, fighters: RenderFighterView[], mines: MineRuntimeState[], isDemo: boolean): void {
     this.elapsedTime += dt;
     this.skyMat.uniforms.uTime.value = this.elapsedTime;
+    this.stageFloorMat.uniforms.uTime.value = this.elapsedTime;
 
     // Animated stage background frames
     if (this.stageFrames.length > 1) {
@@ -1247,8 +1358,11 @@ export class HD2DRenderer {
           fv.lastTexture = info.texture;
           fv.mesh.geometry.dispose();
           fv.mesh.geometry = new THREE.PlaneGeometry(info.width, info.height);
+          fv.reflection.geometry.dispose();
+          fv.reflection.geometry = new THREE.PlaneGeometry(info.width, info.height);
           fv.material.uniforms.uMap.value = info.texture;
           fv.material.uniforms.uTexelSize.value.set(1 / Math.max(1, info.width), 1 / Math.max(1, info.height));
+          fv.reflectionMat.uniforms.uMap.value = info.texture;
         }
         const frameFlip = Boolean(f.currentFrameData.horiz_flip);
         const finalFlip = f.facing < 0 !== frameFlip;
@@ -1270,6 +1384,25 @@ export class HD2DRenderer {
         fv.material.uniforms.uRimStrength.value = this.theme.rimLightStrength + (f.controlSlot === 1 ? 0.18 : 0);
         fv.material.uniforms.uOpacity.value =
           f.invulnerableTime > 0 && !f.isDefeated() && Math.floor(this.elapsedTime * 18) % 2 === 0 ? 0.65 : 1.0;
+
+        // Planar mirrored floor reflection anchored directly beneath feet
+        const refScaleY = 0.58;
+        const refHeightFade = THREE.MathUtils.clamp(1 - f.zHeight / 170, 0, 1);
+        fv.reflection.position.set(
+          groundPos.x + visX,
+          groundPos.y - 2 - (info.height * 0.5) * refScaleY * f.squashY - f.zHeight * 0.12,
+          groundPos.z - 0.9
+        );
+        fv.reflection.scale.set(f.squashX, -f.squashY * refScaleY, 1);
+        fv.reflection.rotation.z = -f.tiltAngle * 0.4;
+        fv.reflectionMat.uniforms.uFlipX.value = finalFlip ? 1 : 0;
+        fv.reflectionMat.uniforms.uTint.value.set(this.theme.reflectionTint);
+        fv.reflectionMat.uniforms.uStrength.value = f.isDefeated()
+          ? this.theme.reflectionStrength * 0.55
+          : this.theme.reflectionStrength;
+        fv.reflectionMat.uniforms.uRipple.value = this.theme.reflectionRipple;
+        fv.reflectionMat.uniforms.uHeightFade.value = refHeightFade;
+        fv.reflectionMat.uniforms.uTime.value = this.elapsedTime;
       }
 
       // Ground contact shadow & ring indicator
@@ -1286,6 +1419,43 @@ export class HD2DRenderer {
         : f.controlSlot > 0
           ? 0.72 + 0.18 * Math.sin(this.elapsedTime * 5)
           : 0.22;
+
+      // Training mode 3D Hitbox / Attackbox wireframe overlays
+      if (this.showHitboxes && !f.isDefeated()) {
+        const hb = f.currentFrameData.hit_box ?? [0, 0, 0, 32, 12, 56];
+        const hw = Math.max(12, hb[3] || 32);
+        const hh = Math.max(16, hb[5] || 56);
+        const hxOff = f.facing < 0 ? -(hb[0] || 0) - hw : hb[0] || 0;
+        const hzOff = hb[2] || 0;
+        fv.hitBoxMesh.position.set(wPos.x + hxOff + hw * 0.5, wPos.y + hzOff + hh * 0.5, wPos.z + 2.5);
+        fv.hitBoxMesh.scale.set(hw, hh, 1);
+        fv.hitBoxEdges.position.copy(fv.hitBoxMesh.position);
+        fv.hitBoxEdges.scale.copy(fv.hitBoxMesh.scale);
+        fv.hitBoxMesh.visible = true;
+        fv.hitBoxEdges.visible = true;
+
+        const ab = f.currentFrameData.attack_box;
+        if (ab && ab.length >= 6 && ab[3] > 0) {
+          const aw = ab[3];
+          const ah = Math.max(10, ab[5] || 20);
+          const axOff = f.facing < 0 ? -(ab[0] || 0) - aw : ab[0] || 0;
+          const azOff = ab[2] || 0;
+          fv.atkBoxMesh.position.set(wPos.x + axOff + aw * 0.5, wPos.y + azOff + ah * 0.5, wPos.z + 3.2);
+          fv.atkBoxMesh.scale.set(aw, ah, 1);
+          fv.atkBoxEdges.position.copy(fv.atkBoxMesh.position);
+          fv.atkBoxEdges.scale.copy(fv.atkBoxMesh.scale);
+          fv.atkBoxMesh.visible = true;
+          fv.atkBoxEdges.visible = true;
+        } else {
+          fv.atkBoxMesh.visible = false;
+          fv.atkBoxEdges.visible = false;
+        }
+      } else {
+        fv.hitBoxMesh.visible = false;
+        fv.hitBoxEdges.visible = false;
+        fv.atkBoxMesh.visible = false;
+        fv.atkBoxEdges.visible = false;
+      }
     }
 
     // Update afterimages
@@ -1418,7 +1588,7 @@ export class HD2DRenderer {
     this.composer.render();
   }
 
-  private updateCamera(dt: number, fighters: Fighter[], isDemo: boolean): void {
+  private updateCamera(dt: number, fighters: RenderFighterView[], isDemo: boolean): void {
     const alive = fighters.filter((f) => !f.isDefeated());
     const list = alive.length > 0 ? alive : fighters;
     let minX = 0;
