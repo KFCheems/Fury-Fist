@@ -1,8 +1,34 @@
+import fs from 'node:fs';
 import http from 'node:http';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { WebSocketServer, WebSocket } from 'ws';
 
 const PORT = Number(process.env.PORT || process.env.WS_PORT || 8787);
 const ROOM_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const DIST_DIR = process.env.DIST_DIR
+  ? path.resolve(process.env.DIST_DIR)
+  : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../dist');
+const HAS_DIST = fs.existsSync(path.join(DIST_DIR, 'index.html'));
+
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.png': 'image/png',
+  '.gif': 'image/gif',
+  '.svg': 'image/svg+xml',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.ico': 'image/x-icon',
+  '.ogg': 'audio/ogg',
+  '.wav': 'audio/wav',
+  '.mp3': 'audio/mpeg',
+  '.woff2': 'font/woff2',
+};
 
 /**
  * Lightweight Fury Fist WebSocket Relay Server
@@ -71,11 +97,50 @@ function leaveRoom(ws) {
 }
 
 const server = http.createServer((req, res) => {
-  if (req.url === '/health') {
+  const rawUrl = (req.url || '/').split('?')[0];
+  if (rawUrl === '/health') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ ok: true, rooms: rooms.size }));
+    res.end(JSON.stringify({ ok: true, rooms: rooms.size, static: HAS_DIST }));
     return;
   }
+
+  if (HAS_DIST && (req.method === 'GET' || req.method === 'HEAD')) {
+    let decoded;
+    try {
+      decoded = decodeURIComponent(rawUrl);
+    } catch {
+      res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Bad Request');
+      return;
+    }
+    const relPath = decoded === '/' ? 'index.html' : decoded.replace(/^\/+/, '');
+    const absPath = path.resolve(DIST_DIR, relPath);
+    if (!absPath.startsWith(DIST_DIR + path.sep)) {
+      res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Forbidden');
+      return;
+    }
+    if (fs.existsSync(absPath) && fs.statSync(absPath).isFile()) {
+      const stat = fs.statSync(absPath);
+      const ext = path.extname(absPath).toLowerCase();
+      res.writeHead(200, {
+        'Content-Type': MIME_TYPES[ext] ?? 'application/octet-stream',
+        'Content-Length': String(stat.size),
+        'Accept-Ranges': 'bytes',
+        'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=3600',
+      });
+      if (req.method === 'HEAD') {
+        res.end();
+        return;
+      }
+      fs.createReadStream(absPath).pipe(res);
+      return;
+    }
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Not Found');
+    return;
+  }
+
   res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
   res.end('Fury Fist WebSocket Relay Server is running.\n');
 });
@@ -204,5 +269,8 @@ setInterval(() => {
 }, 1000 * 60 * 10);
 
 server.listen(PORT, '0.0.0.0', () => {
-  console.log(`[Fury Fist WS Relay] listening on ws://0.0.0.0:${PORT}`);
+  console.log(`[Fury Fist WS Relay] listening on ws://0.0.0.0:${PORT}/ws`);
+  if (HAS_DIST) {
+    console.log(`[Fury Fist Web] serving ${DIST_DIR} at http://localhost:${PORT}`);
+  }
 });

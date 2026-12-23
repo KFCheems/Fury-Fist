@@ -50,6 +50,14 @@ npm run build
 npm run preview
 ```
 
+One-command production server (serves both the game UI and WebSocket relay on `http://localhost:8787`) / 一键启动生产服（同时托管前端与联机中继）：
+
+```bash
+npm run build && npm start
+```
+
+Prebuilt standalone and static web packages are available on the [Releases](https://github.com/KFCheems/Fury-Fist/releases) page. / 也可直接前往 Releases 页面下载预构建的开箱即用包与纯静态包。
+
 To run the WebSocket relay server separately for LAN / online play / 独立启动联机中继服务器：
 
 ```bash
